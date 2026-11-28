@@ -68,17 +68,33 @@ Switch profiles with **Super+Shift+T**. [Details](docs/desktop.md#desktop-profil
 ![The same desktop in Grafito, Tokyo Night, Gruvbox and Rosé Pine Dawn](screenshots/themes.png)
 
 One `theme.json` per theme recolors Hyprland, Quickshell, the terminals, Neovim, GTK, Qt and more at once.
-**Super+T** opens the picker; each row shows the palette and a sun or moon for light or dark. [Details](docs/desktop.md#color-themes).
+**Super+T** opens the picker: *Dark*, *Light* and *Font* tabs, a search box, and the palette of each theme.
+[Details](docs/desktop.md#color-themes).
 
-![Theme picker with palette swatches](screenshots/theme-menu.png)
+![Theme picker with Dark, Light and Font tabs and palette swatches](screenshots/theme-menu.png)
 
-### Launcher, backgrounds and menus
+### System menu
 
-| Launcher (Super+Space) | Background picker (Super+Ctrl+B) |
+| System menu (Super+M) | Style › |
 |---|---|
-| ![App launcher](screenshots/launcher.png) | ![Background picker](screenshots/backgrounds.png) |
-| **Profile menu (Super+Shift+T)** | **Keybinding cheatsheet (Super+/)** |
-| ![Profile menu: Mac mode / Normal mode](screenshots/config-menu.png) | ![Keybinding cheatsheet](screenshots/keybindings.png) |
+| ![System menu: Update, Doctor, Style and Power](screenshots/system-menu.png) | ![Style submenu: theme, font, background, mode and increase contrast](screenshots/style-menu.png) |
+| **Mac mode: the bar's System popup** | **Mac mode: Appearance (Super+M)** |
+| ![Mac mode System popup with memory, CPU temperature, power mode, update, doctor, appearance and power](screenshots/mac-system.png) | ![Appearance window with mode, font and theme grid](screenshots/appearance.png) |
+
+Everything you maintain or restyle, in one place. **Super+M** (or the ⏻ button in the bar's Status drawer) opens
+*Update* ([`wasdjy-update`](#updating)), *Doctor* ([`wasdjy-doctor`](#troubleshooting)), *Style ›* (theme, font,
+background, Mac / Normal mode and increase contrast, each showing its current value) and *Power ›*.
+Arrows or hjkl to move: Right / l opens a submenu, Left / h goes back.
+
+In Mac mode the same lives where macOS puts it: the bar's **System** popup shows memory and CPU temperature, the
+power mode and *Software Update…*, *Doctor…*, *Appearance Settings…* and *Power…*; **Super+M** opens the
+**Appearance** window (mode, font and a grid of theme cards, dark or light).
+
+### Launcher, backgrounds and cheatsheet
+
+| Launcher (Super+Space) | Background picker (Super+Ctrl+B) | Keybinding cheatsheet (Super+/) |
+|---|---|---|
+| ![App launcher](screenshots/launcher.png) | ![Background picker](screenshots/backgrounds.png) | ![Keybinding cheatsheet](screenshots/keybindings.png) |
 
 App launcher, clipboard history, emoji picker, power menu, file search, the system menu, the theme / background /
 profile menus and the cheatsheet are all the same Quickshell launcher in different modes. Their labels follow your
@@ -95,7 +111,8 @@ profile menus and the cheatsheet are all the same Quickshell launcher in differe
   the battery indicator only shows when UPower reports a laptop battery, and brightness (bar, sliders, OSD, keys) only when
   there is a panel in `/sys/class/backlight`, in both profiles. On a laptop, a notification warns at 15% battery and a
   critical one at 5% (both profiles).
-- **Two desktop profiles**, *Mac mode* and *Normal mode*, switchable live with **Super+Shift+T** (`wasdjy-config`).
+- **Two desktop profiles**, *Mac mode* and *Normal mode*, switchable live with **Super+Shift+T**, *Style › Mode* or
+  the Appearance window (`wasdjy-config`).
 - **Per-workspace desktop mode** (**Super+Alt+D**): floating windows, minimize, a dock and macOS-style edge snapping.
 - **macOS-style titlebars** (close / minimize / maximize) on floating windows, using a patched `hyprbars` plugin
   (package `wasdjy-hyprbars`, rebuilt for every Hyprland release).
@@ -104,10 +121,8 @@ profile menus and the cheatsheet are all the same Quickshell launcher in differe
 - **Monospace font picker** (**Super+T**, "Font" tab, `wasdjy-font`) for Ghostty and the Normal mode titlebars.
 - **Increase contrast** (`wasdjy-contrast`, Control Center tile in Mac mode, bar button in Normal mode): opaque, thicker borders, no blur, purer text, GTK high contrast and stronger terminal/Neovim colors.
 - **Per-theme backgrounds** (**Super+Ctrl+B**, `wasdjy-background`), remembered per theme.
-- **System menu**, like Omarchy's: in Normal mode the ⏻ button of the bar's Status drawer or **Super+M** opens
-  *Update*, *Doctor*, *Style ›* (theme, font, background, profile and increase contrast) and *Power ›*. In Mac mode the
-  bar's "System" popup has *Software Update…*, *Doctor…*, *Appearance Settings…* and *Power…*, and Super+M opens
-  macshell's Appearance window. Navigate with the arrows or hjkl: Right / l opens a submenu, Left / h goes back.
+- **[System menu](#system-menu)**, like Omarchy's (**Super+M**): *Update*, *Doctor*, *Style ›* and *Power ›*. In
+  Mac mode, the bar's System popup and the Appearance window.
 - **Maintenance commands**: [`wasdjy-update`](#updating), [`wasdjy-doctor`](#troubleshooting) and
   [`wasdjy-refresh`](#restoring-an-apps-config-wasdjy-refresh).
 - **Terminal setup**: Ghostty, bash + starship, a minimal Neovim built on mini.nvim (colors generated from the theme with
