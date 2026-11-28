@@ -349,17 +349,16 @@ hl.bind("mouse:272", function()
 end, { release = true, non_consuming = true, transparent = true, ignore_mods = true })
 
 -- Title bar (close, minimize and maximize) on floating windows.
--- It is the hyprbars plugin from hyprwm/hyprland-plugins, built by hand: if after
--- updating Hyprland it says "version mismatch", rebuild it with the same tag:
---   git clone https://github.com/hyprwm/hyprland-plugins && cd hyprland-plugins
---   git checkout v<version> && git apply ~/.config/hypr/hyprbars-on-drag-end.patch ~/.config/hypr/hyprbars-hover-icon.patch \
---     ~/.config/hypr/hyprbars-resize-top-edge.patch ~/.config/hypr/hyprbars-separator.patch
---   make -C hyprbars all   (the patches add on_drag_end and on_drag_start_eval, used by snap,
---                           hover_icon in add_button: the symbol changes on mouse hover,
---                           bar_resize_edge: the top edge of the bar resizes
---                           and col.separator: line between the bar and the window)
---   cp --remove-destination hyprbars/hyprbars.so ~/.local/lib/hyprland/   (new inode: the old one is loaded)
-local HYPRBARS = util.HOME .. "/.local/lib/hyprland/hyprbars.so"
+-- It is the hyprbars plugin from hyprwm/hyprland-plugins with the local patches
+-- (hypr/hyprbars-*.patch: on_drag_end and on_drag_start_eval, used by snap, hover_icon
+-- in add_button, bar_resize_edge to resize from the top edge and col.separator, the line
+-- between the bar and the window), packaged as wasdjy-hyprbars and rebuilt by CI for each
+-- Hyprland version: if it says "version mismatch", sudo pacman -Syu.
+-- The package goes first; ~/.local/lib/hyprland is an old build by hand (before the package)
+local HYPRBARS = "/usr/lib/wasdjy/hyprbars.so"
+if not util.exists(HYPRBARS) then
+	HYPRBARS = util.HOME .. "/.local/lib/hyprland/hyprbars.so"
+end
 local MAXIMIZE = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']]
 
 if util.exists(HYPRBARS) then

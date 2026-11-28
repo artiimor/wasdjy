@@ -1,0 +1,14 @@
+# The whole wasdjy desktop: depends on the lists of lib/packages.sh (APPS as optdepends).
+# pkgver counts the commits that touched them, so every change publishes a new version.
+# shellcheck disable=SC2034,SC2154 # read by makepkg; startdir is set by it
+pkgname=wasdjy-desktop
+pkgver=$(git -C "$startdir" rev-list --count HEAD -- . ../../lib/packages.sh)
+pkgrel=1
+pkgdesc='wasdjy: Hyprland desktop (metapackage)'
+arch=(any)
+url='https://github.com/artiimor/wasdjy'
+license=(unknown) # the repo has no license file yet
+# shellcheck source=../../lib/packages.sh
+. "$startdir/../../lib/packages.sh"
+depends=("${DESKTOP[@]}" "${TERMINAL[@]}" "${FONTS[@]}" "${SYSTEM[@]}" "${WASDJY[@]}")
+optdepends=("${APPS[@]}")

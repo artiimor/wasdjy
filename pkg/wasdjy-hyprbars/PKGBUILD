@@ -1,0 +1,34 @@
+# hyprbars (hyprwm/hyprland-plugins) with the patches .config/hypr/hyprbars-*.patch,
+# applied in alphabetical order. A plugin only loads in the Hyprland it was built for:
+# pkgver is the installed hyprland's, so a new Hyprland means a new package (CI builds it).
+# pkgrel counts the commits that touched the patches or this dir, so patch changes publish too.
+# shellcheck disable=SC2034,SC2154 # read by makepkg; startdir, srcdir and pkgdir are set by it
+pkgname=wasdjy-hyprbars
+pkgver=$(pacman -Q hyprland | awk '{print $2}')
+pkgver=${pkgver#*:}
+pkgver=${pkgver%-*}
+pkgrel=$(git -C "$startdir" rev-list --count HEAD -- . '../../.config/hypr/hyprbars-*.patch')
+pkgdesc='wasdjy: hyprbars Hyprland plugin with the wasdjy patches'
+arch=(x86_64)
+url='https://github.com/hyprwm/hyprland-plugins'
+license=(BSD-3-Clause)
+depends=(hyprland)
+makedepends=(git)
+source=("git+$url.git")
+sha256sums=('SKIP')
+
+prepare() {
+	cd hyprland-plugins
+	# Only some Hyprland versions are tagged (v0.57.0 works for 0.57.1)
+	git checkout -q "v$pkgver" 2>/dev/null || git checkout -q "v${pkgver%.*}.0"
+	git apply "$startdir"/../../.config/hypr/hyprbars-*.patch
+}
+
+build() {
+	make -C hyprland-plugins/hyprbars all
+}
+
+package() {
+	install -Dm755 hyprland-plugins/hyprbars/hyprbars.so "$pkgdir/usr/lib/wasdjy/hyprbars.so"
+	install -Dm644 hyprland-plugins/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

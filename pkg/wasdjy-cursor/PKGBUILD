@@ -1,0 +1,18 @@
+# Black macOS cursor theme (the AUR apple_cursor ships both colors; this only the black one)
+# shellcheck disable=SC2034,SC2154 # read by makepkg; srcdir and pkgdir are set by it
+pkgname=wasdjy-cursor
+pkgver=2.0.1
+pkgrel=1
+pkgdesc='wasdjy: macOS cursor theme (black)'
+arch=(any)
+url='https://github.com/ful1e5/apple_cursor'
+license=(GPL-3.0-only)
+conflicts=(apple_cursor)
+source=("$pkgname-$pkgver.tar.xz::$url/releases/download/v$pkgver/macOS.tar.xz")
+sha256sums=('9c6e5e13b068ce51a9e90a9abd6ce232ec7d25d4ceb05aa8ac76efbb99c76762')
+
+package() {
+	install -d "$pkgdir/usr/share/icons"
+	cp -r --no-preserve=ownership "$srcdir/macOS" "$pkgdir/usr/share/icons/"
+	install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

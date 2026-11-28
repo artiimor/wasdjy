@@ -44,7 +44,7 @@ shells=(install.sh .bashrc .bash_profile .profile .config/uwsm/env lib/wasdjy.sh
 while IFS= read -r -d '' f; do
 	IFS= read -r line <"$f"
 	[[ $f == migrations/*.sh || $line =~ ^#!.*[/\ ](ba)?sh($|\ ) ]] && shells+=("$f")
-done < <(find .config .local system tests bin migrations -type f -print0)
+done < <(find .config .local system tests bin migrations pkg -type f -print0)
 
 mapfile -t hypr_lua < <(find .config/hypr -name '*.lua')
 mapfile -t nvim_lua < <(find .config/nvim .config/nvim-lazyvim -name '*.lua')

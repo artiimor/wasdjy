@@ -408,7 +408,7 @@ def doctor(home):
     # Stubs before the others: pacman -T prints what's in missing.txt, -Qq fails for those
     # and -S removes its arguments from there (paru too: aur_install); systemctl fails if
     # disabled.flag exists and "enable" removes it; sudo records its call in sudo.log and
-    # runs it; pgrep finds Quickshell
+    # runs it; pgrep finds Quickshell; pacman-conf lists the wasdjy repo unless norepo.flag exists
     stubs = home / "stubs-doctor"
     stubs.mkdir()
     missing = home / "missing.txt"
@@ -418,10 +418,15 @@ def doctor(home):
                        f'-S) {install} ;; esac'),
             ("paru", install),
             ("systemctl", f'if [ "$1" = enable ]; then rm -f "{home}/disabled.flag"; else [ ! -e "{home}/disabled.flag" ]; fi'),
-            ("sudo", f'echo "$*" >> "{home}/sudo.log"; "$@"'), ("pgrep", "true")):
+            ("sudo", f'echo "$*" >> "{home}/sudo.log"; "$@"'), ("pgrep", "true"),
+            ("pacman-conf", f'[ -e "{home}/norepo.flag" ] || echo wasdjy')):
         (stubs / name).write_text(f"#!/bin/sh\n{body}\n")
         (stubs / name).chmod(0o755)
     missing.touch()
+    # The repo's migrations, already applied (as on a fresh install)
+    state = home / ".local/state/wasdjy"
+    state.mkdir(parents=True)
+    (state / "migrations").write_text("".join(f"{m.name}\n" for m in (REPO / "migrations").glob("*.sh")))
     # Like install.sh: @HOME@ replaced in the copy
     ini = home / ".config/networkmanager-dmenu/config.ini"
     ini.write_text(ini.read_text().replace("@HOME@", str(home)))
@@ -441,12 +446,25 @@ def test_doctor(home, doctor):
     r = doctor(input="n\n")
     assert r.returncode == 1
     for text in ("not installed: foo bzmenu", "NetworkManager is not enabled", "broken symlinks: .config/hypr/roto",
-                 "wasdjy-refresh starship.toml", "sudo pacman -S --needed foo", "build from AUR: bzmenu",
+                 "wasdjy-refresh starship.toml", "sudo pacman -S --needed foo bzmenu",
                  "sudo systemctl enable --now NetworkManager bluetooth"):
         assert text in r.stdout, text
     assert "Checking again" not in r.stdout and not (home / "sudo.log").exists()
     assert (home / "missing.txt").read_text() == "foo\nbzmenu\n" and (home / "disabled.flag").exists()
     assert doctor("x").returncode == 2
+
+
+def test_doctor_no_repo(home, doctor):
+    # Without the wasdjy repo: it fails and offers to add it; its AUR mirrors (bzmenu) are
+    # built from AUR, our own wasdjy-* come from the repo once added (pacman -Syu)
+    (home / "norepo.flag").touch()
+    (home / "missing.txt").write_text("foo\nbzmenu\nwasdjy-cursor\n")
+    r = doctor(input="n\n")
+    assert r.returncode == 1
+    for text in ("the wasdjy repo is not in /etc/pacman.conf", "add the wasdjy repo to /etc/pacman.conf",
+                 "sudo pacman -Syu --needed foo wasdjy-cursor", "build from AUR: bzmenu"):
+        assert text in r.stdout, text
+    assert not (home / "sudo.log").exists()
 
 
 def test_doctor_yes(home, doctor):

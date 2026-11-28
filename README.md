@@ -97,7 +97,8 @@ profile menus and the cheatsheet are all the same Quickshell launcher in differe
   critical one at 5% (both profiles).
 - **Two desktop profiles**, *Mac mode* and *Normal mode*, switchable live with **Super+Shift+T** (`wasdjy-config`).
 - **Per-workspace desktop mode** (**Super+Alt+D**): floating windows, minimize, a dock and macOS-style edge snapping.
-- **macOS-style titlebars** (close / minimize / maximize) on floating windows, using a patched `hyprbars` plugin.
+- **macOS-style titlebars** (close / minimize / maximize) on floating windows, using a patched `hyprbars` plugin
+  (package `wasdjy-hyprbars`, rebuilt for every Hyprland release).
 - **Color theme switcher** (**Super+T**, `wasdjy-theme`): one `theme.json` per theme recolors Hyprland, Quickshell, hyprlock,
   Ghostty, btop, fzf, GTK, Qt/KDE, fastfetch and running Neovim instances at once. 18 themes, 4 of them light.
 - **Monospace font picker** (**Super+T**, "Font" tab, `wasdjy-font`) for Ghostty and the Normal mode titlebars.
@@ -121,10 +122,13 @@ profile menus and the cheatsheet are all the same Quickshell launcher in differe
 
 Requirements:
 
-- **CachyOS or Arch Linux** (the installer needs `pacman`; it refuses to run without it). On plain Arch, the packages CachyOS ships prebuilt (`qview`, `brave-bin`, `proton-pass`, `claude-code`) come from the AUR (with `makepkg` if there's no `paru`/`yay`), so the first install takes longer; Plymouth also needs the `plymouth` hook and `splash` on the kernel command line (the installer warns if they're missing).
+- **CachyOS or Arch Linux** (the installer needs `pacman`; it refuses to run without it). On plain Arch, the optional apps CachyOS ships prebuilt (`brave-bin`, `proton-pass`, `claude-code`) come from the AUR (with `makepkg` if there's no `paru`/`yay`), so the first install takes longer; Plymouth also needs the `plymouth` hook and `splash` on the kernel command line (the installer warns if they're missing).
 - **Hyprland 0.57 or newer** (the config is Lua, which older versions don't support).
 - A normal user with `sudo`. Don't run the installer as root (it refuses).
-- Internet access: packages, the AUR packages `bzmenu` and `whitesur-icon-theme`, the macOS cursor download and the `hyprland-plugins` clone for `hyprbars`.
+- Internet access for the packages. The installer adds the **wasdjy pacman repo** to `/etc/pacman.conf` (signed with
+  [`pkg/wasdjy.gpg`](pkg/wasdjy.gpg), served from this repo's GitHub releases) and installs the `wasdjy-desktop`
+  metapackage, which pulls in the whole desktop plus our own packages (`wasdjy-hyprbars`, `wasdjy-cursor`,
+  `wasdjy-plymouth`) and prebuilt AUR ones (`bzmenu`, `whitesur-icon-theme`…). Nothing is downloaded or built by hand.
 
 ```sh
 git clone https://github.com/artiimor/wasdjy.git ~/.local/share/wasdjy
@@ -133,7 +137,7 @@ git clone https://github.com/artiimor/wasdjy.git ~/.local/share/wasdjy
 ```
 
 It installs the packages, copies the config to `~/.config` (backing up whatever it overwrites), sets the theme and
-profile, builds `hyprbars` and, if you want, the system parts (login screen, boot theme, keyd…). It's safe to re-run.
+profile and, if you want, the system parts (login screen, boot theme, keyd…). It's safe to re-run.
 When it finishes, reboot and pick the **Hyprland (uwsm-managed)** session. Step by step, manual install and
 uninstalling: [docs/install.md](docs/install.md).
 
@@ -168,7 +172,8 @@ wasdjy-update --yes    # without asking before pacman -Syu
 ```
 
 `wasdjy-update` pulls the repo (`git pull --ff-only`, so local commits or changes stop it), shows the new commits,
-offers `sudo pacman -Syu` (CachyOS's snap-pac already takes a snapper snapshot before it) and, if the repo changed
+offers `sudo pacman -Syu` (CachyOS's snap-pac already takes a snapper snapshot before it; it also updates the
+wasdjy packages, e.g. `wasdjy-hyprbars` for a new Hyprland) and, if the repo changed
 (or a migration that failed last time is still pending), runs `install.sh --update`: only steps 3 and 4, without
 asking. That runs the pending **migrations** (one-off scripts in `migrations/` that bring existing installs up to
 date: renamed files, new packages…; a fresh install marks them all as applied), copies the files (keeping
@@ -200,14 +205,15 @@ wasdjy-config --reapply    # profile (icons, Qt, GTK, Hyprland reload, Quickshel
 hyprctl reload             # Hyprland config
 ```
 
-After a Hyprland update, rebuild `hyprbars` (step 5 of the installer, or the manual steps in `desktopmode.lua`);
-otherwise it fails to load with a version mismatch.
+`hyprbars` must match the Hyprland version: `wasdjy-hyprbars` is rebuilt for each Hyprland release, so
+`sudo pacman -Syu` updates both together.
 
 ## Troubleshooting
 
 Start with **`wasdjy-doctor`** (also "Check wasdjy" in the launcher, and *Doctor* in the system menu). It checks:
 
-- **Packages**: the installer's package lists ([`lib/packages.sh`](lib/packages.sh), without the optional apps).
+- **Packages**: the wasdjy repo in `/etc/pacman.conf` and the installer's package lists ([`lib/packages.sh`](lib/packages.sh),
+  without the optional apps).
 - **Services**: NetworkManager, bluetooth and power-profiles-daemon, plus greetd, keyd and NetworkManager-dispatcher
   if you installed them.
 - **Configuration**: broken symlinks, a valid `themes/current`, and apps in `~/.config` that differ from the repo
@@ -218,8 +224,8 @@ Start with **`wasdjy-doctor`** (also "Check wasdjy" in the launcher, and *Doctor
 Each line is ✓ (fine), ✗ (fails) or ! (warning), with a hint to fix it, e.g. `wasdjy-refresh <app>` for an app that
 differs from the repo. `whitesur-icon-theme` also counts as installed if you copied it to `~/.local/share/icons/WhiteSur`.
 
-Then it lists what it knows how to fix and asks before doing it (`wasdjy-doctor --yes` doesn't ask): missing packages
-(`sudo pacman -S --needed`, the AUR ones built like the installer does), services not enabled
+Then it lists what it knows how to fix and asks before doing it (`wasdjy-doctor --yes` doesn't ask): the repo, missing packages
+(`sudo pacman -S --needed`; without the repo, the AUR ones built like the installer does), services not enabled
 (`sudo systemctl enable --now`), pending migrations (`wasdjy-migrate`) and, inside Hyprland, a stopped Quickshell.
 Apps that differ from the repo aren't touched (that would overwrite your changes), nor `hyprbars` or config errors:
 only their hint. After fixing it checks again, and exits with 1 if something still fails (warnings don't count),
@@ -227,16 +233,15 @@ only their hint. After fixing it checks again, and exits with 1 if something sti
 
 | Problem | Fix |
 |---|---|
-| No titlebars / `hyprbars` version mismatch after updating Hyprland | Rebuild it with the same tag as your Hyprland (installer step 5). Without it, everything else works. |
-| `hyprbars` build fails: no tag `vX.Y.Z` | `hyprland-plugins` only tags some releases; the installer already falls back to `vX.Y.0`. For a brand-new Hyprland, wait for the tag. |
+| No titlebars / `hyprbars` version mismatch after updating Hyprland | `sudo pacman -Syu`: `wasdjy-hyprbars` is rebuilt for each Hyprland release (a brand-new one may take a while). Without it, everything else works. |
 | An app's config is broken after editing it | `wasdjy-refresh <app>` restores it from the repo (your old copy goes to the backup). |
 | Mac mode looks exactly like Normal mode | macshell isn't at `~/.config/quickshell/macshell/`: `wasdjy-refresh quickshell`. |
-| Missing icons in Mac mode | Sur inherits from WhiteSur: check that `whitesur-icon-theme` (AUR) is installed. |
+| Missing icons in Mac mode | Sur inherits from WhiteSur: check that `whitesur-icon-theme` is installed. |
 | Super shortcuts do nothing, or Alt and Super are swapped on a non-ThinkPad keyboard | `hypr/config/keyd.lua` rebinds keyd at startup, only when `/etc/keyd/thinkpad.conf` exists. If you don't want the swap, remove that file and run `keyd bind reset`; if you run keyd with your own configs that include `thinkpad.conf`, remove `require("config.keyd")` from `hyprland.lua`. If you're not in the `keyd` group, log out and back in after the installer adds you. |
 | Bar, launcher or wallpaper missing | Start Quickshell by hand to see errors: `qs` (and `qs -p ~/.config/quickshell/macshell` in Mac mode). |
 | Colors look wrong or half-applied | `wasdjy-theme --reapply`, then reopen GTK/Qt apps and btop. |
 | Qt apps ignore the theme | They need `QT_QPA_PLATFORMTHEME=qt6ct` (set in `uwsm/env`, read by `environment.lua`); log in through the uwsm session. |
-| Cursor is Adwaita instead of macOS | The download failed during install. Download [apple_cursor](https://github.com/ful1e5/apple_cursor/releases) into `~/.local/share/icons/macOS` and set `XCURSOR_THEME="macOS"` in `uwsm/env` and the GTK `settings.ini` files (or re-run the installer's step 3). |
+| Cursor is Adwaita instead of macOS | `wasdjy-cursor` wasn't installed: `sudo pacman -S wasdjy-cursor` and re-run the installer's step 3. |
 | Lock screen closed and the screen is red | `misc.allow_session_lock_restore` is enabled: run `qs ipc call lock lock` from a TTY, or `hyprlock`. |
 | Wi-Fi / Bluetooth menus don't open | Check `networkmanager-dmenu` and `bzmenu` are installed and NetworkManager / bluetooth services are enabled (`wasdjy-doctor`, installer step 6). |
 | Brave still draws its own window buttons | Close Brave and re-run the installer (it only edits Brave's preferences while Brave is closed), or enable "Use system title bar and borders" in `brave://settings/appearance`. |
@@ -257,11 +262,11 @@ keeping the keys and the `%1`, `%2`… placeholders:
 
 ## Credits and third-party assets
 
-- [Hyprland](https://hypr.land), [hyprland-plugins / hyprbars](https://github.com/hyprwm/hyprland-plugins) (built from source with local patches),
+- [Hyprland](https://hypr.land), [hyprland-plugins / hyprbars](https://github.com/hyprwm/hyprland-plugins) (built with local patches into `wasdjy-hyprbars`),
   [Quickshell](https://quickshell.org), [uwsm](https://github.com/Vladimir-csp/uwsm).
 - [Omarchy](https://omarchy.org): inspiration for desktop mode, the theme switcher and per-theme backgrounds.
 - Color palettes are based on their original projects: Catppuccin, Dracula, Everforest, Gruvbox, Kanagawa, Rosé Pine and Tokyo Night.
-- [apple_cursor](https://github.com/ful1e5/apple_cursor) (macOS cursor), downloaded at install time; not redistributed here.
+- [apple_cursor](https://github.com/ful1e5/apple_cursor) (macOS cursor), packaged as `wasdjy-cursor`.
 - Papirus icons, Breeze and adw-gtk3 come from the distribution packages.
 - [mini.nvim](https://github.com/nvim-mini/mini.nvim) for the default Neovim setup and [LazyVim](https://www.lazyvim.org) for `lazyvim`.
 - Pepe the Frog is a character created by Matt Furie. The wallpapers in `.config/backgrounds/` and the ASCII art in

@@ -1,0 +1,16 @@
+# Plymouth theme "sobrio", straight from the repo's system/ (install.sh makes it the default).
+# pkgver counts the commits that touched it, so every change publishes a new version.
+# shellcheck disable=SC2034,SC2154 # read by makepkg; startdir is set by it
+pkgname=wasdjy-plymouth
+pkgver=$(git -C "$startdir" rev-list --count HEAD -- . ../../system/usr/share/plymouth)
+pkgrel=1
+pkgdesc='wasdjy: sobrio Plymouth theme'
+arch=(any)
+url='https://github.com/artiimor/wasdjy'
+license=(unknown) # the repo has no license file yet
+depends=(plymouth)
+
+package() {
+	install -d "$pkgdir/usr/share/plymouth/themes"
+	cp -r --no-preserve=ownership "$startdir/../../system/usr/share/plymouth/themes/sobrio" "$pkgdir/usr/share/plymouth/themes/"
+}
