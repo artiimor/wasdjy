@@ -12,7 +12,7 @@
 #
 # Steps (each one can be skipped):
 #   0. CachyOS desktop presets (cachyos-hyprland-settings...): their untouched leftovers in ~
-#      go to the backup and the package is uninstalled
+#      go to the backup and the package is uninstalled, with its unused dependencies
 #   1. Desktop packages: our signed pacman repo [wasdjy] and its wasdjy-desktop metapackage
 #      (if that fails, one by one with pacman and the AUR)
 #   1b. GPU: missing drivers and NVIDIA variables if it's the primary one (not on hybrids)
@@ -100,6 +100,15 @@ regen_initramfs() {
 	fi
 }
 
+# mark_explicit PKG...: the installed ones become "explicitly installed", so they don't turn into
+# orphans (pacman -Qdtq) when whatever pulled them in as a dependency goes (e.g. a CachyOS preset)
+mark_explicit() {
+	local inst=()
+	(($#)) && mapfile -t inst < <(pacman -Qq "$@" 2>/dev/null)
+	((${#inst[@]})) && { sudo pacman -D --asexplicit "${inst[@]}" >/dev/null || true; }
+	return 0
+}
+
 # Installs with pacman whatever is in the repos; for the rest it warns (e.g. packages
 # only in CachyOS on plain Arch) and tries an AUR helper if there is one
 pacman_install() {
@@ -113,6 +122,8 @@ pacman_install() {
 			sudo pacman -S --needed --noconfirm "$p" &>/dev/null || warn "$(t "could not install %1" "$p")"
 		done
 	fi
+	# --needed skips what's already there, maybe only as a dependency of something else
+	mark_explicit "${ok[@]}"
 	((${#missing[@]})) && { warn "$(t "not in your repos: %1" "${missing[*]}")"; aur_install "${missing[@]}"; }
 	return 0
 }
@@ -195,8 +206,8 @@ gen_monitors() {
 # Kvantum...), and KDE/GNOME also add an sddm.conf.d and a system dconf database.
 # Leftovers in ~ still identical to the /etc/skel copy that this repo doesn't ship go to
 # $BACKUP (the ones it ships are replaced, with backup, in step 3); the ones you edited stay,
-# with a warning. Then the package is uninstalled, not its dependencies (waybar, mako...
-# stay: pacman -Qdtq lists the orphans)
+# with a warning. Then the package is uninstalled, with the dependencies nothing else uses
+# (the edition's shell: noctalia, waybar...)
 cachyos_presets() {
 	local p f rel pkgs=() moved=() edited=()
 	local -a all
@@ -210,7 +221,7 @@ cachyos_presets() {
 		return 0
 	fi
 	info "$(t "installed: %1 (its config may clash with this one)" "${pkgs[*]}")"
-	ask "$(t "Move its untouched leftovers in ~ to the backup and uninstall it?")" || return 0
+	ask "$(t "Move its untouched leftovers in ~ to the backup and uninstall it (and its unused dependencies)?")" || return 0
 	while IFS= read -r f; do
 		rel="${f#/etc/skel/}"
 		[[ -f "$f" && -f "$HOME/$rel" && ! -L "$HOME/$rel" && ! -e "$REPO/$rel" ]] || continue
@@ -222,8 +233,21 @@ cachyos_presets() {
 	done < <(pacman -Qlq "${pkgs[@]}" | grep '^/etc/skel/.')
 	((${#moved[@]})) && info "$(t "%1 leftovers moved to %2" "${#moved[@]}" "$BACKUP")"
 	((${#edited[@]})) && warn "$(t "edited by you, left in place: %1" "${edited[*]}")"
-	sudo pacman -R --noconfirm "${pkgs[@]}" ||
+	# Its dependencies that nothing else uses go too (its shell, e.g. noctalia; -tt: also the ones
+	# only optionally required, noctalia-greeter wants noctalia); this desktop's packages are
+	# marked explicit first so they stay. Without COLUMNS: pacman would wrap "Depends On" to it even in a pipe
+	local deps=() unused=()
+	mapfile -t deps < <(env -u COLUMNS LC_ALL=C pacman -Qi "${pkgs[@]}" | sed -n 's/^Depends On *: //p' | tr -s ' ' '\n' | sed 's/[<>=].*//')
+	mark_explicit "${DESKTOP[@]}" "${TERMINAL[@]}" "${FONTS[@]}" "${SYSTEM[@]}" "${WASDJY[@]}" "${APPS[@]}"
+	if ! sudo pacman -R --noconfirm "${pkgs[@]}"; then
 		warn "$(t "could not uninstall %1 (does another package require it?)" "${pkgs[*]}")"
+		return 0
+	fi
+	mapfile -t unused < <(comm -12 <(pacman -Qdttq | sort) <(printf '%s\n' "${deps[@]}" | sort -u))
+	if ((${#unused[@]})); then
+		info "$(t "its dependencies nothing else uses: %1" "${unused[*]}")"
+		sudo pacman -Rns --noconfirm "${unused[@]}" || warn "$(t "could not uninstall %1" "${unused[*]}")"
+	fi
 	return 0
 }
 
@@ -454,6 +478,10 @@ if ask "$(t "Log in with greetd + ReGreet (replaces SDDM or whatever login manag
 		sudo systemctl disable "$cur" || warn "$(t "could not disable %1" "$cur")"
 	fi
 	sudo systemctl enable greetd || warn "$(t "could not enable greetd: check display-manager.service")"
+	# Greeter of the CachyOS Hyprland edition, unused now that greetd runs ReGreet
+	if pacman -Qq noctalia-greeter &>/dev/null; then
+		sudo pacman -Rns --noconfirm noctalia-greeter || warn "$(t "could not uninstall %1" noctalia-greeter)"
+	fi
 fi
 
 if ask "$(t "Plymouth boot theme \"sobrio\" (neutral grey)?")"; then

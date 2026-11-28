@@ -124,7 +124,6 @@
   "0. CachyOS desktop presets": "0. Presets de escritorio de CachyOS",
   "no CachyOS desktop preset installed": "no hay ningún preset de escritorio de CachyOS instalado",
   "installed: %1 (its config may clash with this one)": "instalado: %1 (su configuración puede chocar con esta)",
-  "Move its untouched leftovers in ~ to the backup and uninstall it?": "¿Mover sus restos sin tocar de ~ a la copia de seguridad y desinstalarlo?",
   "%1 leftovers moved to %2": "%1 restos movidos a %2",
   "edited by you, left in place: %1": "editados por ti, se quedan: %1",
   "could not uninstall %1 (does another package require it?)": "no se pudo desinstalar %1 (¿lo necesita otro paquete?)",
@@ -176,5 +175,8 @@
   "add it with step 1 of %1": "añádelo con el paso 1 de %1",
   "install them with step 1 of %1": "instálalos con el paso 1 de %1",
   "add the wasdjy repo to %1": "añadir el repo wasdjy a %1",
-  "%1 (wasdjy-hyprbars is rebuilt for each Hyprland version)": "%1 (wasdjy-hyprbars se recompila para cada versión de Hyprland)"
+  "%1 (wasdjy-hyprbars is rebuilt for each Hyprland version)": "%1 (wasdjy-hyprbars se recompila para cada versión de Hyprland)",
+  "Move its untouched leftovers in ~ to the backup and uninstall it (and its unused dependencies)?": "¿Mover sus restos sin tocar de ~ a la copia de seguridad y desinstalarlo (con sus dependencias que no se usan)?",
+  "its dependencies nothing else uses: %1": "sus dependencias que ya no usa nada: %1",
+  "could not uninstall %1": "no se pudo desinstalar %1"
 }
