@@ -138,5 +138,8 @@
   "Wrong password": "Contraseña incorrecta",
   "Zoom in": "Acercar zoom",
   "Zoom out": "Alejar zoom",
+  "Keep in Dock": "Mantener en el Dock",
+  "Remove from Dock": "Quitar del Dock",
+  "Dock auto-hide": "Auto-ocultar Dock",
   "Hide bar": "Ocultar barra"
 }

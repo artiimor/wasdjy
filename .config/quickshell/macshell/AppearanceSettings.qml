@@ -385,6 +385,15 @@ FloatingWindow {
                 }
             }
 
+            // ── Dock ──
+            SectionTitle { text: I18n.tr("Dock") }
+            Group {
+                LabelRow {
+                    label: I18n.tr("Automatically hide and show the Dock")
+                    Switch { on: Theme.dockAutohide; onToggled: Theme.setDockAutohide(!Theme.dockAutohide) }
+                }
+            }
+
             // ── accesibilidad ──
             SectionTitle { text: I18n.tr("Accessibility") }
             Group {

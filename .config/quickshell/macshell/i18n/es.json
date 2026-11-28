@@ -85,5 +85,7 @@
     "Add…": "Añadir…",
     "Accessibility": "Accesibilidad",
     "Menu Bar": "Barra de menús",
-    "Automatically hide and show the menu bar": "Ocultar y mostrar automáticamente la barra de menús"
+    "Automatically hide and show the menu bar": "Ocultar y mostrar automáticamente la barra de menús",
+    "Dock": "Dock",
+    "Automatically hide and show the Dock": "Ocultar y mostrar el Dock automáticamente"
 }

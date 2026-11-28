@@ -40,6 +40,18 @@ Singleton {
     }
     readonly property bool barAutohide: !(_bar.loaded && _bar.text().trim() === "always")
     function setBarAutohide(on) { _bar.setText(on ? "auto\n" : "always\n"); }
+
+    // Desktop mode Dock: same values and file as the root config's Theme.dockAutohide,
+    // so both profiles share the setting. Chosen in Appearance Settings
+    property FileView _dock: FileView {
+        path: Quickshell.env("HOME") + "/.local/state/dock-autohide"
+        blockLoading: true
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+    }
+    readonly property bool dockAutohide: !(_dock.loaded && _dock.text().trim() === "always")
+    function setDockAutohide(on) { _dock.setText(on ? "auto\n" : "always\n"); }
     // removes transparency with high contrast
     function solid(c) { return contrast ? Qt.rgba(c.r, c.g, c.b, 1) : c; }
 

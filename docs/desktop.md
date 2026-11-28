@@ -65,8 +65,13 @@ If `~/.config/quickshell/macshell/shell.qml` is missing, `mac` / `mac-light` beh
   Desktop-mode workspaces have their number inside a box in the bar.
 - New windows open floating, centered, at 65% of the screen.
 - The middle titlebar button minimizes the window to `special:minimized`.
-- **Dock** (auto-hides, hover the bottom edge): click a window to bring it to the front, click the active one to
-  minimize it, click a minimized one to restore it.
+- **Dock**, like macOS's: pinned apps, then the running ones (a dot below the apps with windows on the workspace),
+  a separator and the minimized windows. Icons grow under the mouse (magnification). Click a pinned app to launch
+  it, an app to bring its window to the front (with several windows it cycles; on the active one it minimizes it),
+  a minimized one to restore it. Right-click an icon for *Keep in Dock* / *Remove from Dock* (saved in
+  `~/.local/state/dock-apps`). It auto-hides (hover the bottom edge) unless you turn off *Dock auto-hide* in Style
+  (*Automatically hide and show the Dock* in Appearance Settings in Mac mode); then it stays shown and windows
+  leave its space.
 - **Snapping**: drop a window against the left or right edge for half the screen, or against the top to maximize.
   Dragging a half-screen window away restores its size. Double-clicking the titlebar toggles maximize.
 - Moving a window to a tiling workspace puts it back into tiling (windows that float because of a window rule stay floating).

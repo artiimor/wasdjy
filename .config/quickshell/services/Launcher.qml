@@ -12,7 +12,7 @@
 //   configs     desktop profile: Mac Mode / Normal Mode  (Super+Shift+T)
 //   keys        Hyprland shortcut cheat sheet     (Super+?)
 //   menu        system menu: update, doctor, style, power  (Super+M, ⏻ button)
-//   style       style: theme, font, background, config and contrast (from menu)
+//   style       style: theme, font, background, config, contrast and Dock auto-hide (from menu)
 //   themeTypes  dark or light themes (from style)
 //               (submenus open in the same window; ←/h goes back to the previous one)
 //   dmenu       generic menu for scripts: used by scripts/dmenu-qs
@@ -64,7 +64,7 @@ Singleton {
         // (with `openTab`, only that tab, without search box or tab bar)
         // except Update and Doctor (the script `data`, in a terminal), Style in Mac Mode,
         // which opens macshell's Appearance window, contrast, which is changed with wasdjy-contrast,
-        // and hiding the bar (TopBar.shown)
+        // the desktop mode Dock auto-hide (Theme.setDockAutohide) and hiding the bar (TopBar.shown)
         menu: { width: 260, prompt: I18n.tr("Menu"), noSearch: true, showSub: true, items: () => [
             { text: I18n.tr("Update"), glyph: String.fromCodePoint(0xF06B0), data: "wasdjy-update" },
             { text: I18n.tr("Doctor"), glyph: String.fromCodePoint(0xF04D9), data: "wasdjy-doctor" },
@@ -79,6 +79,8 @@ Singleton {
               sub: (Theme.mac ? I18n.tr("Mac mode") : I18n.tr("Normal mode")) + "  ›", data: "configs" },
             { text: I18n.tr("Increase contrast"), glyph: String.fromCodePoint(0xF0197),
               sub: Theme.contrast ? I18n.tr("On") : I18n.tr("Off"), data: "contrast" },
+            { text: I18n.tr("Dock auto-hide"), glyph: String.fromCodePoint(0xF10A9),
+              sub: Theme.dockAutohide ? I18n.tr("On") : I18n.tr("Off"), data: "dockAutohide" },
             { text: I18n.tr("Hide bar"), glyph: String.fromCodePoint(0xF10AB),
               sub: TopBar.shown ? I18n.tr("Off") : I18n.tr("On"), data: "barHidden" }
         ] },
@@ -198,17 +200,7 @@ Singleton {
         // keys: only for looking, picking a row closes the cheat sheet
 
         if (m === "apps") {
-            const e = item.data;
-            const cmd = e.runInTerminal ? ["ghostty", "-e", ...e.command] : e.command;
-            if (root.floatLaunch) {
-                // Launched by Hyprland with the float rule (follows the process through uwsm-app),
-                // centered and at 65% of the screen like in desktop mode (not maximized)
-                const q = a => "'" + String(a).replace(/'/g, "'\\''") + "'";
-                const sh = ["uwsm-app", "--", ...cmd].map(q).join(" ");
-                Hypr.dispatch(`hl.dsp.exec_cmd(${JSON.stringify(sh)}, { float = true, size = { "monitor_w*0.65", "monitor_h*0.65" }, center = true })`);
-            } else {
-                Quickshell.execDetached(["uwsm-app", "--", ...cmd]);
-            }
+            launch(item.data, root.floatLaunch);
         } else if (m === "power") {
             const cmds = {
                 lock: "loginctl lock-session",
@@ -242,8 +234,23 @@ Singleton {
         } else if (m === "style" && item.data === "barHidden") {
             // Like Super+B: the workspaces stay in a corner pill (WorkspacesPill)
             TopBar.shown = !TopBar.shown;
+        } else if (m === "style" && item.data === "dockAutohide") {
+            Theme.setDockAutohide(!Theme.dockAutohide);
         } else if (m === "style") {
             Quickshell.execDetached([root.binDir + "/wasdjy-contrast", "toggle"]);
+        }
+    }
+
+    // Launches a desktop entry (in ghostty if it runs in a terminal). Also used by the Dock.
+    // `float`: launched by Hyprland with the float rule (follows the process through uwsm-app),
+    // centered and at 65% of the screen like in desktop mode (not maximized)
+    function launch(e, float) {
+        const cmd = ["uwsm-app", "--", ...(e.runInTerminal ? ["ghostty", "-e", ...e.command] : e.command)];
+        if (float) {
+            const q = a => "'" + String(a).replace(/'/g, "'\\''") + "'";
+            Hypr.dispatch(`hl.dsp.exec_cmd(${JSON.stringify(cmd.map(q).join(" "))}, { float = true, size = { "monitor_w*0.65", "monitor_h*0.65" }, center = true })`);
+        } else {
+            Quickshell.execDetached(cmd);
         }
     }
 
