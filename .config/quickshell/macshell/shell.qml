@@ -386,6 +386,42 @@ ShellRoot {
         }
     }
 
+    // ───────────── workspaces while the bar is hidden ─────────────
+    // A small pill in the top-left corner with just the workspaces, so they stay
+    // visible when the auto-hiding bar slides away
+    PanelWindow {
+        id: wsPill
+        screen: bar.screen
+        visible: !bar.revealed
+        anchors { top: true; left: true }
+        margins { top: 4; left: 6 }
+        exclusiveZone: -1
+        // Top layer, like the bar: fullscreen windows cover it
+        WlrLayershell.layer: WlrLayer.Top
+        WlrLayershell.namespace: "macshell-workspaces"
+        WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
+        color: "transparent"
+        implicitWidth: pillWs.implicitWidth + 16
+        implicitHeight: root.barHeight - 2
+
+        BackgroundEffect.blurRegion: pillBlur
+        Region { id: pillBlur; item: pillBg; radius: pillBg.radius }
+
+        Rectangle {
+            id: pillBg
+            anchors.fill: parent
+            radius: height / 2
+            color: Theme.panel
+        }
+
+        HyprLeft {
+            id: pillWs
+            screen: bar.screen
+            showApp: false
+            anchors.centerIn: parent
+        }
+    }
+
     // ───────────── outside click capture ─────────────
     PanelWindow {
         visible: root.centerOpen || root.popupKind !== ""

@@ -13,6 +13,8 @@ import Quickshell.Wayland
 Row {
     id: lh
     required property var screen
+    // false: only the workspaces (the pill shown while the bar is hidden)
+    property bool showApp: true
     spacing: 10
 
     readonly property HyprlandMonitor monitor: (screen ? Hyprland.monitorFor(screen) : null) ?? Hyprland.focusedMonitor
@@ -109,6 +111,7 @@ Row {
 
     // focused app name, in bold, like the first entry of the macOS menu bar
     Text {
+        visible: lh.showApp
         anchors.verticalCenter: parent.verticalCenter
         readonly property var win: ToplevelManager.activeToplevel
         readonly property string appId: win?.appId ?? ""
