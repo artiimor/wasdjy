@@ -1,0 +1,91 @@
+{
+  "name": "Terminal Clásico Oscuro",
+  "ui": {
+    "bg": "#1a1a1a",
+    "surface": "#262626",
+    "fg": "#e5e5e5",
+    "muted": "#8c8c8c",
+    "accent": "#5c5cff",
+    "accent2": "#e500e5",
+    "accentDim": "#3a3a3a",
+    "ok": "#00d900",
+    "red": "#e50000",
+    "yellow": "#e5e500",
+    "pink": "#e500e5",
+    "cyan": "#00e5e5",
+    "peach": "#ff9f40",
+    "butter": "#e5e500",
+    "mint": "#00d900",
+    "border": "#8c8c8c",
+    "launcherBg": "#141414",
+    "launcherSel": "#2e2e48"
+  },
+  "hypr": {
+    "border": [
+      "#5c5cff",
+      "#e500e5"
+    ],
+    "inactive": "#3a3a3a88",
+    "group": "#00e5e5"
+  },
+  "term": {
+    "background": "#000000",
+    "foreground": "#e5e5e5",
+    "cursor": "#bfbfbf",
+    "selection_background": "#3a4f73",
+    "selection_foreground": "#ffffff",
+    "colors": [
+      "#000000",
+      "#990000",
+      "#00a600",
+      "#999900",
+      "#0000b2",
+      "#b200b2",
+      "#00a6b2",
+      "#bfbfbf",
+      "#666666",
+      "#e50000",
+      "#00d900",
+      "#e5e500",
+      "#0000ff",
+      "#e500e5",
+      "#00e5e5",
+      "#e5e5e5"
+    ]
+  },
+  "gtk": {
+    "accent": "#5c5cff",
+    "accentBg": "#3a3acc",
+    "accentFg": "#ffffff",
+    "window": "#1e1e1e",
+    "fg": "#e5e5e5",
+    "view": "#121212",
+    "headerbar": "#262626",
+    "card": "#2a2a2a"
+  },
+  "nvim": "vim",
+  "nvimColors": {
+    "syn": {
+      "string": "#e500e5",
+      "number": "#e500e5",
+      "constant": "#e500e5",
+      "identifier": "#00e5e5",
+      "parameter": "#e5e5e5",
+      "fun": "#e5e5e5",
+      "statement": "#e5e500",
+      "keyword": "#e5e500",
+      "operator": "#e5e5e5",
+      "preproc": "#5fd7ff",
+      "type": "#87ffaf",
+      "regex": "#e500e5",
+      "punct": "#e5e5e5",
+      "comment": "#00e5e5",
+      "special1": "#ffd7d7",
+      "special2": "#ffd7d7",
+      "special3": "#ffd7d7"
+    },
+    "ui": {
+      "nontext": "#5c5cff"
+    }
+  }
+}

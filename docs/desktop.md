@@ -116,6 +116,7 @@ wasdjy-theme --reapply    # regenerate the current theme after editing its theme
 | `rose-pine-dawn` | Rosé Pine Dawn | **light** | rose-pine-dawn |
 | `snow` | Snow (greyscale) | **light** | default |
 | `terminal-clasico` | Terminal Clásico (macOS Terminal "Basic" + classic Vim syntax) | **light** | vim |
+| `terminal-clasico-oscuro` | Terminal Clásico Oscuro (same, black background + Vim dark syntax) | dark | vim |
 | `tokyo-night` | Tokyo Night | dark | tokyonight |
 
 `~/.config/themes/current` is a symlink to the active theme. What `wasdjy-theme` writes and when each app picks it up:

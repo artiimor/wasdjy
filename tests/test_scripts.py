@@ -268,7 +268,7 @@ def test_contrast_set(home):
     (home / "calls.log").unlink()
 
 
-@pytest.mark.parametrize("theme", ["grafito", "terminal-clasico"])
+@pytest.mark.parametrize("theme", ["grafito", "terminal-clasico", "terminal-clasico-oscuro"])
 def test_contrast_terminals(home, theme):
     # With the mode on, terminals get more contrast and Neovim has its own theme;
     # when it's removed, everything goes back to the theme.json values
