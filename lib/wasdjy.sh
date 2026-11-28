@@ -75,3 +75,32 @@ aur_install() {
 	done
 	return 0
 }
+
+# Our signed pacman repo [wasdjy]: the packages of pkg/ (wasdjy-desktop, wasdjy-cursor,
+# wasdjy-hyprbars...), built by CI into the "repo" release
+# (not grep -q: with pipefail, pacman-conf's SIGPIPE would hide the match)
+repo_configured() { pacman-conf --repo-list 2>/dev/null | grep -x wasdjy >/dev/null; }
+
+# repo_setup: trusts pkg/wasdjy.gpg and appends [wasdjy] to /etc/pacman.conf. Nothing if it's
+# already there; non-zero (with a warning) if it fails (install.sh, wasdjy-doctor, migrations)
+repo_setup() {
+	local key="$REPO/pkg/wasdjy.gpg" fpr tmp url=https://github.com/artiimor/wasdjy/releases/download/repo
+	repo_configured && return 0
+	# Not published yet (or offline): adding it would make every pacman -Sy fail
+	curl -fsIL --connect-timeout 10 -o /dev/null "$url/wasdjy.db" || {
+		warn "$(t "the wasdjy repo is not reachable: %1" "$url")"
+		return 1
+	}
+	# Its fingerprint, with a throwaway homedir (gpg would create ~/.gnupg)
+	tmp="$(mktemp -d)"
+	fpr="$(gpg --homedir "$tmp" --show-keys --with-colons "$key" 2>/dev/null | awk -F: '/^fpr/{print $10; exit}')"
+	rm -rf "$tmp"
+	if [[ -n "$fpr" ]] && sudo pacman-key --add "$key" && sudo pacman-key --lsign-key "$fpr" &&
+		printf '\n[wasdjy]\nServer = %s\n' "$url" |
+		sudo tee -a /etc/pacman.conf >/dev/null; then
+		info "$(t "wasdjy repo added to %1" /etc/pacman.conf)"
+		return 0
+	fi
+	warn "$(t "could not set up the wasdjy repo (key %1)" "$key")"
+	return 1
+}

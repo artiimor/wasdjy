@@ -1,0 +1,46 @@
+# Builds the wasdjy pacman repo (pkg/build.sh) and publishes it to the release "repo".
+# Daily too: a new Hyprland rebuilds wasdjy-hyprbars and AUR updates reach the mirrors.
+# Pull requests and forks (no PACKAGER_GPG_KEY) only build; what's already published is skipped.
+name: Packages
+on:
+  push:
+    branches: [master]
+    paths:
+      - pkg/**
+      - lib/packages.sh
+      - .config/hypr/hyprbars-*.patch
+      - system/usr/share/plymouth/**
+      - .github/workflows/packages.yml
+  pull_request:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+# Two publishes at once would overwrite each other's db (pull requests apart: they don't publish)
+concurrency:
+  group: packages-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+  cancel-in-progress: false
+
+jobs:
+  packages:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      # makepkg refuses to run as root: a build user that can only run pacman (makepkg -s)
+      - name: Build dependencies
+        run: |
+          pacman -Syu --noconfirm --needed base-devel git github-cli hyprland sudo
+          useradd -m builder
+          echo 'builder ALL=(root) NOPASSWD: /usr/bin/pacman' >/etc/sudoers.d/builder
+      # Full history: the pkgver/pkgrel of our packages count commits
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Build and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGER_GPG_KEY: ${{ github.event_name != 'pull_request' && secrets.PACKAGER_GPG_KEY || '' }}
+        run: |
+          chown -R builder .
+          sudo -u builder --preserve-env=GH_TOKEN,PACKAGER_GPG_KEY,GITHUB_REPOSITORY pkg/build.sh

@@ -10,7 +10,8 @@ wasdjy/                           (~/.local/share/wasdjy)
 ├── bin/                          wasdjy-theme, wasdjy-config, wasdjy-background, wasdjy-font, wasdjy-contrast,
 │                                 wasdjy-update, wasdjy-migrate, wasdjy-doctor, wasdjy-refresh (in the PATH)
 ├── lib/                          themelib.py (shared by bin/) and its i18n/; wasdjy.sh (shared by the bash scripts:
-│                                 messages, KEEP, copy_tree, fix_home, aur_install); packages.sh (package lists)
+│                                 messages, KEEP, copy_tree, fix_home, aur_install, repo_setup); packages.sh (package lists)
+├── pkg/                          the wasdjy pacman repo: PKGBUILDs (built by CI) and its key wasdjy.gpg
 ├── migrations/                   one-off scripts for existing installs (run by wasdjy-migrate)
 ├── .bashrc .bash_profile .profile
 ├── .config/
@@ -47,7 +48,7 @@ wasdjy/                           (~/.local/share/wasdjy)
 │   ├── etc/modprobe.d/           less RAM: smaller GPU page pool
 │   ├── etc/tmpfiles.d/           less RAM: huge pages on request
 │   ├── etc/udev/rules.d/         power saver profile on battery, balanced on AC
-│   └── usr/share/                greeter background, Plymouth "sobrio" theme
+│   └── usr/share/                greeter background, Plymouth "sobrio" theme (packaged as wasdjy-plymouth)
 ├── docs/                         the manuals linked from the README
 ├── tests/                        pytest tests + run.sh (linters); CI in .github/workflows/ci.yml
 └── screenshots/                  the images in the README

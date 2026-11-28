@@ -55,7 +55,7 @@ The active profile is saved in `~/.local/state/desktop-profile` and read by `hyp
 `quickshell/shell.qml`. Without that file the default is `mac`.
 
 **macshell** is a standalone Quickshell config in `.config/quickshell/macshell/` (started with `qs -p`). Its icons are
-`Sur` and `Sur-Transparente` (in `.local/share/icons`), built on top of WhiteSur (AUR `whitesur-icon-theme`).
+`Sur` and `Sur-Transparente` (in `.local/share/icons`), built on top of WhiteSur (`whitesur-icon-theme`).
 If `~/.config/quickshell/macshell/shell.qml` is missing, `mac` / `mac-light` behave exactly like `default`.
 
 ## Desktop mode (floating workspaces)
@@ -80,8 +80,8 @@ Code: [`desktopmode.lua`](../.config/hypr/config/desktopmode.lua) and
 The titlebars come from `hyprbars` built with the four local patches
 (`hyprbars-on-drag-end.patch` adds the drag hooks used by snapping, `hyprbars-hover-icon.patch` shows the button
 symbol on hover, `hyprbars-resize-top-edge.patch` lets the top edge of the bar resize the window,
-`hyprbars-separator.patch` adds `col.separator`, the line under the bar used by Increase contrast). `install.sh`
-builds it; the manual steps are also in a comment at the end of `desktopmode.lua`.
+`hyprbars-separator.patch` adds `col.separator`, the line under the bar used by Increase contrast), packaged as
+`wasdjy-hyprbars` in the [wasdjy repo](install.md#the-wasdjy-repo) and rebuilt for each Hyprland version.
 Without the plugin everything else still works, just without titlebars.
 
 ## Color themes

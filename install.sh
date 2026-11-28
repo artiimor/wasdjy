@@ -13,12 +13,13 @@
 # Steps (each one can be skipped):
 #   0. CachyOS desktop presets (cachyos-hyprland-settings...): their untouched leftovers in ~
 #      go to the backup and the package is uninstalled
-#   1. Desktop packages (pacman) and AUR ones (bzmenu, WhiteSur icons) with makepkg
+#   1. Desktop packages: our signed pacman repo [wasdjy] and its wasdjy-desktop metapackage
+#      (if that fails, one by one with pacman and the AUR)
 #   1b. GPU: missing drivers and NVIDIA variables if it's the primary one (not on hybrids)
 #   2. Extra apps (Firefox, Brave, Spotify, Discord, Proton...)
 #   3. Files: ~/.local/share/wasdjy, pending migrations (bin/wasdjy-migrate), .config (with macshell), .bashrc, webapps, Sur icons -> ~ (whatever gets replaced goes to ~/.local/state/wasdjy/backup/<date>) and bash as shell
 #   4. Color theme (wasdjy-theme) and Mac Mode / Normal Mode profile (wasdjy-config)
-#   5. hyprbars plugin with the desktop-mode patches (and removes GTK/Brave's own buttons)
+#   5. Removes GTK/Brave's own window buttons (the title bars are hyprbars, package wasdjy-hyprbars)
 #   6. System (sudo): greetd + ReGreet, Plymouth "sobrio", keyd (ThinkPad), automatic
 #      time zone, more password attempts before lockout (faillock), power profile
 #      based on the power source (udev), services
@@ -30,7 +31,7 @@
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-WASDJY="$HOME/.local/share/wasdjy"
+WASDJY_DIR="$HOME/.local/share/wasdjy"
 # Color theme: the one you already have (not lost when re-running the install), otherwise grafito
 THEME="$(basename "$(readlink "$HOME/.config/themes/current" 2>/dev/null)" 2>/dev/null)"
 [[ -f "$REPO/.config/themes/$THEME/theme.json" ]] || THEME="grafito"
@@ -41,12 +42,12 @@ case "${1:-}" in
 --update) YES=1 UPDATE=1 ;;
 esac
 
-# t (translated messages), step, info, warn, ask and aur_install, from the repo itself
+# t (translated messages), step, info, warn, ask, repo_setup and aur_install, from the repo itself
 # (~/.local/share/wasdjy may not exist yet)
 # shellcheck source=lib/wasdjy.sh
 . "$REPO/lib/wasdjy.sh"
 
-# Package lists (DESKTOP, TERMINAL, FONTS, SYSTEM, AUR, APPS)
+# Package lists (DESKTOP, TERMINAL, FONTS, SYSTEM, WASDJY, APPS)
 # shellcheck source=lib/packages.sh
 . "$REPO/lib/packages.sh"
 
@@ -119,13 +120,13 @@ pacman_install() {
 # ~/.local/share/wasdjy -> this repo, if it was cloned somewhere else. A symlink pointing
 # elsewhere is replaced; a real folder (another clone) is left alone with a warning
 link_repo() {
-	[[ "$(realpath "$WASDJY" 2>/dev/null)" == "$(realpath "$REPO")" ]] && return 0
-	if [[ -e "$WASDJY" && ! -L "$WASDJY" ]]; then
-		warn "$(t "%1 already exists and is not this repo: the wasdjy-* commands will run from there" "$WASDJY")"
+	[[ "$(realpath "$WASDJY_DIR" 2>/dev/null)" == "$(realpath "$REPO")" ]] && return 0
+	if [[ -e "$WASDJY_DIR" && ! -L "$WASDJY_DIR" ]]; then
+		warn "$(t "%1 already exists and is not this repo: the wasdjy-* commands will run from there" "$WASDJY_DIR")"
 		return 0
 	fi
-	mkdir -p "${WASDJY%/*}"
-	ln -sfn "$REPO" "$WASDJY"
+	mkdir -p "${WASDJY_DIR%/*}"
+	ln -sfn "$REPO" "$WASDJY_DIR"
 	info "$(t "%1 -> %2" "~/.local/share/wasdjy" "$REPO")"
 }
 
@@ -142,7 +143,7 @@ compat_links() {
 	for n in "${OLD_SCRIPTS[@]}"; do
 		f="$d/$n-set"
 		[[ -e "$f" && ! -L "$f" ]] && mkdir -p "$BACKUP/.config/themes" && mv "$f" "$BACKUP/.config/themes/"
-		ln -sfn "$WASDJY/bin/wasdjy-$n" "$f"
+		ln -sfn "$WASDJY_DIR/bin/wasdjy-$n" "$f"
 	done
 	return 0
 }
@@ -296,11 +297,14 @@ if ((!UPDATE)); then
 	# ---------------------------------------------------------------- 1. packages
 
 	step "$(t "1. Desktop packages")"
-	info "$(t "%1 desktop, %2 terminal, %3 fonts, %4 login/boot, AUR: %5" "${#DESKTOP[@]}" "${#TERMINAL[@]}" "${#FONTS[@]}" "${#SYSTEM[@]}" "${AUR[*]}")"
-	if ask "$(t "Install the packages?")"; then
+	info "$(t "%1 desktop, %2 terminal, %3 fonts, %4 login/boot, wasdjy repo: %5" "${#DESKTOP[@]}" "${#TERMINAL[@]}" "${#FONTS[@]}" "${#SYSTEM[@]}" "${WASDJY[*]}")"
+	if ask "$(t "Install the packages?")" && ! { repo_setup && sudo pacman -Syu --needed --noconfirm wasdjy-desktop; }; then
+		# Without the repo: whatever is in yours, the rest from AUR (our own wasdjy-* exist only in the repo)
+		warn "$(t "could not install %1: installing the packages one by one" wasdjy-desktop)"
 		sudo pacman -Syu --noconfirm || warn "$(t "could not update the system, continuing")"
-		pacman_install "${DESKTOP[@]}" "${TERMINAL[@]}" "${FONTS[@]}" "${SYSTEM[@]}"
-		aur_install "${AUR[@]}"
+		mirrors=()
+		for p in "${WASDJY[@]}"; do [[ "$p" == wasdjy-* ]] || mirrors+=("$p"); done
+		pacman_install "${DESKTOP[@]}" "${TERMINAL[@]}" "${FONTS[@]}" "${SYSTEM[@]}" "${mirrors[@]}"
 	fi
 
 	step "$(t "1b. Graphics (GPU)")"
@@ -353,31 +357,16 @@ if ask "$(t "Copy them?")"; then
 	fix_home
 	compat_links
 	chmod +x "$REPO/bin/"* "$HOME/.config/quickshell/scripts/"* 2>/dev/null || true
-	# Cursor: the black macOS arrow (apple_cursor, not in the Arch repos).
-	# If it can't be downloaded Adwaita stays. ~/.icons/default is for X11 apps
-	cursor=Adwaita
-	cursor_dir="$HOME/.local/share/icons/macOS"
-	cursor_sha=9c6e5e13b068ce51a9e90a9abd6ce232ec7d25d4ceb05aa8ac76efbb99c76762
-	if [[ -f "$cursor_dir/index.theme" && -e "$cursor_dir/cursors/left_ptr" ]]; then
-		cursor=macOS
-	else
-		mkdir -p "$HOME/.local/share/icons"
-		tmp="$(mktemp)"
-		if curl -fsSL --connect-timeout 10 --retry 2 -o "$tmp" \
-			https://github.com/ful1e5/apple_cursor/releases/download/v2.0.1/macOS.tar.xz &&
-			echo "$cursor_sha  $tmp" | sha256sum -c --quiet - &&
-			rm -rf "$cursor_dir" &&
-			tar -xJf "$tmp" -C "$HOME/.local/share/icons" ./macOS; then
-			cursor=macOS
-		else
-			rm -rf "$cursor_dir"
-			warn "$(t "could not download the macOS cursor; using Adwaita")"
-			sed -i 's/^gtk-cursor-theme-name=macOS/gtk-cursor-theme-name=Adwaita/' \
-				"$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"
-			# hypr/config/environment.lua reads uwsm/env: changing it here is enough
-			sed -i 's/^export XCURSOR_THEME="macOS".*/export XCURSOR_THEME="Adwaita"/' "$HOME/.config/uwsm/env"
-		fi
-		rm -f "$tmp"
+	# Cursor: the black macOS arrow (package wasdjy-cursor); without it, Adwaita.
+	# ~/.icons/default is for X11 apps
+	cursor=macOS
+	if [[ ! -d /usr/share/icons/macOS ]]; then
+		cursor=Adwaita
+		warn "$(t "the macOS cursor (%1) is not installed; using Adwaita" wasdjy-cursor)"
+		sed -i 's/^gtk-cursor-theme-name=macOS/gtk-cursor-theme-name=Adwaita/' \
+			"$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"
+		# hypr/config/environment.lua reads uwsm/env: changing it here is enough
+		sed -i 's/^export XCURSOR_THEME="macOS".*/export XCURSOR_THEME="Adwaita"/' "$HOME/.config/uwsm/env"
 	fi
 	mkdir -p "$HOME/.icons/default"
 	printf '[Icon Theme]\nName=Default\nInherits=%s\n' "$cursor" >"$HOME/.icons/default/index.theme"
@@ -405,36 +394,12 @@ if [[ -d "$HOME/.config/themes" ]]; then
 	"$REPO/bin/wasdjy-config" --reapply || warn "$(t "%1 failed; run it again inside Hyprland" wasdjy-config)"
 fi
 
-# --update ends here: hyprbars and the system parts aren't touched
+# --update ends here: the window buttons and the system parts aren't touched
 ((UPDATE)) && exit 0
 
-# ---------------------------------------------------------------- 5. hyprbars
+# ---------------------------------------------------------------- 5. window buttons
 
 step "$(t "5. Title bars (patched hyprbars)")"
-info "$(t "built with the same version as the installed Hyprland")"
-if command -v Hyprland >/dev/null && ask "$(t "Build hyprbars?")"; then
-	ver="$(Hyprland --version 2>/dev/null | grep -oP 'Hyprland \K[0-9]+\.[0-9]+\.[0-9]+' | head -1)" || true
-	[[ -n "$ver" ]] || { warn "$(t "can't tell the Hyprland version; trying the one from pacman")"; ver="$(pacman -Q hyprland 2>/dev/null | awk '{print $2}' | cut -d- -f1)" || true; }
-	dir="$(mktemp -d)"
-	# hyprland-plugins only tags some versions (v0.57.0 works for 0.57.1).
-	# The patches are applied in alphabetical order (hover-icon, on-drag-end, resize-top-edge)
-	if git clone https://github.com/hyprwm/hyprland-plugins "$dir/hp" &&
-		{ git -C "$dir/hp" checkout -q "v$ver" 2>/dev/null ||
-			git -C "$dir/hp" checkout -q "v${ver%.*}.0"; } &&
-		git -C "$dir/hp" apply "$REPO"/.config/hypr/hyprbars-*.patch &&
-		make -C "$dir/hp/hyprbars" all; then
-		# to a temporary name and mv (new inode): Hyprland has the old .so mapped
-		# with dlopen and overwriting it in place can crash it (SIGBUS)
-		install -Dm755 "$dir/hp/hyprbars/hyprbars.so" "$HOME/.local/lib/hyprland/.hyprbars.so.new"
-		mv -f "$HOME/.local/lib/hyprland/.hyprbars.so.new" "$HOME/.local/lib/hyprland/hyprbars.so"
-		info "$(t "hyprbars v%1 installed in %2" "$ver" "~/.local/lib/hyprland")"
-		info "$(t "if an update bumps the Hyprland version, repeat this step")"
-	else
-		warn "$(t "could not build it (no v%1 tag in hyprland-plugins?). Everything works without it, just without title bars." "$ver")"
-	fi
-	rm -rf "$dir"
-fi
-
 # The close/minimize/maximize buttons come from hyprbars (macOS style):
 # the ones drawn by the apps themselves are removed so they don't show twice
 if ask "$(t "Remove the window buttons drawn by GTK and Brave (keeping only the hyprbars ones)?")"; then
@@ -492,12 +457,16 @@ if ask "$(t "Log in with greetd + ReGreet (replaces SDDM or whatever login manag
 fi
 
 if ask "$(t "Plymouth boot theme \"sobrio\" (neutral grey)?")"; then
-	sudo rm -rf /usr/share/plymouth/themes/sobrio /usr/share/plymouth/themes/canalla
-	sudo cp -r "$S/usr/share/plymouth/themes/sobrio" /usr/share/plymouth/themes/
-	sudo plymouth-set-default-theme sobrio
-	grep -qw plymouth /etc/mkinitcpio.conf 2>/dev/null ||
-		warn "$(t "the plymouth hook is missing from /etc/mkinitcpio.conf (and 'splash' from the kernel command line): without them it won't show")"
-	regen_initramfs
+	# canalla: the old theme, copied by hand
+	sudo rm -rf /usr/share/plymouth/themes/canalla
+	if sudo pacman -S --needed --noconfirm wasdjy-plymouth; then
+		sudo plymouth-set-default-theme sobrio
+		grep -qw plymouth /etc/mkinitcpio.conf 2>/dev/null ||
+			warn "$(t "the plymouth hook is missing from /etc/mkinitcpio.conf (and 'splash' from the kernel command line): without them it won't show")"
+		regen_initramfs
+	else
+		warn "$(t "could not install %1" wasdjy-plymouth)"
+	fi
 fi
 
 # keyd: thinkpad.conf is for the ThinkPad internal keyboard. Detected via DMI: on a

@@ -8,8 +8,9 @@
 #
 # Also from the launcher ("Check wasdjy", .local/share/applications/wasdjy-doctor.desktop).
 #
-#   Packages     the install.sh lists (lib/packages.sh, without the optional APPS) with pacman -T;
-#                one in INSTALLED_AT also counts if its path exists (copied by hand)
+#   Packages     our pacman repo [wasdjy] in /etc/pacman.conf, and the install.sh lists
+#                (lib/packages.sh, without the optional APPS) with pacman -T; one in INSTALLED_AT
+#                also counts if its path exists (copied by hand)
 #   Services     the ones install.sh enables: NetworkManager, bluetooth, power-profiles-daemon,
 #                and greetd, keyd and NetworkManager-dispatcher only if their step was done
 #                (its file in /etc). Not enabled fails; enabled but not running is a warning
@@ -19,7 +20,8 @@
 #   Migrations   wasdjy-migrate --pending
 #   Desktop      inside Hyprland: hyprctl configerrors and hyprbars.so loaded; Quickshell running
 #
-# What it fixes: missing packages (sudo pacman -S --needed, AUR ones with aur_install), services
+# What it fixes: the repo (repo_setup), missing packages (sudo pacman -S --needed; without the
+# repo, the WASDJY AUR mirrors with aur_install), services
 # not enabled (sudo systemctl enable --now), pending migrations (wasdjy-migrate) and, inside
 # Hyprland, a stopped Quickshell (started like autostart.lua). Not the configs that differ from
 # the repo (they'd overwrite your changes: wasdjy-refresh <app>), broken symlinks, the theme,
@@ -64,18 +66,25 @@ MACSHELL="$HOME/.config/quickshell/macshell"
 
 # Runs every check: sets failed and the fix_* ones (what it knows how to fix)
 check() {
-	failed=0 fix_pkgs=() fix_aur=() fix_services=() fix_migrate=0 fix_qs=0
+	failed=0 fix_repo=0 fix_pkgs=() fix_aur=() fix_services=() fix_migrate=0 fix_qs=0
 	step "$(t "Packages")"
-	pkgs=("${DESKTOP[@]}" "${TERMINAL[@]}" "${FONTS[@]}" "${SYSTEM[@]}" "${AUR[@]}")
+	if repo_configured; then
+		ok "$(t "wasdjy repo in %1" /etc/pacman.conf)"
+	else
+		fail "$(t "the wasdjy repo is not in %1" /etc/pacman.conf)" "$(t "add it with step 1 of %1" "install.sh")"
+		fix_repo=1
+	fi
+	pkgs=("${DESKTOP[@]}" "${TERMINAL[@]}" "${FONTS[@]}" "${SYSTEM[@]}" "${WASDJY[@]}")
 	# -T: the ones not installed (nor provided by another package)
 	local p
 	while read -r p; do
 		[[ -e "${INSTALLED_AT[$p]:-}" ]] && continue
-		if [[ " ${AUR[*]} " == *" $p "* ]]; then fix_aur+=("$p"); else fix_pkgs+=("$p"); fi
+		# The repo serves the WASDJY ones; without it, AUR (except our own wasdjy-*, only in the repo)
+		if ((fix_repo)) && [[ " ${WASDJY[*]} " == *" $p "* && "$p" != wasdjy-* ]]; then fix_aur+=("$p"); else fix_pkgs+=("$p"); fi
 	done < <(pacman -T "${pkgs[@]}")
 	local missing=("${fix_pkgs[@]}" "${fix_aur[@]}")
 	if ((${#missing[@]})); then
-		fail "$(t "not installed: %1" "${missing[*]}")" "$(t "install them with step 1 of %1 (AUR ones included)" "install.sh")"
+		fail "$(t "not installed: %1" "${missing[*]}")" "$(t "install them with step 1 of %1" "install.sh")"
 	else
 		ok "$(t "%1 packages installed" "${#pkgs[@]}")"
 	fi
@@ -152,11 +161,11 @@ check() {
 		else
 			fail "$(t "Hyprland config errors:")"$'\n'"$errors" "hyprctl configerrors"
 		fi
-		so="$HOME/.local/lib/hyprland/hyprbars.so"
-		if [[ ! -f "$so" ]]; then
-			fail "$(t "hyprbars is not installed (no title bars)")" "$(t "build it with step 5 of %1" "install.sh")"
+		# The package, or an old build by hand (see desktopmode.lua)
+		if [[ ! -f /usr/lib/wasdjy/hyprbars.so && ! -f "$HOME/.local/lib/hyprland/hyprbars.so" ]]; then
+			fail "$(t "hyprbars is not installed (no title bars)")" "sudo pacman -S wasdjy-hyprbars"
 		elif ! hyprctl plugin list 2>/dev/null | grep -q hyprbars; then
-			fail "$(t "hyprbars is not loaded (built for another Hyprland version?)")" "$(t "build it again with step 5 of %1" "install.sh")"
+			fail "$(t "hyprbars is not loaded (built for another Hyprland version?)")" "$(t "%1 (wasdjy-hyprbars is rebuilt for each Hyprland version)" "sudo pacman -Syu")"
 		else
 			ok "$(t "hyprbars loaded")"
 		fi
@@ -172,8 +181,10 @@ check() {
 }
 
 check
-fixes=()
-((${#fix_pkgs[@]})) && fixes+=("sudo pacman -S --needed ${fix_pkgs[*]}")
+fixes=() sync=-S
+# With the repo just added, pacman has to sync it first
+((fix_repo)) && fixes+=("$(t "add the wasdjy repo to %1" /etc/pacman.conf)") sync=-Syu
+((${#fix_pkgs[@]})) && fixes+=("sudo pacman $sync --needed ${fix_pkgs[*]}")
 ((${#fix_aur[@]})) && fixes+=("$(t "build from AUR: %1" "${fix_aur[*]}")")
 ((${#fix_services[@]})) && fixes+=("sudo systemctl enable --now ${fix_services[*]}")
 ((fix_migrate)) && fixes+=("wasdjy-migrate")
@@ -184,7 +195,9 @@ if ((${#fixes[@]})); then
 	if ask "$(t "Apply them?")"; then
 		noconfirm=()
 		((YES)) && noconfirm=(--noconfirm)
-		((${#fix_pkgs[@]})) && sudo pacman -S --needed "${noconfirm[@]}" "${fix_pkgs[@]}"
+		# Once added, the repo also serves the AUR mirrors
+		((fix_repo)) && repo_setup && fix_pkgs+=("${fix_aur[@]}") fix_aur=()
+		((${#fix_pkgs[@]})) && sudo pacman "$sync" --needed "${noconfirm[@]}" "${fix_pkgs[@]}"
 		((${#fix_aur[@]})) && aur_install "${fix_aur[@]}"
 		((${#fix_services[@]})) && sudo systemctl enable --now "${fix_services[@]}"
 		((fix_migrate)) && "$REPO/bin/wasdjy-migrate"

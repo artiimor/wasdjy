@@ -10,7 +10,7 @@ jobs:
     container: archlinux:latest
     steps:
       - name: Paquetes
-        run: pacman -Syu --noconfirm --needed git python python-pytest shellcheck qt6-declarative lua luajit luacheck neovim
+        run: pacman -Syu --noconfirm --needed git rsync diffutils python python-pytest shellcheck qt6-declarative lua luajit luacheck neovim
       - uses: actions/checkout@v7
       # mini.nvim for the Neovim tests (tests/test_nvim.py looks for it in MINI_PATH)
       - name: mini.nvim

@@ -1,4 +1,5 @@
-# Package lists, shared by install.sh (steps 1 and 2) and bin/wasdjy-doctor.
+# Package lists, shared by install.sh (steps 1 and 2), bin/wasdjy-doctor and the
+# wasdjy-desktop metapackage (pkg/wasdjy-desktop: depends on all but APPS, its optdepends).
 # Sourced with its absolute path: . "$REPO/lib/packages.sh"
 # shellcheck disable=SC2034 # used by whoever sources it
 
@@ -11,7 +12,7 @@ DESKTOP=(
 	pipewire-pulse wireplumber pavucontrol power-profiles-daemon upower
 	networkmanager networkmanager-dmenu bluez bluez-utils
 	gnome-keyring seahorse libnotify xdg-user-dirs unicode-emoji
-	dolphin kde-cli-tools ffmpegthumbs ffmpegthumbnailer qview gnome-calculator gnome-text-editor swash
+	dolphin kde-cli-tools ffmpegthumbs ffmpegthumbnailer gnome-calculator gnome-text-editor
 	qt6ct breeze nwg-look adw-gtk-theme papirus-icon-theme
 	fd libqalculate python-gobject
 )
@@ -31,8 +32,9 @@ FONTS=(
 )
 # Login and boot
 SYSTEM=(greetd greetd-regreet cage plymouth keyd)
-# Not in the repos: built from AUR
-# whitesur-icon-theme: base of the Mac Mode Sur icons
-AUR=(bzmenu whitesur-icon-theme)
+# Served by the wasdjy pacman repo: our own packages (the ones with a pkg/<name> dir)
+# and the rest mirrored from AUR by pkg/build.sh
+# (whitesur-icon-theme: base of the Mac Mode Sur icons; qview, swash: CachyOS only, not in Arch)
+WASDJY=(wasdjy-cursor wasdjy-plymouth wasdjy-hyprbars bzmenu whitesur-icon-theme qview swash)
 # Opcionales
 APPS=(firefox brave-bin spotify-launcher discord proton-pass proton-vpn-gtk-app claude-code github-cli)
