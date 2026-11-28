@@ -376,6 +376,15 @@ FloatingWindow {
                 }
             }
 
+            // ── barra de menús ──
+            SectionTitle { text: I18n.tr("Menu Bar") }
+            Group {
+                LabelRow {
+                    label: I18n.tr("Automatically hide and show the menu bar")
+                    Switch { on: Theme.barAutohide; onToggled: Theme.setBarAutohide(!Theme.barAutohide) }
+                }
+            }
+
             // ── accesibilidad ──
             SectionTitle { text: I18n.tr("Accessibility") }
             Group {

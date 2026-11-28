@@ -28,6 +28,18 @@ Singleton {
         onFileChanged: reload()
     }
     readonly property bool contrast: _contrast.loaded && _contrast.text().trim() === "1"
+
+    // Top bar: auto-hides like the Dock ("auto", default if missing) or always shown
+    // ("always", reserving its space). Chosen in Appearance Settings
+    property FileView _bar: FileView {
+        path: Quickshell.env("HOME") + "/.local/state/macshell-bar"
+        blockLoading: true
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+    }
+    readonly property bool barAutohide: !(_bar.loaded && _bar.text().trim() === "always")
+    function setBarAutohide(on) { _bar.setText(on ? "auto\n" : "always\n"); }
     // removes transparency with high contrast
     function solid(c) { return contrast ? Qt.rgba(c.r, c.g, c.b, 1) : c; }
 

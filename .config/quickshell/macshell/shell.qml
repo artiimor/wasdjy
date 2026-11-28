@@ -124,21 +124,66 @@ ShellRoot {
     function openAppearance() { closeAll(); appearanceLoader.active = true; appearanceLoader.item.show(); }
 
     // ───────────── top bar ─────────────
+    // Auto-hides like the Dock: appears when the mouse rests a moment on the
+    // top edge and stays while a popup or the notification center is open
+    readonly property int barHeight: 26
     PanelWindow {
         id: bar
         anchors { top: true; right: true; left: true }
-        exclusionMode: ExclusionMode.Auto
+        // Auto-hiding it reserves no space (windows use the whole screen);
+        // always shown (Theme.barAutohide off) it reserves its height
+        // (-1 = layer-shell "ignore"; setting exclusiveZone forces ExclusionMode.Normal)
+        exclusiveZone: Theme.barAutohide ? -1 : root.barHeight
         // Top layer so fullscreen windows cover it
         WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.namespace: "macshell-bar"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
         color: "transparent"
-        implicitHeight: 26
+        // Extra margin below: while visible, the mouse can stray a bit without hiding it
+        readonly property int slack: 12
+        implicitHeight: root.barHeight + slack
         implicitWidth: barRow.implicitWidth + 16
+        // Hidden it only captures the edge strip; the rest lets the mouse through
+        mask: Region { item: bar.revealed ? (bar.pinned ? slide : barArea) : barEdge }
 
-        // ── panel background + left half ──
+        // pinned: stays (popup or center open, or auto-hide off); the hover area
+        // (barArea, with the slack) only matters while auto-hiding
+        readonly property bool pinned: root.popupKind !== "" || root.centerOpen || !Theme.barAutohide
+        readonly property bool revealed: shown || pinned
+        property bool shown: false
+        onPinnedChanged: if (pinned) shown = true
+
+        Timer {
+            interval: 250
+            running: barHover.hovered && !bar.shown
+            onTriggered: bar.shown = true
+        }
+
+        Timer {
+            interval: 400
+            running: bar.shown && !bar.pinned && !barHover.hovered
+            onTriggered: bar.shown = false
+        }
+
         BackgroundEffect.blurRegion: barBlur
         Region { id: barBlur; item: barBg }
+
+        Item { id: barEdge; anchors.left: parent.left; anchors.right: parent.right; height: 2 }
+
+        Item {
+            id: barArea
+            anchors.fill: parent
+            HoverHandler { id: barHover }
+
+        // Inside barArea so its HoverHandler stays active over the buttons
+        Item {
+            id: slide
+            anchors { left: parent.left; right: parent.right }
+            height: root.barHeight
+            y: bar.revealed ? 0 : -height
+            Behavior on y { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+
+        // ── panel background + left half ──
         Rectangle {
             id: barBg
             anchors.fill: parent
@@ -337,6 +382,8 @@ ShellRoot {
                 onClicked: root.toggleCenter()
             }
         }
+        }
+        }
     }
 
     // ───────────── outside click capture ─────────────
@@ -344,7 +391,8 @@ ShellRoot {
         visible: root.centerOpen || root.popupKind !== ""
         anchors { top: true; bottom: true; left: true; right: true }
         // leaves the bar uncovered so its buttons keep working
-        exclusionMode: ExclusionMode.Normal
+        margins.top: root.barHeight
+        exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Top
         WlrLayershell.namespace: "macshell-catcher"
         color: "transparent"
@@ -356,8 +404,8 @@ ShellRoot {
         id: popWin
         visible: root.popupKind !== ""
         anchors { top: true; right: true }
-        margins { top: 4; right: root.popupRight }
-        exclusiveZone: 0
+        margins { top: root.barHeight + 4; right: root.popupRight }
+        exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "macshell-popup"
         WlrLayershell.keyboardFocus: root.popupKind === "wifi" ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
@@ -433,8 +481,9 @@ ShellRoot {
     PanelWindow {
         visible: true
         anchors { top: true; right: true }
-        margins { top: 6; right: 6 }
-        exclusiveZone: 0
+        // below the bar when it is visible, at the top edge when hidden
+        margins { top: bar.revealed ? root.barHeight + 6 : 6; right: 6 }
+        exclusionMode: ExclusionMode.Ignore
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.namespace: "macshell-notify"
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.None

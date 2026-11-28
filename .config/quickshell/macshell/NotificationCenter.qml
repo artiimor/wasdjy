@@ -17,8 +17,9 @@ PanelWindow {
 
     visible: open
     anchors { top: true; right: true; bottom: true }
-    margins { top: 4; right: 6; bottom: 6 }
-    exclusiveZone: 0
+    // 26 = bar height (shell.qml barHeight): the bar auto-hides and reserves no space
+    margins { top: 26 + 4; right: 6; bottom: 6 }
+    exclusionMode: ExclusionMode.Ignore
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "macshell-center"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
