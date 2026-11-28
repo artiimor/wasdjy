@@ -1,4 +1,4 @@
-# Helpers shared by the bash scripts (install.sh, bin/wasdjy-migrate, bin/wasdjy-update).
+# Helpers shared by the bash scripts (install.sh and the bash bin/wasdjy-*).
 # Sourced with its absolute path: . "$REPO/lib/wasdjy.sh"
 
 # Messages are translated with themelib.py, next to this file: t "Text %1" arg.
@@ -23,4 +23,55 @@ ask() {
 	local r
 	read -rp "    $1 $(t "[Y/n]") " r
 	[[ -z "$r" || "$r" =~ ^[sSyY] ]]
+}
+
+# Config files edited by hand (relative to ~/.config): if they already exist they aren't
+# overwritten on re-runs (install.sh, wasdjy-refresh without --all)
+KEEP=(hypr/config/monitors.lua hypr/config/variables.lua hypr/config/inputs.lua themes/current
+	hypr/config/user.lua ghostty/user.ghostty nvim/lua/user.lua)
+
+# copy_tree SRC DST [ENTRY]: copies SRC -> DST (only SRC/ENTRY, a file or folder, if given),
+# without the KEEP files that already exist in DST; whatever is overwritten is saved in
+# $BACKUP with the same path
+copy_tree() {
+	local src="$1" dst="$2" rel="${2#"$HOME"/}" k excl=()
+	mkdir -p "$dst"
+	for k in "${KEEP[@]}"; do
+		[[ -e "$dst/$k" || -L "$dst/$k" ]] && excl+=(--exclude "/$k")
+	done
+	[[ -n "${3:-}" ]] && excl+=(--include "/$3" --include "/$3/**" --exclude "*")
+	rsync -a --backup --backup-dir="$BACKUP/$rel" "${excl[@]}" "$src/" "$dst/"
+}
+
+# The few files that need an absolute path contain @HOME@: it is replaced with your $HOME.
+# Only the ones shipped by the repo ($REPO) are touched, nothing else in ~/.config
+fix_home() {
+	local f home="${HOME//&/\\&}"
+	while IFS= read -rd '' f; do
+		[[ -f "$HOME/$f" ]] && sed -i "s|@HOME@|$home|g" "$HOME/$f"
+	done < <(cd "$REPO" && grep -rlIZ '@HOME@' .config .local 2>/dev/null)
+	return 0
+}
+
+# aur_install PKG...: builds from AUR the ones not installed yet, with paru or yay if there is one,
+# otherwise git clone + makepkg. A failure only warns (install.sh, wasdjy-doctor)
+aur_install() {
+	local pkg dir
+	for pkg in "$@"; do
+		if pacman -Qq "$pkg" &>/dev/null; then
+			info "$(t "%1 is already installed" "$pkg")"
+			continue
+		fi
+		if command -v paru >/dev/null; then
+			paru -S --needed --noconfirm "$pkg" || warn "$(t "AUR: %1 failed, continuing" "$pkg")"
+		elif command -v yay >/dev/null; then
+			yay -S --needed --noconfirm "$pkg" || warn "$(t "AUR: %1 failed, continuing" "$pkg")"
+		else
+			dir="$(mktemp -d)"
+			{ git clone --depth 1 "https://aur.archlinux.org/$pkg.git" "$dir/$pkg" &&
+				(cd "$dir/$pkg" && makepkg -si --needed --noconfirm); } || warn "$(t "AUR: %1 failed, continuing" "$pkg")"
+			rm -rf "$dir"
+		fi
+	done
+	return 0
 }

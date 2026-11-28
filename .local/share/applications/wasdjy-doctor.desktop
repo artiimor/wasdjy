@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=Check wasdjy
+Name[es]=Comprobar wasdjy
+Comment=Check the packages, services and config of the desktop
+Comment[es]=Comprueba los paquetes, servicios y configuración del escritorio
+Exec=ghostty --wait-after-command=true -e @HOME@/.local/share/wasdjy/bin/wasdjy-doctor
+Icon=utilities-system-monitor
+Terminal=false
+Type=Application

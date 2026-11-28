@@ -1,5 +1,6 @@
 # Tests for the bin/ scripts (wasdjy-theme, wasdjy-config, wasdjy-font, wasdjy-background,
-# wasdjy-contrast; wasdjy-migrate and wasdjy-update at the end, with their own repo).
+# wasdjy-contrast; wasdjy-refresh and wasdjy-doctor; wasdjy-migrate and wasdjy-update at the
+# end, with their own repo).
 # Each test copies the repo's .config to a temporary HOME and runs the scripts there with
 # THEMES_NO_RELOAD=1. Some stubs go first in PATH (qs, hyprctl, gsettings...) that only
 # record their call: at the end of each test
@@ -325,7 +326,8 @@ OLD_NAMES = {"theme-set": "wasdjy-theme", "config-set": "wasdjy-config",
 
 def test_bin_ejecutables():
     # The scripts are in bin/ and executable (Quickshell, Hyprland and install.sh run them directly)
-    for new in [*OLD_NAMES.values(), "wasdjy-migrate", "wasdjy-update"]:
+    for new in [*OLD_NAMES.values(), "wasdjy-migrate", "wasdjy-update", "wasdjy-refresh",
+                "wasdjy-doctor"]:
         assert os.access(BIN / new, os.X_OK), new
 
 
@@ -358,6 +360,120 @@ def test_sin_rutas_viejas():
                     if old.search(line):
                         bad.append(f"{f.relative_to(REPO)}:{i}: {line.strip()}")
     assert not bad, "\n".join(bad)
+
+
+# ── wasdjy-refresh and wasdjy-doctor (bash) ─────────────
+
+def run_sh(home, script, *args, path="", input=None):
+    # Like run(), for the bash scripts; path goes before the stubs, input is the stdin
+    env = {**os.environ, "HOME": str(home), "PATH": f"{path}{home}/stubs:{os.environ['PATH']}",
+           "XDG_RUNTIME_DIR": str(home / "run"), "LC_ALL": "C", "THEMES_NO_RELOAD": "1"}
+    env.pop("HYPRLAND_INSTANCE_SIGNATURE", None)
+    return subprocess.run([str(BIN / script), *args], env=env, capture_output=True, text=True,
+                          input=input)
+
+
+def test_refresh(home):
+    # Without arguments: the apps (files and folders of the repo's .config)
+    r = run_sh(home, "wasdjy-refresh")
+    assert r.returncode == 0, r.stderr
+    assert {"hypr", "starship.toml", "themes"} <= set(r.stdout.split())
+    # A folder: the changed file comes back (the old one to the backup), the KEEP and
+    # user.* ones stay, and the generated ones keep the current theme (re-applied)
+    run(home, "wasdjy-theme", DARK[-1])
+    cfg = home / ".config/hypr/config"
+    for f in ("binds.lua", "monitors.lua", "user.lua"):
+        (cfg / f).write_text("-- mine\n")
+    r = run_sh(home, "wasdjy-refresh", "hypr")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (cfg / "binds.lua").read_text() == (CONFIG / "hypr/config/binds.lua").read_text()
+    assert (cfg / "monitors.lua").read_text() == (cfg / "user.lua").read_text() == "-- mine\n"
+    assert f"themes/{DARK[-1]}/theme.json" in (cfg / "theme.lua").read_text()
+    old = list((home / ".local/state/wasdjy/backup").glob("*/.config/hypr/config/binds.lua"))
+    assert [b.read_text() for b in old] == ["-- mine\n"]
+    # --all: also the KEEP and user.* ones
+    assert run_sh(home, "wasdjy-refresh", "--all", "hypr").returncode == 0
+    assert (cfg / "user.lua").read_text() == (CONFIG / "hypr/config/user.lua").read_text()
+    # A file
+    (home / ".config/starship.toml").write_text("x\n")
+    assert run_sh(home, "wasdjy-refresh", "starship.toml").returncode == 0
+    assert read(home, ".config/starship.toml") == (CONFIG / "starship.toml").read_text()
+    # Neither paths nor unknown apps
+    for bad in (["nope"], ["../.config"], ["hypr", "x"], ["--all"], ["--bad"]):
+        assert run_sh(home, "wasdjy-refresh", *bad).returncode == 2, bad
+
+
+@pytest.fixture
+def doctor(home):
+    # Stubs before the others: pacman -T prints what's in missing.txt, -Qq fails for those
+    # and -S removes its arguments from there (paru too: aur_install); systemctl fails if
+    # disabled.flag exists and "enable" removes it; sudo records its call in sudo.log and
+    # runs it; pgrep finds Quickshell
+    stubs = home / "stubs-doctor"
+    stubs.mkdir()
+    missing = home / "missing.txt"
+    install = f'for p; do sed -i "/^$p\\$/d" "{missing}"; done'
+    for name, body in (
+            ("pacman", f'case "$1" in -T) cat "{missing}" 2>/dev/null ;; -Qq) ! grep -qx "$2" "{missing}" ;;\n'
+                       f'-S) {install} ;; esac'),
+            ("paru", install),
+            ("systemctl", f'if [ "$1" = enable ]; then rm -f "{home}/disabled.flag"; else [ ! -e "{home}/disabled.flag" ]; fi'),
+            ("sudo", f'echo "$*" >> "{home}/sudo.log"; "$@"'), ("pgrep", "true")):
+        (stubs / name).write_text(f"#!/bin/sh\n{body}\n")
+        (stubs / name).chmod(0o755)
+    missing.touch()
+    # Like install.sh: @HOME@ replaced in the copy
+    ini = home / ".config/networkmanager-dmenu/config.ini"
+    ini.write_text(ini.read_text().replace("@HOME@", str(home)))
+    return lambda *args, input=None: run_sh(home, "wasdjy-doctor", *args, path=f"{stubs}:", input=input)
+
+
+def test_doctor(home, doctor):
+    r = doctor()
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "✗" not in r.stdout and "same files as the repo" in r.stdout and "Fixes" not in r.stdout
+    # Missing packages, disabled services, broken symlink and a changed file. Answering "no",
+    # nothing is touched
+    (home / "missing.txt").write_text("foo\nbzmenu\n")
+    (home / "disabled.flag").touch()
+    (home / ".config/hypr/roto").symlink_to(home / "nothing")
+    (home / ".config/starship.toml").write_text("x\n")
+    r = doctor(input="n\n")
+    assert r.returncode == 1
+    for text in ("not installed: foo bzmenu", "NetworkManager is not enabled", "broken symlinks: .config/hypr/roto",
+                 "wasdjy-refresh starship.toml", "sudo pacman -S --needed foo", "build from AUR: bzmenu",
+                 "sudo systemctl enable --now NetworkManager bluetooth"):
+        assert text in r.stdout, text
+    assert "Checking again" not in r.stdout and not (home / "sudo.log").exists()
+    assert (home / "missing.txt").read_text() == "foo\nbzmenu\n" and (home / "disabled.flag").exists()
+    assert doctor("x").returncode == 2
+
+
+def test_doctor_yes(home, doctor):
+    # --yes fixes packages (pacman and AUR) and services without asking and checks again: only
+    # the symlink and the changed file are left, which aren't fixed (the symlink still fails)
+    (home / "missing.txt").write_text("foo\nbzmenu\n")
+    (home / "disabled.flag").touch()
+    (home / ".config/starship.toml").write_text("x\n")
+    r = doctor("--yes")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "Checking again" in r.stdout and r.stdout.split("Checking again")[1].count("✗") == 0
+    log = (home / "sudo.log").read_text()
+    assert "pacman -S --needed --noconfirm foo" in log and "systemctl enable --now NetworkManager" in log
+    assert (home / "missing.txt").read_text() == "" and not (home / "disabled.flag").exists()
+    assert read(home, ".config/starship.toml") == "x\n"
+    # A broken symlink isn't fixed: still exit 1
+    (home / ".config/hypr/roto").symlink_to(home / "nothing")
+    assert doctor("-y").returncode == 1
+
+
+def test_doctor_whitesur_local(home, doctor):
+    # WhiteSur copied by hand to ~/.local/share/icons counts as installed
+    (home / "missing.txt").write_text("whitesur-icon-theme\n")
+    assert "not installed: whitesur-icon-theme" in doctor(input="n\n").stdout
+    (home / ".local/share/icons/WhiteSur").mkdir(parents=True)
+    r = doctor()
+    assert r.returncode == 0 and "✗" not in r.stdout, r.stdout
 
 
 # ── wasdjy-migrate and wasdjy-update (bash) ─────────────

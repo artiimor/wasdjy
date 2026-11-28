@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Restores the config of one app in ~/.config from the repo, as install.sh copies it.
+#
+#   wasdjy-refresh               lists the apps (the files and folders in the repo's .config)
+#   wasdjy-refresh <app>         restores ~/.config/<app>, keeping the machine and user files
+#   wasdjy-refresh --all <app>   also resets those to the repo's version
+#
+# Machine and user files: KEEP in lib/wasdjy.sh (monitors.lua, variables.lua, inputs.lua,
+# themes/current and the user.* templates). Whatever is overwritten goes to
+# ~/.local/state/wasdjy/backup/<date>, like install.sh.
+# Then the theme and the profile are re-applied (wasdjy-theme and wasdjy-config --reapply):
+# the repo ships the generated files with another theme's colors. That re-apply already
+# reloads Hyprland and Quickshell.
+
+set -euo pipefail
+
+# By realpath: also works through a symlink
+REPO="$(dirname "$(dirname "$(realpath "${BASH_SOURCE[0]}")")")"
+# shellcheck source=lib/wasdjy.sh
+. "$REPO/lib/wasdjy.sh"
+
+all=0
+[[ "${1:-}" == --all ]] && all=1 && shift
+if (($# == 0 && !all)); then
+	ls -A "$REPO/.config"
+	exit 0
+fi
+app="${1:-}"
+# Only a name from the repo's .config (no paths: nothing outside ~/.config)
+if (($# != 1)) || [[ "$app" == */* || "$app" == . || "$app" == .. || "$app" == -* || ! -e "$REPO/.config/$app" ]]; then
+	echo "$(t "Usage: %1" "wasdjy-refresh [--all] <app>")" >&2
+	echo "$(t "apps: %1" "$(ls -A "$REPO/.config" | tr '\n' ' ')")" >&2
+	exit 2
+fi
+
+BACKUP="$HOME/.local/state/wasdjy/backup/$(date +%Y%m%d-%H%M%S)"
+((all)) && KEEP=()
+step "$(t "Restoring %1" "~/.config/$app")"
+copy_tree "$REPO/.config" "$HOME/.config" "$app"
+fix_home
+[[ -d "$BACKUP" ]] && info "$(t "backups of the previous files in %1" "$BACKUP")"
+"$REPO/bin/wasdjy-theme" --reapply >/dev/null || warn "$(t "%1 failed" wasdjy-theme)"
+"$REPO/bin/wasdjy-config" --reapply >/dev/null || warn "$(t "%1 failed" wasdjy-config)"
+step "$(t "Done")"

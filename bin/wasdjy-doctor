@@ -1,0 +1,203 @@
+#!/usr/bin/env bash
+# Checks the install and lists what is fine (✓), what fails (✗) and warnings (!), with a hint
+# to fix each one. Then it offers to fix what it knows how to (with sudo), checks again and
+# exits with 1 if something still fails (warnings don't count).
+#
+#   wasdjy-doctor          asks before fixing
+#   wasdjy-doctor --yes    fixes without asking (-y also works)
+#
+# Also from the launcher ("Check wasdjy", .local/share/applications/wasdjy-doctor.desktop).
+#
+#   Packages     the install.sh lists (lib/packages.sh, without the optional APPS) with pacman -T;
+#                one in INSTALLED_AT also counts if its path exists (copied by hand)
+#   Services     the ones install.sh enables: NetworkManager, bluetooth, power-profiles-daemon,
+#                and greetd, keyd and NetworkManager-dispatcher only if their step was done
+#                (its file in /etc). Not enabled fails; enabled but not running is a warning
+#   Configuration broken symlinks in the folders the repo ships to ~/.config, themes/current,
+#                and files that differ from the repo (warning: wasdjy-refresh <app>), without
+#                KEEP, the user.* files and the ones wasdjy-theme and wasdjy-config write
+#   Migrations   wasdjy-migrate --pending
+#   Desktop      inside Hyprland: hyprctl configerrors and hyprbars.so loaded; Quickshell running
+#
+# What it fixes: missing packages (sudo pacman -S --needed, AUR ones with aur_install), services
+# not enabled (sudo systemctl enable --now), pending migrations (wasdjy-migrate) and, inside
+# Hyprland, a stopped Quickshell (started like autostart.lua). Not the configs that differ from
+# the repo (they'd overwrite your changes: wasdjy-refresh <app>), broken symlinks, the theme,
+# configerrors or hyprbars: only their hint
+
+set -uo pipefail
+
+# By realpath: also works through a symlink
+REPO="$(dirname "$(dirname "$(realpath "${BASH_SOURCE[0]}")")")"
+# shellcheck source=lib/wasdjy.sh
+. "$REPO/lib/wasdjy.sh"
+# shellcheck source=lib/packages.sh
+. "$REPO/lib/packages.sh"
+
+YES=0
+case "$*" in
+"") ;;
+--yes | -y) YES=1 ;;
+*)
+	echo "$(t "Usage: %1" "wasdjy-doctor [--yes]")" >&2
+	exit 2
+	;;
+esac
+
+green=$'\e[32m'
+ok() { printf '    %s✓%s %s\n' "$green" "$reset" "$1"; }
+# fail "problem" "hint"
+fail() {
+	printf '    %s✗%s %s\n' "$red" "$reset" "$1"
+	info "  $2"
+	failed=1
+}
+# note "warning" "hint"
+note() {
+	warn "$1"
+	info "  $2"
+}
+
+# Packages that also count as installed if this path exists (copied by hand, not with pacman)
+declare -A INSTALLED_AT=([whitesur-icon-theme]="$HOME/.local/share/icons/WhiteSur")
+MACSHELL="$HOME/.config/quickshell/macshell"
+
+# Runs every check: sets failed and the fix_* ones (what it knows how to fix)
+check() {
+	failed=0 fix_pkgs=() fix_aur=() fix_services=() fix_migrate=0 fix_qs=0
+	step "$(t "Packages")"
+	pkgs=("${DESKTOP[@]}" "${TERMINAL[@]}" "${FONTS[@]}" "${SYSTEM[@]}" "${AUR[@]}")
+	# -T: the ones not installed (nor provided by another package)
+	local p
+	while read -r p; do
+		[[ -e "${INSTALLED_AT[$p]:-}" ]] && continue
+		if [[ " ${AUR[*]} " == *" $p "* ]]; then fix_aur+=("$p"); else fix_pkgs+=("$p"); fi
+	done < <(pacman -T "${pkgs[@]}")
+	local missing=("${fix_pkgs[@]}" "${fix_aur[@]}")
+	if ((${#missing[@]})); then
+		fail "$(t "not installed: %1" "${missing[*]}")" "$(t "install them with step 1 of %1 (AUR ones included)" "install.sh")"
+	else
+		ok "$(t "%1 packages installed" "${#pkgs[@]}")"
+	fi
+
+	step "$(t "Services")"
+	services=(NetworkManager bluetooth power-profiles-daemon)
+	[[ -f /etc/greetd/regreet.toml ]] && services+=(greetd)
+	[[ -f /etc/keyd/thinkpad.conf ]] && services+=(keyd)
+	[[ -f /etc/NetworkManager/dispatcher.d/90-timezone ]] && services+=(NetworkManager-dispatcher)
+	for s in "${services[@]}"; do
+		if ! systemctl is-enabled -q "$s" 2>/dev/null; then
+			fail "$(t "%1 is not enabled" "$s")" "sudo systemctl enable --now $s"
+			fix_services+=("$s")
+		# The dispatcher only runs when NetworkManager calls it
+		elif [[ "$s" != NetworkManager-dispatcher ]] && ! systemctl is-active -q "$s"; then
+			note "$(t "%1 is enabled but not running" "$s")" "systemctl status $s"
+		else
+			ok "$s"
+		fi
+	done
+
+	step "$(t "Configuration")"
+	cd "$REPO/.config" || exit 1
+	# Broken symlinks in the folders the repo ships (in ~/.config they may hold more than its files)
+	broken=()
+	for d in */; do
+		[[ -d "$HOME/.config/$d" ]] || continue
+		while IFS= read -r -d '' f; do broken+=("${f#"$HOME/"}"); done < <(find "$HOME/.config/$d" -xtype l -print0)
+	done
+	if ((${#broken[@]})); then
+		fail "$(t "broken symlinks: %1" "${broken[*]}")" "$(t "delete them or restore the app with %1" "wasdjy-refresh <app>")"
+	else
+		ok "$(t "no broken symlinks")"
+	fi
+	if [[ -f "$HOME/.config/themes/current/theme.json" ]]; then
+		ok "$(t "theme: %1" "$(basename "$(readlink "$HOME/.config/themes/current")")")"
+	else
+		fail "$(t "themes/current is not a valid theme")" "$(t "choose one with %1" "wasdjy-theme <theme>")"
+	fi
+	# Files that differ from the repo, by app (the first folder): the repo's @HOME@ is your $HOME.
+	# Not KEEP, user.* or generated by wasdjy-theme (first lines), nor the ones the scripts
+	# edit in place (EDITED). A missing one also differs
+	EDITED=(kdeglobals fastfetch/themed/ gtk-3.0/settings.ini gtk-4.0/settings.ini qt6ct/qt6ct.conf)
+	declare -A apps=()
+	home="${HOME//&/\\&}"
+	while IFS= read -r -d '' f; do
+		f="${f#./}"
+		[[ " ${KEEP[*]} " == *" $f "* || "${f##*/}" == user.* ]] && continue
+		for e in "${EDITED[@]}"; do [[ "$f" == "$e"* ]] && continue 2; done
+		grep -q "Generado por wasdjy-theme" <(head -3 "$f") && continue
+		sed "s|@HOME@|$home|g" "$f" | cmp -s - "$HOME/.config/$f" || apps[${f%%/*}]=1
+	done < <(find . -type f -print0)
+	if ((${#apps[@]})); then
+		for a in "${!apps[@]}"; do
+			note "$(t "%1 differs from the repo" "~/.config/$a")" "$(t "restore it with %1 (if you didn't change it on purpose)" "wasdjy-refresh $a")"
+		done
+	else
+		ok "$(t "same files as the repo")"
+	fi
+
+	step "$(t "Migrations")"
+	if "$REPO/bin/wasdjy-migrate" --pending; then
+		fail "$(t "there are pending migrations")" "$(t "apply them with %1" "wasdjy-update")"
+		fix_migrate=1
+	else
+		ok "$(t "no pending migrations")"
+	fi
+
+	step "$(t "Desktop")"
+	if [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]]; then
+		errors="$(hyprctl configerrors 2>&1)"
+		if [[ -z "${errors//[[:space:]]/}" ]]; then
+			ok "$(t "Hyprland config without errors")"
+		else
+			fail "$(t "Hyprland config errors:")"$'\n'"$errors" "hyprctl configerrors"
+		fi
+		so="$HOME/.local/lib/hyprland/hyprbars.so"
+		if [[ ! -f "$so" ]]; then
+			fail "$(t "hyprbars is not installed (no title bars)")" "$(t "build it with step 5 of %1" "install.sh")"
+		elif ! hyprctl plugin list 2>/dev/null | grep -q hyprbars; then
+			fail "$(t "hyprbars is not loaded (built for another Hyprland version?)")" "$(t "build it again with step 5 of %1" "install.sh")"
+		else
+			ok "$(t "hyprbars loaded")"
+		fi
+	else
+		info "$(t "Hyprland is not running: skipped")"
+	fi
+	if pgrep -x qs >/dev/null || pgrep -x quickshell >/dev/null; then
+		ok "$(t "Quickshell running")"
+	else
+		fail "$(t "Quickshell is not running (no bar)")" "$(t "start it with: %1" "qs -d")"
+		[[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] && fix_qs=1
+	fi
+}
+
+check
+fixes=()
+((${#fix_pkgs[@]})) && fixes+=("sudo pacman -S --needed ${fix_pkgs[*]}")
+((${#fix_aur[@]})) && fixes+=("$(t "build from AUR: %1" "${fix_aur[*]}")")
+((${#fix_services[@]})) && fixes+=("sudo systemctl enable --now ${fix_services[*]}")
+((fix_migrate)) && fixes+=("wasdjy-migrate")
+((fix_qs)) && fixes+=("$(t "start Quickshell")")
+if ((${#fixes[@]})); then
+	step "$(t "Fixes")"
+	for f in "${fixes[@]}"; do info "$f"; done
+	if ask "$(t "Apply them?")"; then
+		noconfirm=()
+		((YES)) && noconfirm=(--noconfirm)
+		((${#fix_pkgs[@]})) && sudo pacman -S --needed "${noconfirm[@]}" "${fix_pkgs[@]}"
+		((${#fix_aur[@]})) && aur_install "${fix_aur[@]}"
+		((${#fix_services[@]})) && sudo systemctl enable --now "${fix_services[@]}"
+		((fix_migrate)) && "$REPO/bin/wasdjy-migrate"
+		if ((fix_qs)); then
+			# Started from Hyprland, like autostart.lua (and macshell in Mac Mode)
+			hyprctl dispatch "hl.dsp.exec_cmd('qs')" >/dev/null
+			[[ "$(cat "$HOME/.local/state/desktop-profile" 2>/dev/null)" == mac* && -f "$MACSHELL/shell.qml" ]] &&
+				hyprctl dispatch "hl.dsp.exec_cmd('qs -p $MACSHELL')" >/dev/null
+			sleep 1
+		fi
+		step "$(t "Checking again")"
+		check
+	fi
+fi
+
+exit "$failed"

@@ -41,47 +41,14 @@ case "${1:-}" in
 --update) YES=1 UPDATE=1 ;;
 esac
 
-# t (translated messages), step, info, warn and ask, from the repo itself
+# t (translated messages), step, info, warn, ask and aur_install, from the repo itself
 # (~/.local/share/wasdjy may not exist yet)
 # shellcheck source=lib/wasdjy.sh
 . "$REPO/lib/wasdjy.sh"
 
-# ---------------------------------------------------------------- packages
-
-# Desktop: Hyprland + Quickshell and what the binds and the bar use
-# (fd, libqalculate and python-gobject: macshell's Spotlight and clipboard)
-DESKTOP=(
-	hyprland quickshell uwsm xdg-desktop-portal-hyprland
-	hypridle hyprlock hyprsunset hyprshot hyprpicker grim slurp
-	cliphist wl-clipboard brightnessctl playerctl ddcutil
-	pipewire-pulse wireplumber pavucontrol power-profiles-daemon upower
-	networkmanager networkmanager-dmenu bluez bluez-utils
-	gnome-keyring seahorse libnotify xdg-user-dirs unicode-emoji
-	dolphin kde-cli-tools ffmpegthumbs ffmpegthumbnailer qview gnome-calculator gnome-text-editor swash
-	qt6ct breeze nwg-look adw-gtk-theme papirus-icon-theme
-	fd libqalculate python-gobject
-)
-# Terminal, shell and Neovim
-TERMINAL=(
-	ghostty starship btop fastfetch bash-completion fzf eza bat
-	neovim lazygit ripgrep tree-sitter-cli nodejs npm micro
-	python python-defusedxml git base-devel rsync
-)
-FONTS=(
-	ttf-jetbrains-mono-nerd otf-geist-mono-nerd inter-font cantarell-fonts
-	# More monospace Nerd Fonts for wasdjy-font (Super+T, Font)
-	ttf-firacode-nerd ttf-hack-nerd ttf-cascadia-code-nerd ttf-sourcecodepro-nerd
-	ttf-ubuntu-mono-nerd otf-commit-mono-nerd ttf-mononoki-nerd ttf-ibmplex-mono-nerd
-	ttf-0xproto-nerd ttf-martian-mono-nerd ttf-roboto-mono-nerd
-	noto-fonts noto-fonts-emoji noto-fonts-cjk
-)
-# Login and boot
-SYSTEM=(greetd greetd-regreet cage plymouth keyd)
-# Not in the repos: built from AUR
-# whitesur-icon-theme: base of the Mac Mode Sur icons
-AUR=(bzmenu whitesur-icon-theme)
-# Opcionales
-APPS=(firefox brave-bin spotify-launcher discord proton-pass proton-vpn-gtk-app claude-code github-cli)
+# Package lists (DESKTOP, TERMINAL, FONTS, SYSTEM, AUR, APPS)
+# shellcheck source=lib/packages.sh
+. "$REPO/lib/packages.sh"
 
 # ---------------------------------------------------------------- utilities
 
@@ -105,10 +72,6 @@ if ((!UPDATE)); then
 	SUDO_KEEPALIVE=$!
 	trap 'kill "$SUDO_KEEPALIVE" 2>/dev/null' EXIT
 fi
-
-# Config files edited by hand: if they already exist they aren't overwritten on re-runs
-KEEP=(hypr/config/monitors.lua hypr/config/variables.lua hypr/config/inputs.lua themes/current
-	hypr/config/user.lua ghostty/user.ghostty nvim/lua/user.lua)
 
 # Backup of a file from /etc (or similar) before overwriting it
 backup_sys() {
@@ -184,26 +147,6 @@ compat_links() {
 	return 0
 }
 
-# Copies src -> dst; whatever is overwritten is saved in $BACKUP with the same path
-copy_tree() {
-	local src="$1" dst="$2" rel="${2#"$HOME"/}" k excl=()
-	mkdir -p "$dst"
-	for k in "${KEEP[@]}"; do
-		[[ -e "$dst/$k" || -L "$dst/$k" ]] && excl+=(--exclude "/$k")
-	done
-	rsync -a --backup --backup-dir="$BACKUP/$rel" "${excl[@]}" "$src/" "$dst/"
-}
-
-# The few files that need an absolute path contain @HOME@: it is replaced with your $HOME.
-# Only the ones shipped by the repo are touched, nothing else in ~/.config
-fix_home() {
-	local f home="${HOME//&/\\&}"
-	while IFS= read -rd '' f; do
-		[[ -f "$HOME/$f" ]] && sed -i "s|@HOME@|$home|g" "$HOME/$f"
-	done < <(cd "$REPO" && grep -rlIZ '@HOME@' .config .local 2>/dev/null)
-	return 0
-}
-
 # gen_monitors FILE: writes a monitors.lua with one rule per connected screen.
 # Outputs come from hyprctl if Hyprland is running, otherwise from /sys/class/drm.
 # Scale guessed by resolution (internal eDP/LVDS/DSI panel = laptop); if it doesn't divide
@@ -243,27 +186,6 @@ gen_monitors() {
 		$rules
 	EOF
 	info "$(t "monitors.lua generated with: %1" "${!seen[*]}")"
-}
-
-aur_install() {
-	local pkg dir
-	for pkg in "$@"; do
-		if pacman -Qq "$pkg" &>/dev/null; then
-			info "$(t "%1 is already installed" "$pkg")"
-			continue
-		fi
-		if command -v paru >/dev/null; then
-			paru -S --needed --noconfirm "$pkg" || warn "$(t "AUR: %1 failed, continuing" "$pkg")"
-		elif command -v yay >/dev/null; then
-			yay -S --needed --noconfirm "$pkg" || warn "$(t "AUR: %1 failed, continuing" "$pkg")"
-		else
-			dir="$(mktemp -d)"
-			{ git clone --depth 1 "https://aur.archlinux.org/$pkg.git" "$dir/$pkg" &&
-				(cd "$dir/$pkg" && makepkg -si --needed --noconfirm); } || warn "$(t "AUR: %1 failed, continuing" "$pkg")"
-			rm -rf "$dir"
-		fi
-	done
-	return 0
 }
 
 # CachyOS editions bring their own desktop config: cachyos-hyprland-settings, -kde-, -niri-,
