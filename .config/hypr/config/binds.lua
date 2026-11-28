@@ -145,9 +145,9 @@ hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("qs ipc call launcher configs
 hl.bind(mainMod .. " + CTRL + B", hl.dsp.exec_cmd("qs ipc call launcher backgrounds"), { description = "Wallpaper" })
 hl.bind(mainMod .. " + CTRL + SHIFT + B", hl.dsp.exec_cmd("~/.local/share/wasdjy/bin/wasdjy-background --next"), { description = "Next wallpaper" })
 hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("qs ipc call launcher keys"), { description = "Shortcut cheat sheet" })
--- Main menu, like Omarchy's (Style → theme, font, background...); in Mac Mode it
--- opens macshell's Appearance window directly
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(shellCmd("appearance open", "qs ipc call launcher menu")), { description = PROFILE_MAC and "Appearance" or "Menu" })
+-- System menu (update, doctor, Style → theme, font, background..., power); in Mac Mode it
+-- opens macshell's Appearance window directly (the rest is in the bar's System popup)
+hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(shellCmd("appearance open", "qs ipc call launcher menu")), { description = PROFILE_MAC and "Appearance" or "System menu" })
 
 ---------------------------
 ---- HARDWARE CONTROLS ----

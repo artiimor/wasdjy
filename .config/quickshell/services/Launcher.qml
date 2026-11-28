@@ -3,7 +3,7 @@
 //
 // Modes (also from Hyprland with `qs ipc call launcher <mode>`):
 //   apps        application launcher              (Super+Space)
-//   power       lock, suspend, shut down...       (Super+Esc, ⏻ button)
+//   power       lock, suspend, shut down...       (Super+Esc, from menu)
 //   clipboard   cliphist history                  (Super+Ctrl+V)
 //   emoji       emoji picker                      (Super+.)
 //   profiles    power profile                     (click on the bar icon)
@@ -11,7 +11,7 @@
 //   backgrounds wallpaper of the current theme    (Super+Ctrl+B)
 //   configs     desktop profile: Mac Mode / Normal Mode  (Super+Shift+T)
 //   keys        Hyprland shortcut cheat sheet     (Super+?)
-//   menu        main menu, like Omarchy's         (Super+M)
+//   menu        system menu: update, doctor, style, power  (Super+M, ⏻ button)
 //   style       style: theme, font, background, config and contrast (from menu)
 //   themeTypes  dark or light themes (from style)
 //               (submenus open in the same window; ←/h goes back to the previous one)
@@ -62,10 +62,13 @@ Singleton {
         keys: { width: 520, prompt: I18n.tr("Shortcuts"), proc: binds, showSub: true },
         // Main menu, style and theme types: each row opens the menu `data`
         // (with `openTab`, only that tab, without search box or tab bar)
-        // except Style in Mac Mode, which opens macshell's Appearance window,
-        // and contrast, which is changed with wasdjy-contrast
+        // except Update and Doctor (the script `data`, in a terminal), Style in Mac Mode,
+        // which opens macshell's Appearance window, and contrast, which is changed with wasdjy-contrast
         menu: { width: 260, prompt: I18n.tr("Menu"), noSearch: true, showSub: true, items: () => [
-            { text: I18n.tr("Style"), glyph: String.fromCodePoint(0xF00E3), sub: "›", data: Theme.mac ? "appearance" : "style" }
+            { text: I18n.tr("Update"), glyph: String.fromCodePoint(0xF06B0), data: "wasdjy-update" },
+            { text: I18n.tr("Doctor"), glyph: String.fromCodePoint(0xF04D9), data: "wasdjy-doctor" },
+            { text: I18n.tr("Style"), glyph: String.fromCodePoint(0xF00E3), sub: "›", data: Theme.mac ? "appearance" : "style" },
+            { text: I18n.tr("Power"), glyph: "󰐥", sub: "›", data: "power" }
         ] },
         style: { width: 300, prompt: I18n.tr("Style"), noSearch: true, showSub: true, items: () => [
             { text: I18n.tr("Theme"), glyph: String.fromCodePoint(0xF03D8), sub: "›", data: "themeTypes" },
@@ -228,8 +231,11 @@ Singleton {
         } else if (m === "configs") {
             // wasdjy-config restarts Quickshell (this process included): setsid so it doesn't die with it
             Quickshell.execDetached(["setsid", "-f", root.binDir + "/wasdjy-config", item.data]);
-        } else if (m === "menu") {
+        } else if (m === "menu" && item.data === "appearance") {
             Quickshell.execDetached(["qs", "-p", Quickshell.shellDir + "/macshell", "ipc", "call", "appearance", "open"]);
+        } else if (m === "menu") {
+            // Like wasdjy-update.desktop: the terminal stays open at the end to read the result
+            Quickshell.execDetached(["uwsm-app", "--", "ghostty", "--wait-after-command=true", "-e", root.binDir + "/" + item.data]);
         } else if (m === "style") {
             Quickshell.execDetached([root.binDir + "/wasdjy-contrast", "toggle"]);
         }

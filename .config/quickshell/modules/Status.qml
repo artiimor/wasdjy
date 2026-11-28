@@ -2,7 +2,7 @@
 // brightness, network, bluetooth, battery; brightness and battery only if the machine
 // has them, so they don't show on a desktop). On hover the rest slides out to the
 // left (like the clock: the drawer hangs outside, so the fixed part
-// doesn't move): memory, temperature, power profile and shutdown.
+// doesn't move): memory, temperature, power profile and the system menu.
 // The bell only shows if there are notifications (Super+A opens the panel anyway).
 import QtQuick
 import Quickshell
@@ -72,14 +72,16 @@ Item {
             onClicked: Launcher.toggle("profiles")
         }
 
-        // Shutdown · Click: power menu (also with Super+Escape)
+        // System menu (update, doctor, style, power; also Super+M)
+        // · Super+Escape opens the power menu directly
         BarIcon {
             cell: Theme.iconCell
             padding: 4
             icon: "⏻"
             color: TopBar.muted
             hoverColor: Theme.red
-            onClicked: Launcher.toggle("power")
+            tooltip: I18n.tr("System")
+            onClicked: Launcher.toggle("menu")
         }
 
         // Thin separator between the drawer and the fixed part

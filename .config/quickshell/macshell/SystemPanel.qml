@@ -2,12 +2,14 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.UPower
 
-// Bar "System" popup: what the normal bar keeps in its drawer (memory,
-// temperature, power profile and shutdown), in a macOS-style menu.
+// Bar "System" popup: what the normal bar keeps in its drawer and system menu (memory,
+// temperature, power profile, update, doctor, appearance and shutdown), in a macOS-style menu.
 ColumnLayout {
     id: sp
     signal openProfiles()
     signal openPower()
+    signal openAppearance()
+    signal runInTerminal(string script)  // wasdjy-update / wasdjy-doctor
 
     implicitWidth: 240
     spacing: 8
@@ -72,6 +74,21 @@ ColumnLayout {
             text: I18n.tr("Power Mode: %1", sp.profileName)
             submenu: true
             onTriggered: sp.openProfiles()
+        }
+        MenuRow {
+            Layout.fillWidth: true
+            text: I18n.tr("Software Update…")
+            onTriggered: sp.runInTerminal("wasdjy-update")
+        }
+        MenuRow {
+            Layout.fillWidth: true
+            text: I18n.tr("Doctor…")
+            onTriggered: sp.runInTerminal("wasdjy-doctor")
+        }
+        MenuRow {
+            Layout.fillWidth: true
+            text: I18n.tr("Appearance Settings…")
+            onTriggered: sp.openAppearance()
         }
         MenuRow {
             Layout.fillWidth: true
