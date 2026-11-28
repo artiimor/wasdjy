@@ -1,0 +1,97 @@
+# Installation in detail
+
+Quick install and requirements are in the [README](../README.md#installation). This page covers what
+[`install.sh`](../install.sh) does step by step, a manual install and how to revert it.
+
+```sh
+~/.local/share/wasdjy/install.sh            # asks before each step (Enter = yes)
+~/.local/share/wasdjy/install.sh --yes      # does everything without asking (-y also works)
+~/.local/share/wasdjy/install.sh --update   # only steps 3 and 4, without asking (what wasdjy-update runs)
+```
+
+## What `install.sh` does
+
+| Step | What happens |
+|---|---|
+| **0. CachyOS desktop presets** | CachyOS editions install a package with their own desktop config (`cachyos-hyprland-settings`, `cachyos-kde-settings`, `cachyos-niri-settings`…, all providing `cachyos-desktop-settings`). It lives in `/etc/skel`, so it was copied into your home when your user was created (Hyprland, waybar, mako, wofi, GTK, Qt/Kvantum…); KDE and GNOME also add an `sddm.conf.d` and a system dconf database. If one is installed, it offers to move to the backup the leftovers in `~` that are still identical to the `/etc/skel` copy and that this repo doesn't ship (the ones it ships are replaced in step 3), warns about the ones you edited (they stay), and uninstalls the package. Its dependencies (waybar, mako…) stay; `pacman -Qdtq` lists the orphans. |
+| **1. Desktop packages** | `pacman -Syu`, then installs the desktop, terminal, font and login/boot package groups ([packages](#packages)). Packages missing from your repos (e.g. CachyOS-only ones on plain Arch) are reported and tried from the AUR; if a batch conflicts, it retries one by one. `bzmenu` and `whitesur-icon-theme` come from the AUR via `paru`/`yay` if present, otherwise `makepkg`. |
+| **1b. GPU** | Detects the graphics cards from PCI (`/sys/bus/pci/devices`). Intel: offers `intel-media-driver` (VA-API). NVIDIA: if `nvidia-utils` is already installed (CachyOS does it with `chwd`) nothing is installed; on CachyOS without drivers it offers `chwd -a`; on plain Arch it offers `nvidia-open-dkms nvidia-utils egl-wayland libva-nvidia-driver` plus the headers of each installed kernel that are in your repos (`nvidia-open` needs Turing/RTX 20 or newer, so this question defaults to no and is asked even with `--yes`). If NVIDIA is the primary GPU (the only one, or the boot GPU) and `nvidia-utils` is installed, it writes `LIBVA_DRIVER_NAME`, `__GLX_VENDOR_LIBRARY_NAME` and `NVD_BACKEND` to `~/.config/uwsm/env.d/gpu`; on hybrid laptops (Intel/AMD iGPU + NVIDIA) it doesn't, since forcing them breaks the session. The file is regenerated on every full run. |
+| **2. Extra apps** (optional) | The `APPS` list in [`lib/packages.sh`](../lib/packages.sh) (Firefox, Brave, Spotify, Discord, Proton Pass, Proton VPN, Claude Code, GitHub CLI), installed the same way as step 1. |
+| **3. Configuration files** | Links `~/.local/share/wasdjy` to the repo if it was cloned elsewhere, runs the pending [migrations](../README.md#updating) (`wasdjy-migrate`; on a fresh install they're only marked as applied), replaces the old `~/.config/themes/*-set` copies with symlinks to `bin/wasdjy-*`, copies `.config/` → `~/.config/`, `.local/share/applications/` (web apps) → `~/.local/share/applications/`, `.local/share/icons/` (Sur icons) → `~/.local/share/icons/` (and builds their `icon-theme.cache` with `gtk-update-icon-cache`), and `.bashrc`, `.bash_profile`, `.profile` → `~`. [Details below](#step-3-in-detail). |
+| **3b. Shell** | If your login shell isn't bash (CachyOS defaults to fish), offers `chsh -s /bin/bash`. |
+| **4. Theme and profile** | Runs `wasdjy-theme <theme>` (your current theme if you already had one, otherwise **grafito**) and `wasdjy-config --reapply` (keeps your profile; Mac mode on a fresh install). |
+| **5. hyprbars** | Clones `hyprwm/hyprland-plugins` at the tag matching your installed Hyprland (falls back to `vX.Y.0`), applies the four patches in `.config/hypr/`, builds it and copies `hyprbars.so` to `~/.local/lib/hyprland/`. Then offers to remove the apps' own window buttons (GTK `button-layout`, and Brave's "use system title bar", only if Brave is closed). |
+| **6. System (sudo)** | Each part is asked separately: **greetd + ReGreet** (installs `system/etc/greetd/*` and the greeter background, sets the greeting to your hostname and the clock's locale and date format to the system's date locale (`LC_TIME`, or else `LANG`, from `localectl`), disables whatever display manager is active and enables greetd); **Plymouth "sobrio"** (copies the theme, sets it as default and regenerates the initramfs with `limine-mkinitcpio` or `mkinitcpio -P`); **keyd** (installs `system/etc/keyd/thinkpad.conf`: Alt/Super swap and CapsLock as Control; enables keyd and adds you to the `keyd` group. The default answer depends on the hardware: yes if a ThinkPad is detected via DMI, no otherwise, and `--yes` follows that default; see [keyd](keybindings.md#keyboard-remapping-keyd)); **automatic time zone** (installs the NetworkManager dispatcher script `system/etc/NetworkManager/dispatcher.d/90-timezone` and enables `NetworkManager-dispatcher`: on each connection it sends your public IP to ipinfo.io and sets the time zone it returns; it does nothing while a VPN is active); **password attempts** (installs `system/etc/security/faillock.conf` with `deny = 10`: 10 failed passwords lock the account for 10 minutes, instead of 3; it affects sudo and the lock screen); **power profile** (laptops only: installs `system/etc/udev/rules.d/90-power-profile.rules` and reloads udev; unplugging switches power-profiles-daemon to `power-saver` and plugging in to `balanced`. It only acts on plug/unplug events, so at boot the last profile stays, and if the daemon isn't running the rule just fails silently); **less RAM** (installs `system/etc/tmpfiles.d/wasdjy-memory.conf` and applies it now: transparent huge pages only for programs that request them, `madvise` instead of the kernel's `always`, which bloats every Qt/Electron program by tens of MB; and `system/etc/modprobe.d/wasdjy-ttm.conf`, which caps the TTM GPU page pool at 128 MB instead of half the RAM, regenerating the initramfs because it only applies when the module loads; it does nothing on GPUs without TTM); **services** (enables NetworkManager, bluetooth and power-profiles-daemon). Files it replaces under `/etc` are backed up to `~/.local/state/wasdjy/backup/<timestamp>/system/etc/...`. |
+
+The script is safe to re-run: `pacman` uses `--needed`, overwritten files are backed up, and the machine and user
+files are kept ([Customizing](customizing.md)). It asks for `sudo` once at the start and keeps it alive (not with
+`--update`). A failed package, AUR build or download is only a warning. Its prompts follow your
+[language](../README.md#languages) (`[Y/n]`: `y`/`s` or Enter means yes).
+
+### Step 3 in detail
+
+- **Backups**: every file it would overwrite is first saved to `~/.local/state/wasdjy/backup/<YYYYmmdd-HHMMSS>/`,
+  keeping the same relative path. Copying is done with `rsync -a --backup`, so nothing in your `~/.config` is deleted,
+  only overwritten. What is kept and how to customize safely: [Customizing](customizing.md).
+- **Monitors**: on a first install (no `monitors.lua` yet) it writes one with a rule per connected output, read
+  from `hyprctl monitors` if Hyprland is running or from `/sys/class/drm` otherwise. Scale is a guess from the
+  resolution (internal panel ≥ 2560 wide → 1.6, ≥ 3200 → 2; external 4K → 1.5; `auto` if it wouldn't divide evenly),
+  plus a catch-all rule (`preferred`, `auto`, scale `auto`) for anything plugged in later. If nothing is detected
+  the repo's catch-all-only file stays, which works on any machine.
+- **Home path**: the few files that need an absolute path (`networkmanager-dmenu/config.ini` and the web app
+  `.desktop` files) contain an `@HOME@` placeholder. The installer replaces it with your `$HOME` in those files only.
+- **Cursor**: downloads the black macOS cursor ([apple_cursor](https://github.com/ful1e5/apple_cursor) v2.0.1) into
+  `~/.local/share/icons/macOS` and checks its SHA-256. If the download fails it switches GTK and `uwsm/env`
+  (read by `hypr/config/environment.lua`) to Adwaita instead. It also writes `~/.icons/default/index.theme`
+  (for X11 apps) and sets the GNOME cursor setting.
+- Makes `bin/wasdjy-*` and the Quickshell scripts executable, and runs `xdg-user-dirs-update`.
+
+### Packages
+
+The lists live in [`lib/packages.sh`](../lib/packages.sh), shared by `install.sh` and `wasdjy-doctor` (which offers to install the missing ones, AUR included):
+`DESKTOP` (Hyprland, Quickshell and what the binds and the bar use), `TERMINAL` (Ghostty, shell tools, Neovim),
+`FONTS` (Nerd Fonts for `wasdjy-font`, Inter, Noto), `SYSTEM` (greetd, ReGreet, Plymouth, keyd), `AUR`
+(`bzmenu`, `whitesur-icon-theme`) and the optional `APPS` of step 2.
+
+## Manual install
+
+If you'd rather copy only some pieces:
+
+```sh
+git clone https://github.com/artiimor/wasdjy.git ~/.local/share/wasdjy
+cd ~/.local/share/wasdjy
+cp -r .config/* ~/.config/
+cp .bashrc .bash_profile .profile ~/
+export PATH="$HOME/.local/share/wasdjy/bin:$PATH"   # already in uwsm/env and .profile for later sessions
+wasdjy-theme grafito          # or any other theme: generates the color files
+wasdjy-config default         # or "mac"
+```
+
+Then replace the `@HOME@` placeholder yourself:
+`grep -rlI '@HOME@' ~/.config ~/.local/share/applications | xargs -r sed -i "s|@HOME@|$HOME|g"`.
+
+## Uninstalling / reverting
+
+There's no uninstall script. To go back:
+
+1. **Restore your old files** from the backup made by the run you want to undo:
+
+   ```sh
+   ls ~/.local/state/wasdjy/backup/                                  # one folder per run
+   cp -a ~/.local/state/wasdjy/backup/<timestamp>/. ~/               # put the overwritten files back
+   ```
+
+   This restores only files that existed before and were overwritten; files the installer *added* stay where they are
+   (remove them by hand if you want, e.g. `~/.config/quickshell`, `~/.config/themes`, `~/.config/hypr/config`).
+2. **Undo the user-level extras** if you want:
+   `rm ~/.local/lib/hyprland/hyprbars.so`, `rm -r ~/.local/share/icons/macOS ~/.icons/default`,
+   `gsettings reset org.gnome.desktop.wm.preferences button-layout`, `chsh -s /usr/bin/fish` (CachyOS default shell).
+3. **Undo the system parts** (sudo):
+   - Login screen: `sudo systemctl disable greetd` and re-enable your previous display manager (e.g. `sudo systemctl enable sddm`).
+   - Plymouth: `sudo plymouth-set-default-theme <another theme>` and regenerate the initramfs (`sudo limine-mkinitcpio` or `sudo mkinitcpio -P`).
+   - keyd: `sudo rm /etc/keyd/thinkpad.conf && sudo systemctl restart keyd` (or `sudo systemctl disable --now keyd`).
+   - Automatic time zone: `sudo rm /etc/NetworkManager/dispatcher.d/90-timezone`.
+   - Password attempts: restore `/etc/security/faillock.conf` from the backup (or set `deny = 3` again).
+   - Power profile: `sudo rm /etc/udev/rules.d/90-power-profile.rules && sudo udevadm control --reload`.
+   - Less RAM: `sudo rm /etc/tmpfiles.d/wasdjy-memory.conf /etc/modprobe.d/wasdjy-ttm.conf`, regenerate the initramfs and reboot.
+4. Remove the state files in `~/.local/state/` listed in [Runtime state](development.md#runtime-state).

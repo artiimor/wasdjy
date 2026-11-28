@@ -20,7 +20,8 @@ REQUIRED = {
 HEX = re.compile(r"#[0-9a-fA-F]{6}")
 HEX_ALPHA = re.compile(r"#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?")
 
-README = (REPO / "README.md").read_text()
+# The theme table lives in docs/desktop.md; the counts may be in either
+README = (REPO / "README.md").read_text() + (REPO / "docs/desktop.md").read_text()
 THEMES_README = (THEMES_DIR / "README.md").read_text()
 
 
@@ -70,7 +71,7 @@ def test_en_tabla_del_readme(theme):
     # README root "| `folder` | Name ... | dark/**light** | colorscheme |" row
     name, t = theme
     row = re.search(rf"^\| `{re.escape(name)}` \| (.*?) \| (.*?) \| (.*?) \|$", README, re.M)
-    assert row, f"{name}: no está en la tabla de temas de README.md"
+    assert row, f"{name}: no está en la tabla de temas de docs/desktop.md"
     shown, kind, nvim = row.groups()
     assert shown.startswith(t["name"]), f"{name}: README dice «{shown}», theme.json «{t['name']}»"
     assert kind.strip("*") == ("light" if t.get("light") else "dark"), f"{name}: tipo «{kind}» en README.md"
