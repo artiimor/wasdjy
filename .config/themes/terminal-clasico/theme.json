@@ -70,14 +70,14 @@
       "string": "#990000",
       "number": "#990000",
       "constant": "#990000",
-      "identifier": "#00a6b2",
+      "identifier": "#000000",
       "parameter": "#000000",
       "fun": "#000000",
-      "statement": "#999900",
-      "keyword": "#999900",
+      "statement": "#7a7a00",
+      "keyword": "#7a7a00",
       "operator": "#000000",
       "preproc": "#b200b2",
-      "type": "#00a600",
+      "type": "#008500",
       "regex": "#990000",
       "punct": "#000000",
       "comment": "#0000b2",
@@ -86,7 +86,9 @@
       "special3": "#b200b2"
     },
     "ui": {
-      "nontext": "#0000ff"
+      "nontext": "#0000ff",
+      "linenr": "#727272",
+      "cursorline": "#f2f2f2"
     }
   }
 }

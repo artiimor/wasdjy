@@ -111,9 +111,9 @@ the next distinguishable one is used.
 `nvimColors.ui` (optional) overrides any of these keys: `panel` (menus,
 floats, statusline), `sel`, `cursorline`, `visual`, `nontext` and `special` (default
 `ui.muted`), `whitespace` (default `ui.accentDim`), `border`, `dim`, `accent`, `accent2`, `muted`, `red`, `yellow`, `ok`,
-`info`, `hint`. To try a theme without switching the active one:
-`TEMA_THEME_JSON=~/.config/themes/snow/theme.json nvim`. Line numbers are always
-black in light themes and white in dark ones.
+`info`, `hint`, `linenr`. To try a theme without switching the active one:
+`TEMA_THEME_JSON=~/.config/themes/snow/theme.json nvim`. Line numbers are
+black in light themes and white in dark ones unless `linenr` sets them.
 
 ## Configs: Mac mode / Normal mode
 

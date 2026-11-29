@@ -27,7 +27,7 @@ FONTS=(
 	# More monospace Nerd Fonts for wasdjy-font (Super+T, Font)
 	ttf-firacode-nerd ttf-hack-nerd ttf-cascadia-code-nerd ttf-sourcecodepro-nerd
 	ttf-ubuntu-mono-nerd otf-commit-mono-nerd ttf-mononoki-nerd ttf-ibmplex-mono-nerd
-	ttf-0xproto-nerd ttf-martian-mono-nerd ttf-roboto-mono-nerd
+	ttf-0xproto-nerd ttf-martian-mono-nerd ttf-roboto-mono-nerd ttf-meslo-nerd
 	noto-fonts noto-fonts-emoji noto-fonts-cjk
 )
 # Login and boot
