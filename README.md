@@ -2,7 +2,7 @@
 
 My **Hyprland** desktop for **CachyOS / Arch Linux**: Hyprland with a Lua config, and **Quickshell** for everything else
 (bar, launcher, menus, notifications, OSD, wallpaper, lock screen, polkit dialog and dock).
-Two looks, switchable live: a tiling **Normal mode** and a floating, macOS-style **Mac mode**, with 18 color themes on top.
+Two looks, switchable live: a tiling **Normal mode** and a floating, macOS-style **Mac mode**, with 20 color themes on top.
 
 ![Mac mode with floating windows, the macshell top bar and the dock](screenshots/mac.png)
 
@@ -118,7 +118,7 @@ profile menus and the cheatsheet are all the same Quickshell launcher in differe
 - **macOS-style titlebars** (close / minimize / maximize) on floating windows, using a patched `hyprbars` plugin
   (package `wasdjy-hyprbars`, rebuilt for every Hyprland release).
 - **Color theme switcher** (**Super+T**, `wasdjy-theme`): one `theme.json` per theme recolors Hyprland, Quickshell, hyprlock,
-  Ghostty, btop, fzf, GTK, Qt/KDE, fastfetch and running Neovim instances at once. 18 themes, 4 of them light.
+  Ghostty, btop, fzf, GTK, Qt/KDE, fastfetch and running Neovim instances at once. 20 themes, 4 of them light.
 - **Monospace font picker** (**Super+T**, "Font" tab, `wasdjy-font`) for Ghostty and the Normal mode titlebars.
 - **Increase contrast** (`wasdjy-contrast`, Control Center tile in Mac mode, bar button in Normal mode): opaque, thicker borders, no blur, purer text, GTK high contrast and stronger terminal/Neovim colors.
 - **Per-theme backgrounds** (**Super+Ctrl+B**, `wasdjy-background`), remembered per theme.

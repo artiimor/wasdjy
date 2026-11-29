@@ -116,6 +116,7 @@ wasdjy-theme --reapply    # regenerate the current theme after editing its theme
 | `gruvbox` | Gruvbox | dark | gruvbox |
 | `kanagawa-dragon` | Kanagawa Dragon | dark | kanagawa-dragon |
 | `kanagawa-gris` | Kanagawa Gris | dark | kanagawa-dragon |
+| `matte-black` | Matte Black (Omarchy's, amber on black) | dark | basalt |
 | `miami` | Miami night | dark | miami |
 | `obsidian` | Obsidian (greyscale) | dark | basalt |
 | `rose-pine` | Rosé Pine | dark | rose-pine |

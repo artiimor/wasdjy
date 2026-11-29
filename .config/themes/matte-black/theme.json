@@ -1,0 +1,87 @@
+{
+  "name": "Matte Black",
+  "ui": {
+    "bg": "#121212",
+    "surface": "#1e1e1e",
+    "fg": "#bebebe",
+    "muted": "#8a8a8d",
+    "accent": "#e68e0d",
+    "accent2": "#f59e0b",
+    "accentDim": "#4a300a",
+    "ok": "#ffc107",
+    "red": "#d35f5f",
+    "yellow": "#ffc107",
+    "pink": "#d35f5f",
+    "cyan": "#eaeaea",
+    "peach": "#f59e0b",
+    "butter": "#fbbf24",
+    "mint": "#bebebe",
+    "border": "#8a8a8d",
+    "launcherBg": "#0d0d0d",
+    "launcherSel": "#2a2a2a"
+  },
+  "hypr": {
+    "border": [
+      "#e68e0d"
+    ],
+    "inactive": "#33333388",
+    "group": "#8a8a8d"
+  },
+  "term": {
+    "background": "#121212",
+    "foreground": "#bebebe",
+    "cursor": "#eaeaea",
+    "selection_background": "#2a2a2a",
+    "selection_foreground": "#eaeaea",
+    "colors": [
+      "#121212",
+      "#d35f5f",
+      "#ffc107",
+      "#b91c1c",
+      "#e68e0d",
+      "#d35f5f",
+      "#bebebe",
+      "#bebebe",
+      "#333333",
+      "#b91c1c",
+      "#ffc107",
+      "#b90a0a",
+      "#f59e0b",
+      "#b91c1c",
+      "#eaeaea",
+      "#eaeaea"
+    ]
+  },
+  "gtk": {
+    "accent": "#e68e0d",
+    "accentBg": "#e68e0d",
+    "accentFg": "#121212",
+    "window": "#161616",
+    "fg": "#bebebe",
+    "view": "#121212",
+    "headerbar": "#0d0d0d",
+    "card": "#1e1e1e"
+  },
+  "nvim": "basalt",
+  "nvimColors": {
+    "syn": {
+      "string": "#eaeaea",
+      "number": "#efbf04",
+      "constant": "#d97706",
+      "identifier": "#d97706",
+      "parameter": "#bebebe",
+      "fun": "#f59e0b",
+      "statement": "#10b981",
+      "keyword": "#10b981",
+      "operator": "#bebebe",
+      "preproc": "#fbbf24",
+      "type": "#fbbf24",
+      "regex": "#d97706",
+      "punct": "#8a8a8d",
+      "comment": "#8a8a8d",
+      "special1": "#efbf04",
+      "special2": "#dc2626",
+      "special3": "#3b82f6"
+    }
+  }
+}
