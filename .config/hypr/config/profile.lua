@@ -6,10 +6,11 @@
 --
 --   mac        macshell bar (quickshell/macshell) with Spotlight and PowerMenu, windows
 --              rounded with shadow, Sur-Gris hyprbars (grey, Noto Sans, 32 px);
---              every workspace floating except the ones you switch to tiling (Super+Alt+D)
+--              every numbered workspace floating; Super+Alt+D cycles one's layout
 --   mac-light  the same in light (light macshell, hyprbars, GTK and Qt), with a light theme
 --   default    Normal Mode: the usual Quickshell bar and launcher, square corners,
---              hyprbars in the theme color (28 px); tiling except Super+Alt+D
+--              hyprbars in the theme color (28 px); the layout chosen in the menu
+--              (tiling by default); Super+Alt+D cycles one's layout
 --
 -- No state file: "mac" if macshell is present, otherwise "default". And "mac"/"mac-light"
 -- without macshell installed behave like "default".

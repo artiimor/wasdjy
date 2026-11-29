@@ -23,7 +23,7 @@ and KDE icon/style settings. Apps that are already open pick up new icons and Qt
 | | Mac mode (`mac`) | Normal mode (`default`) |
 |---|---|---|
 | Bar and notifications | macshell: macOS-style top bar, control center, notification center | Quickshell bar, notifications and notification center from this repo |
-| System menu | "System" popup in the bar: Software Update…, Doctor…, Appearance Settings…, Power… | ⏻ button in the bar's Status drawer or Super+M: Update, Doctor, Style ›, Power › |
+| System menu | "System" popup in the bar: Software Update…, Doctor…, Appearance Settings…, Power… | ⏻ button in the bar's Status drawer or Super+M: Update, Doctor, Style ›, Layout › (Tiling, Floating or Scrolling on every workspace), Welcome, Power › |
 | Super+Space | Spotlight (macshell): apps, calculator and files | App launcher |
 | Super+M | macshell's Appearance window | System menu |
 | Super+Esc / Super+A | macshell power menu / control center | Power menu / notification center |
@@ -32,7 +32,7 @@ and KDE icon/style settings. Apps that are already open pick up new icons and Qt
 | Titlebars (hyprbars) | macOS gray, Noto Sans, 32 px | Theme colors, the [chosen font](#font) (JetBrains Mono by default), 28 px |
 | Icons (GTK, Qt, Dolphin) | Sur-Transparente (Sur with a light theme) | Papirus-Dark (Papirus-Light with a light theme) |
 | Qt apps (qt6ct) | Breeze, `mac-dark` colors, Noto Sans | Fusion, colors from the active theme |
-| Workspaces | All floating (desktop mode); Super+Alt+D makes one tiling | All tiling; Super+Alt+D makes one floating |
+| Workspaces | All floating (desktop mode) | The layout chosen in the menu (tiling by default) |
 
 Shared by both: the color theme, desktop mode, the rest of the [keybindings](keybindings.md), the macOS cursor, keyd and
 Super+Shift+Space for the Quickshell app launcher. In Mac mode the color theme doesn't recolor Qt apps or the
@@ -61,9 +61,10 @@ If `~/.config/quickshell/macshell/shell.qml` is missing, `mac` / `mac-light` beh
 
 ## Desktop mode (floating workspaces)
 
-- **Super+Alt+D** toggles desktop mode on the current workspace. In Normal mode every workspace starts tiling and
-  Super+Alt+D makes it floating; in Mac mode every numbered workspace starts floating and Super+Alt+D makes it tiling.
-  Desktop-mode workspaces have their number inside a box in the bar.
+- Each workspace is **tiling**, **floating** (desktop mode) or **scrolling** (Hyprland's scrolling layout).
+  **Super+Alt+D** cycles the current one: tiling → floating → scrolling → tiling. In Mac mode every numbered
+  workspace starts floating; in Normal mode they start with the layout chosen in the system menu (*Layout*; tiling by default;
+  choosing one applies it to every workspace). Desktop-mode workspaces have their number inside a box in the bar.
 - New windows open floating, centered, at 65% of the screen.
 - The middle titlebar button minimizes the window to `special:minimized`.
 - **Dock**, like macOS's: pinned apps, then the running ones (a dot below the apps with windows on the workspace),
@@ -75,7 +76,7 @@ If `~/.config/quickshell/macshell/shell.qml` is missing, `mac` / `mac-light` beh
   leave its space.
 - **Snapping**: drop a window against the left or right edge for half the screen, or against the top to maximize.
   Dragging a half-screen window away restores its size. Double-clicking the titlebar toggles maximize.
-- Moving a window to a tiling workspace puts it back into tiling (windows that float because of a window rule stay floating).
+- Moving a window to a tiling or scrolling workspace puts it back into tiling (windows that float because of a window rule stay floating).
 - Each profile remembers its own exceptions in `~/.local/state/desktop-exceptions-mac` and
   `~/.local/state/desktop-workspaces-default`; open windows adapt when you switch profiles.
   The resulting list is written to `~/.local/state/desktop-workspaces` for Quickshell.

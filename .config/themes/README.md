@@ -130,7 +130,7 @@ profiles). It applies right away, without logging out.
 | hyprbars | Sur-Gris gray, Noto Sans, 32 px | theme color, wasdjy-font's font (JetBrains Mono), 28 px |
 | Icons (GTK, Qt, Dolphin) | Sur-Transparente (Sur with a light theme) | Papirus-Dark (Papirus-Light with a light theme) |
 | Qt (qt6ct) | Breeze, `mac-dark.conf` colors, Noto Sans | Fusion, theme colors (`current.conf`) |
-| Workspaces | all floating; Super+Alt+D turns one into tiling | tiling; Super+Alt+D turns one into floating |
+| Workspaces | all floating; Super+Alt+D cycles one: tiling, floating, scrolling | the layout chosen in the menu (tiling by default); Super+Alt+D cycles one |
 
 **Light or dark is decided by the color theme.** In Mac mode, with a light theme
 the profile becomes **light Mac** (`mac-light`, internal): light macshell and hyprbars,

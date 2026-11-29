@@ -11,9 +11,10 @@
 //   backgrounds wallpaper of the current theme    (Super+Ctrl+B)
 //   configs     desktop profile: Mac Mode / Normal Mode  (Super+Shift+T)
 //   keys        Hyprland shortcut cheat sheet     (Super+?)
-//   menu        system menu: update, doctor, style, welcome, power  (Super+M, ⏻ button)
+//   menu        system menu: update, doctor, style, layout, welcome, power  (Super+M, ⏻ button)
 //   style       style: theme, font, background, config, contrast and Dock auto-hide (from menu)
 //   themeTypes  dark or light themes (from style)
+//   layouts     tiling, floating or scrolling on every Normal Mode workspace (from menu)
 //               (submenus open in the same window; ←/h goes back to the previous one)
 //   dmenu       generic menu for scripts: used by scripts/dmenu-qs
 //               (wifi with networkmanager_dmenu, bluetooth with bzmenu, webapp)
@@ -64,11 +65,13 @@ Singleton {
         // (with `openTab`, only that tab, without search box or tab bar)
         // except Update and Doctor (the script `data`, in a terminal), Welcome (the wizard), Style in Mac Mode,
         // which opens macshell's Appearance window, contrast, which is changed with wasdjy-contrast,
-        // the desktop mode Dock auto-hide (Theme.setDockAutohide) and hiding the bar (TopBar.shown)
+        // the desktop mode Dock auto-hide (Theme.setDockAutohide) and hiding the bar (TopBar.shown).
+        // Layout only in Normal Mode
         menu: { width: 260, prompt: I18n.tr("Menu"), noSearch: true, showSub: true, items: () => [
             { text: I18n.tr("Update"), glyph: String.fromCodePoint(0xF06B0), data: "wasdjy-update" },
             { text: I18n.tr("Doctor"), glyph: String.fromCodePoint(0xF04D9), data: "wasdjy-doctor" },
             { text: I18n.tr("Style"), glyph: String.fromCodePoint(0xF00E3), sub: "›", data: Theme.mac ? "appearance" : "style" },
+            ...(Theme.mac ? [] : [{ text: I18n.tr("Layout"), glyph: String.fromCodePoint(0xF056E), sub: "›", data: "layouts" }]),
             { text: I18n.tr("Welcome"), glyph: String.fromCodePoint(0xF1821), data: "welcome" },
             { text: I18n.tr("Power"), glyph: "󰐥", sub: "›", data: "power" }
         ] },
@@ -88,6 +91,11 @@ Singleton {
         themeTypes: { width: 260, prompt: I18n.tr("Theme"), noSearch: true, showSub: true, items: () => [
             { text: I18n.tr("Dark"), glyph: String.fromCodePoint(0xF0594), sub: "›", data: "themes", openTab: 0 },
             { text: I18n.tr("Light"), glyph: String.fromCodePoint(0xF0599), sub: "›", data: "themes", openTab: 1 }
+        ] },
+        layouts: { width: 260, prompt: I18n.tr("Layout"), noSearch: true, items: () => [
+            { text: I18n.tr("Tiling") + root.curMark(root.layout === "tiling"), glyph: String.fromCodePoint(0xF0574), data: "tiling" },
+            { text: I18n.tr("Floating") + root.curMark(root.layout === "floating"), glyph: String.fromCodePoint(0xF05B2), data: "floating" },
+            { text: I18n.tr("Scrolling") + root.curMark(root.layout === "scrolling"), glyph: String.fromCodePoint(0xF056C), data: "scrolling" }
         ] },
         profiles: { prompt: I18n.tr("Power profile"), items: () => {
             const mark = v => root.curMark(PowerProfiles.profile === v);
@@ -237,6 +245,8 @@ Singleton {
         } else if (m === "configs") {
             // wasdjy-config restarts Quickshell (this process included): setsid so it doesn't die with it
             Quickshell.execDetached(["setsid", "-f", root.binDir + "/wasdjy-config", item.data]);
+        } else if (m === "layouts") {
+            Hypr.dispatch(`DesktopSetDefaultLayout('${item.data}')`);
         } else if (m === "menu" && item.data === "welcome") {
             Welcome.open = true;
         } else if (m === "menu" && item.data === "appearance") {
@@ -375,7 +385,7 @@ Singleton {
         Hurmit: "Hermit"
     })
 
-    // Mark of the current item in themes, backgrounds and configs
+    // Mark of the current item in themes, backgrounds, configs, profiles and layouts
     function curMark(isCur) {
         return isCur ? "  " + String.fromCodePoint(0xF012C) : "";
     }
@@ -453,6 +463,18 @@ Singleton {
             }
         }
     }
+
+    // ── Layouts (Normal Mode workspaces) ─────────────────
+    // The default one is in ~/.local/state/desktop-layout-default (written by
+    // DesktopSetDefaultLayout in hypr/config/desktopmode.lua); missing = tiling
+    FileView {
+        id: layoutFile
+        path: Quickshell.env("HOME") + "/.local/state/desktop-layout-default"
+        printErrors: false
+        watchChanges: true
+        onFileChanged: reload()
+    }
+    readonly property string layout: layoutFile.loaded ? layoutFile.text().trim() || "tiling" : "tiling"
 
     // ── dmenu (for scripts) ──────────────────────────────
     // scripts/dmenu-qs leaves the options in <dir>/items and waits for the answer

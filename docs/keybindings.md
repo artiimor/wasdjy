@@ -21,7 +21,7 @@ left **Alt** key ([below](#keyboard-remapping-keyd)).
 | Super+Ctrl+T | Text editor (GNOME Text Editor) |
 | Super+Shift+C / XF86Calculator | Calculator (GNOME Calculator) |
 | Ctrl+Shift+Esc | System monitor (btop in a terminal) |
-| Super+M | System menu: Update, Doctor, Style ›, Welcome, Power › (Normal mode); Appearance window (Mac mode) |
+| Super+M | System menu: Update, Doctor, Style ›, Layout ›, Welcome, Power › (Normal mode); Appearance window (Mac mode) |
 | Super+Esc | Power menu (macshell's in Mac mode) |
 | Super+A | Notification center (macshell's control center in Mac mode) |
 | Super+B | Show / hide the top bar (Normal mode only) |
@@ -53,7 +53,7 @@ submenu, ← / h goes back. In menus with tabs (Super+T), ←/→ and Tab switch
 | Super+D | Toggle floating / tiling |
 | Super+Shift+M | Maximize (toggle) |
 | Super+Ctrl+J | Toggle split direction |
-| Super+Alt+D | Toggle [desktop mode](desktop.md#desktop-mode-floating-workspaces) on this workspace |
+| Super+Alt+D | Cycle this workspace's layout: tiling → [floating](desktop.md#desktop-mode-floating-workspaces) → scrolling |
 | Alt+Tab | Next window (brings it to the front) |
 | Super+Left drag | Move window |
 | Super+Right drag | Resize window |

@@ -47,7 +47,7 @@ ShellRoot {
     // With the bar hidden, its workspaces stay visible in a corner pill
     WorkspacesPill { active: root.ownBar }
 
-    // Desktop-mode dock (only on Super+Alt+D workspaces)
+    // Desktop-mode dock (only on floating workspaces)
     Dock {}
 
     // Wallpaper (on every screen)

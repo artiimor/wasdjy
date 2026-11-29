@@ -57,7 +57,6 @@
   "Copy": "Copiar",
   "Cut": "Cortar",
   "Dark": "Oscuros",
-  "Desktop mode": "Modo escritorio",
   "Disconnected": "Desconectado",
   "Doctor": "Diagnóstico",
   "Do not disturb": "No molestar",
@@ -159,5 +158,10 @@
   "Keep in Dock": "Mantener en el Dock",
   "Remove from Dock": "Quitar del Dock",
   "Dock auto-hide": "Auto-ocultar Dock",
-  "Hide bar": "Ocultar barra"
+  "Hide bar": "Ocultar barra",
+  "Layout": "Disposición",
+  "Tiling": "Mosaico",
+  "Floating": "Flotante",
+  "Scrolling": "Desplazamiento",
+  "Cycle workspace layout": "Rotar disposición del workspace"
 }

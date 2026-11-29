@@ -1,20 +1,25 @@
--- Per-workspace desktop mode: windows float,
--- can be minimized and Quickshell shows a dock at the bottom.
---   Super+Alt+D   toggle it on the current workspace
+-- Per-workspace layout: tiling, floating or scrolling (Hyprland's scrolling layout).
+-- Floating is the desktop mode: windows float, can be minimized and Quickshell
+-- shows a dock at the bottom.
+--   Super+Alt+D   cycle the current workspace: tiling -> floating -> scrolling -> tiling
 --   minimize with the hyprbars button (goes to special:minimized; restored from the dock)
 --
--- Which workspaces float depends on the profile (profile.lua):
---   mac / mac-light  all numbered ones float; Super+Alt+D switches one to tiling
---   default          all tiling; Super+Alt+D switches one to floating
--- Each profile stores only its exceptions (so they survive reloads and profile
--- switches), and the final list of floating workspaces is written to
--- desktop-workspaces, which is what Quickshell (dock, bar numbers) and
--- macshell (boxed numbers) read.
+-- The base layout of the numbered workspaces depends on the profile (profile.lua);
+-- named ones (e.g. gaming) start tiling:
+--   mac / mac-light  floating
+--   default          the one chosen in the menu (desktop-layout-default, tiling if
+--                    missing), set with DesktopSetDefaultLayout(name)
+-- Each profile stores only its exceptions, one "<workspace> <layout>" per line (so they
+-- survive reloads and profile switches; an old line with just the name means the
+-- opposite of the base), and the final list
+-- of floating workspaces is written to desktop-workspaces, which is what Quickshell
+-- (dock, bar numbers) and macshell (boxed numbers) read.
 local util = require("config.util")
 local STATE = util.HOME .. "/.local/state/"
 local stateFile = STATE .. "desktop-workspaces"
 local exceptionsFile = STATE .. (PROFILE_MAC and "desktop-exceptions-mac" or "desktop-workspaces-default")
 local appliedFile = STATE .. "desktop-applied-profile"
+local defaultFile = STATE .. "desktop-layout-default"
 local MAX_WS = 99 -- numbered workspaces recorded as floating in mac (monitor*10 + n)
 -- Minimize = move to this special without following it (hyprbars button)
 local MINIMIZED = "special:minimized"
@@ -43,31 +48,54 @@ local function writeLines(path, lines)
 	out:close()
 end
 
-local exceptions = readLines(exceptionsFile)
+-- Super+Alt+D order (also the list of valid layouts)
+local NEXT = { tiling = "floating", floating = "scrolling", scrolling = "tiling" }
+local defaultLayout = next(readLines(defaultFile))
+defaultLayout = NEXT[defaultLayout] and defaultLayout or "tiling"
 
--- Does this workspace float? (special and named ones, e.g. gaming, don't float by default)
+local function base(name)
+	if not tonumber(name) then
+		return "tiling"
+	end
+	return PROFILE_MAC and "floating" or defaultLayout
+end
+
+local exceptions = {}
+for line in pairs(readLines(exceptionsFile)) do
+	local name, layout = line:match("^(.*) (%a+)$")
+	if not NEXT[layout] then
+		name = line
+		layout = base(name) == "floating" and "tiling" or "floating"
+	end
+	exceptions[name] = layout
+end
+
+local function layoutOf(name)
+	return exceptions[name] or base(name)
+end
+
+-- Does this workspace float? (desktop mode)
 local function isDesktop(name)
-	local base = PROFILE_MAC and tonumber(name) ~= nil
-	return base ~= (exceptions[name] == true)
+	return layoutOf(name) == "floating"
 end
 
 local function save()
 	local ex, public = {}, {}
-	for name in pairs(exceptions) do
-		ex[#ex + 1] = name
-		if not tonumber(name) and isDesktop(name) then
+	local function addPublic(name)
+		if isDesktop(name) then
 			public[#public + 1] = name
 		end
 	end
+	for name, layout in pairs(exceptions) do
+		ex[#ex + 1] = name .. " " .. layout
+		addPublic(name)
+	end
 	writeLines(exceptionsFile, ex)
-	if PROFILE_MAC then
+	-- exceptions never repeat the base, so a numbered one is never added twice
+	if base("1") == "floating" then
 		for i = 1, MAX_WS do
-			if isDesktop(tostring(i)) then
-				public[#public + 1] = tostring(i)
-			end
+			addPublic(tostring(i))
 		end
-	else
-		public = ex
 	end
 	writeLines(stateFile, public)
 end
@@ -147,11 +175,37 @@ local function makeTiled(w)
 end
 
 -- Adapt the window to its workspace's mode (floating in desktop mode, otherwise tiling)
-local function applyMode(w, ws)
+local function applyMode(w, ws, center)
 	if isDesktop(ws.name) then
-		makeFloat(w, false)
+		makeFloat(w, center)
 	else
 		makeTiled(w)
+	end
+end
+
+-- Tiled layout of the workspace, set live with a workspace rule (a later rule for the
+-- same workspace replaces the field, so they don't pile up)
+local function applyLayout(ws)
+	if ws.special then
+		return
+	end
+	hl.workspace_rule({
+		workspace = tonumber(ws.name) and ws.name or "name:" .. ws.name,
+		layout = layoutOf(ws.name) == "scrolling" and "scrolling" or "dwindle",
+	})
+end
+hl.on("workspace.created_early", applyLayout)
+
+-- Layout and windows of a workspace after its layout changes
+local function applyWorkspace(ws, center)
+	if ws.special then
+		return
+	end
+	applyLayout(ws)
+	local windows = hl.get_workspace_windows(ws)
+	for _, w in ipairs(windows) do
+		-- If it was alone it filled the whole screen: give it the size of new windows
+		applyMode(w, ws, center and #windows == 1)
 	end
 end
 
@@ -182,30 +236,41 @@ hl.bind("SUPER + ALT + D", function()
 	if not ws then
 		return
 	end
-	local on = not isDesktop(ws.name)
-	exceptions[ws.name] = not exceptions[ws.name] or nil
+	local layout = NEXT[layoutOf(ws.name)]
+	exceptions[ws.name] = layout ~= base(ws.name) and layout or nil
 	save()
-	local windows = hl.get_workspace_windows(ws)
-	for _, w in ipairs(windows) do
-		if on then
-			-- If it was alone it filled the whole screen: give it the size of new windows
-			makeFloat(w, #windows == 1)
-		else
-			makeTiled(w)
-		end
-	end
-end, { description = "Desktop mode" })
+	applyWorkspace(ws, true)
+end, { description = "Cycle workspace layout" })
 
--- When switching between mac and default (wasdjy-config runs hyprctl reload) windows that
--- are already open adapt to their workspace's new mode
-local family = PROFILE_MAC and "mac" or "default"
-if not readLines(appliedFile)[family] then
-	for _, w in ipairs(hl.get_windows()) do
-		local ws = w.workspace
-		if ws and not ws.special then
-			applyMode(w, ws)
+-- Global for the Quickshell menu (Normal Mode only): new base layout for every workspace,
+-- dropping the exceptions. Called as `hyprctl dispatch "DesktopSetDefaultLayout('scrolling')"`:
+-- dispatch wraps it in hl.dispatch(), hence returning a no-op dispatcher.
+function DesktopSetDefaultLayout(name)
+	if not PROFILE_MAC and NEXT[name] then
+		defaultLayout = name
+		writeLines(defaultFile, { name })
+		exceptions = {}
+		save()
+		for _, ws in ipairs(hl.get_workspaces()) do
+			applyWorkspace(ws, false)
 		end
 	end
+	return function() end
+end
+
+-- On load every workspace gets its layout. When switching between mac and default
+-- (wasdjy-config runs hyprctl reload) windows that are already open also adapt to their
+-- workspace's new mode
+local family = PROFILE_MAC and "mac" or "default"
+local switched = not readLines(appliedFile)[family]
+for _, ws in ipairs(hl.get_workspaces()) do
+	if switched then
+		applyWorkspace(ws, false)
+	else
+		applyLayout(ws)
+	end
+end
+if switched then
 	writeLines(appliedFile, { family })
 end
 

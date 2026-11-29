@@ -1,5 +1,5 @@
 // Workspaces in desktop mode (managed by config/desktopmode.lua in
-// Hyprland: in the mac profiles all numbered ones, in default the Super+Alt+D ones). Used by the dock and the bar numbers.
+// Hyprland: in the mac profiles all numbered ones, in default the floating ones). Used by the dock and the bar numbers.
 pragma Singleton
 
 import Quickshell
