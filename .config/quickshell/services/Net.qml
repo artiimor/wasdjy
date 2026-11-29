@@ -42,6 +42,15 @@ Singleton {
         return (i === 0 ? Math.round(bytes) : bytes.toFixed(1)) + " " + units[i];
     }
 
+    // Wi-Fi and Bluetooth menus (bar icons and welcome wizard); bzmenu uses the Quickshell launcher as menu
+    function wifiMenu() {
+        Quickshell.execDetached(["networkmanager_dmenu"]);
+    }
+    function bluetoothMenu() {
+        Quickshell.execDetached(["bzmenu", "-l", "custom", "--launcher-command",
+            `${Quickshell.shellDir}/scripts/dmenu-qs -p '{hint}'`]);
+    }
+
     onIfaceChanged: {
         ip = "";
         _last = null;

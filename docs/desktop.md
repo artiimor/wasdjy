@@ -4,6 +4,7 @@
 - [Desktop mode (floating workspaces)](#desktop-mode-floating-workspaces)
 - [Color themes](#color-themes) · [Font](#font) · [Increase contrast](#increase-contrast)
 - [Backgrounds](#backgrounds)
+- [First-run welcome](#first-run-welcome)
 
 ## Desktop profiles: Mac mode / Normal mode
 
@@ -190,3 +191,21 @@ current theme's `backgrounds/` folder in the file manager, so you can drop image
 
 The choice is remembered per theme in `~/.local/state/theme-backgrounds`. With nothing chosen (or if the chosen file
 is gone), the first one in the list is used.
+
+## First-run welcome
+
+On the first login after a fresh install a small wizard walks through the color theme and the mode (Mac / Normal),
+the language and the keyboard layout, the network (Wi-Fi / Bluetooth menus) and the basic shortcuts.
+The theme applies at once and the mode when you press *Finish* (*Skip* and Esc keep the current one).
+The layout applies at once (it rewrites `kb_layout`/`kb_variant` in `~/.config/hypr/config/inputs.lua`); the
+language is saved in `~/.config/uwsm/env.d/locale` and applies from the next login. Once finished it creates
+`~/.local/state/wasdjy/welcome` and doesn't show again (existing installs get that file from an update).
+Open it again with *Welcome* in the system menu (**Super+M**; in Mac mode, the bar's System popup) or
+`qs ipc call welcome open`.
+
+```sh
+wasdjy-welcome langs                      # languages: LANG, name, 1 if current
+wasdjy-welcome layouts                    # layouts: layout, variant, name, 1 if current
+wasdjy-welcome layout es                  # or: wasdjy-welcome layout us altgr-intl
+wasdjy-welcome lang es_ES.UTF-8
+```

@@ -1,9 +1,10 @@
 import QtQuick
 import QtQuick.Layouts
+import Quickshell
 import Quickshell.Services.UPower
 
 // Bar "System" popup: what the normal bar keeps in its drawer and system menu (memory,
-// temperature, power profile, update, doctor, appearance and shutdown), in a macOS-style menu.
+// temperature, power profile, update, doctor, welcome, appearance and shutdown), in a macOS-style menu.
 ColumnLayout {
     id: sp
     signal openProfiles()
@@ -84,6 +85,15 @@ ColumnLayout {
             Layout.fillWidth: true
             text: I18n.tr("Doctor…")
             onTriggered: sp.runInTerminal("wasdjy-doctor")
+        }
+        MenuRow {
+            Layout.fillWidth: true
+            text: I18n.tr("Welcome…")
+            // the root config's wizard; this popup closes with `bar close`
+            onTriggered: {
+                Quickshell.execDetached(["qs", "ipc", "call", "welcome", "open"]);
+                Quickshell.execDetached(["qs", "-p", Quickshell.shellDir, "ipc", "call", "bar", "close"]);
+            }
         }
         MenuRow {
             Layout.fillWidth: true

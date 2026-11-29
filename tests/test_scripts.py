@@ -1,5 +1,5 @@
 # Tests for the bin/ scripts (wasdjy-theme, wasdjy-config, wasdjy-font, wasdjy-background,
-# wasdjy-contrast; wasdjy-refresh and wasdjy-doctor; wasdjy-migrate and wasdjy-update at the
+# wasdjy-contrast, wasdjy-welcome; wasdjy-refresh and wasdjy-doctor; wasdjy-migrate and wasdjy-update at the
 # end, with their own repo).
 # Each test copies the repo's .config to a temporary HOME and runs the scripts there with
 # THEMES_NO_RELOAD=1. Some stubs go first in PATH (qs, hyprctl, gsettings...) that only
@@ -327,7 +327,7 @@ OLD_NAMES = {"theme-set": "wasdjy-theme", "config-set": "wasdjy-config",
 def test_bin_ejecutables():
     # The scripts are in bin/ and executable (Quickshell, Hyprland and install.sh run them directly)
     for new in [*OLD_NAMES.values(), "wasdjy-migrate", "wasdjy-update", "wasdjy-refresh",
-                "wasdjy-doctor"]:
+                "wasdjy-doctor", "wasdjy-welcome"]:
         assert os.access(BIN / new, os.X_OK), new
 
 
@@ -360,6 +360,45 @@ def test_sin_rutas_viejas():
                     if old.search(line):
                         bad.append(f"{f.relative_to(REPO)}:{i}: {line.strip()}")
     assert not bad, "\n".join(bad)
+
+
+# ── wasdjy-welcome ──────────────────────────────────────────────
+
+def test_welcome(home):
+    # A fixed locale -a (whatever the machine has): only UTF-8 ones, without C
+    (home / "stubs/locale").write_text("#!/bin/sh\nprintf 'C\\nC.utf8\\nPOSIX\\nen_US.utf8\\nes_ES.utf8\\nde_DE.iso88591\\n'\n")
+    (home / "stubs/locale").chmod(0o755)
+    inputs = home / ".config/hypr/config/inputs.lua"
+    langs = run(home, "wasdjy-welcome", "langs").stdout.splitlines()
+    assert [l.split("\t")[:2] for l in langs] == [["en_US.UTF-8", "English (US)"], ["es_ES.UTF-8", "Español (España)"]]
+    # Layout: only the kb_layout/kb_variant values change, the rest of the file stays
+    before = inputs.read_text()
+    assert "us\taltgr-intl\tEnglish (US, intl. AltGr)\t1" in run(home, "wasdjy-welcome", "layouts").stdout
+    run(home, "wasdjy-welcome", "layout", "es")
+    after = inputs.read_text()
+    assert 'kb_layout = "es",' in after and 'kb_variant = "",' in after
+    assert len(after.splitlines()) == len(before.splitlines())
+    assert "es\t\tEspañol\t1" in run(home, "wasdjy-welcome", "layouts").stdout
+    run(home, "wasdjy-welcome", "layout", "us", "altgr-intl")
+    assert inputs.read_text() == before
+    # Without a kb_variant line, it's added after kb_layout
+    inputs.write_text("hl.config({ input = {\n  kb_layout = \"us\",\n} })\n")
+    run(home, "wasdjy-welcome", "layout", "de")
+    assert inputs.read_text() == 'hl.config({ input = {\n  kb_layout = "de",\n  kb_variant = "",\n} })\n'
+    if shutil.which("luac"):
+        assert subprocess.run(["luac", "-p", str(inputs)]).returncode == 0
+    # Language: env.d/locale, then it's the current one
+    run(home, "wasdjy-welcome", "lang", "es_ES.UTF-8")
+    assert "export LANG=es_ES.UTF-8\n" in read(home, ".config/uwsm/env.d/locale")
+    assert "es_ES.UTF-8\tEspañol (España)\t1" in run(home, "wasdjy-welcome", "langs").stdout
+    # Invalid arguments: nothing outside the lists
+    for bad in ([], ["x"], ["layout", 'us", x = "'], ["layout", "us", "dvorak"], ["lang", "C"],
+                ["lang", "de_DE.iso88591"], ["done", "x"]):
+        assert run(home, "wasdjy-welcome", *bad, check=False).returncode != 0, bad
+    assert 'kb_layout = "de"' in inputs.read_text()
+    # done: the marker
+    run(home, "wasdjy-welcome", "done")
+    assert (home / ".local/state/wasdjy/welcome").exists()
 
 
 # ── wasdjy-refresh and wasdjy-doctor (bash) ─────────────

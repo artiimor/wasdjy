@@ -155,7 +155,7 @@ Item {
                 return `${name}\n${Net.ip || I18n.tr("No IP")}\n󰇚 ${Net.speed(Net.down)}   󰕒 ${Net.speed(Net.up)}`;
             }
 
-            onClicked: Quickshell.execDetached(["networkmanager_dmenu"])
+            onClicked: Net.wifiMenu()
 
             // Speed is only measured while the tooltip is visible
             Binding {
@@ -182,8 +182,7 @@ Item {
                 : fixed.btConnected.length > 0 ? fixed.btConnected.map(d => d.name).join("\n")
                 : I18n.tr("Bluetooth on")
 
-            onClicked: Quickshell.execDetached(["bzmenu", "-l", "custom", "--launcher-command",
-                `${Quickshell.shellDir}/scripts/dmenu-qs -p '{hint}'`])
+            onClicked: Net.bluetoothMenu()
         }
 
         // ── Battery ───────────────────────────────────────────

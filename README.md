@@ -83,7 +83,8 @@ One `theme.json` per theme recolors Hyprland, Quickshell, the terminals, Neovim,
 
 Everything you maintain or restyle, in one place. **Super+M** (or the ⏻ button in the bar's Status drawer) opens
 *Update* ([`wasdjy-update`](#updating)), *Doctor* ([`wasdjy-doctor`](#troubleshooting)), *Style ›* (theme, font,
-background, Mac / Normal mode and increase contrast, each showing its current value) and *Power ›*.
+background, Mac / Normal mode and increase contrast, each showing its current value), *Welcome* (the
+[first-run wizard](docs/desktop.md#first-run-welcome) again) and *Power ›*.
 Arrows or hjkl to move: Right / l opens a submenu, Left / h goes back.
 
 In Mac mode the same lives where macOS puts it: the bar's **System** popup shows memory and CPU temperature, the
@@ -121,7 +122,8 @@ profile menus and the cheatsheet are all the same Quickshell launcher in differe
 - **Monospace font picker** (**Super+T**, "Font" tab, `wasdjy-font`) for Ghostty and the Normal mode titlebars.
 - **Increase contrast** (`wasdjy-contrast`, Control Center tile in Mac mode, bar button in Normal mode): opaque, thicker borders, no blur, purer text, GTK high contrast and stronger terminal/Neovim colors.
 - **Per-theme backgrounds** (**Super+Ctrl+B**, `wasdjy-background`), remembered per theme.
-- **[System menu](#system-menu)**, like Omarchy's (**Super+M**): *Update*, *Doctor*, *Style ›* and *Power ›*. In
+- **[First-run welcome](docs/desktop.md#first-run-welcome)**: theme and mode, language and keyboard layout, network and basic shortcuts on the first login.
+- **[System menu](#system-menu)**, like Omarchy's (**Super+M**): *Update*, *Doctor*, *Style ›*, *Welcome* and *Power ›*. In
   Mac mode, the bar's System popup and the Appearance window.
 - **Maintenance commands**: [`wasdjy-update`](#updating), [`wasdjy-doctor`](#troubleshooting) and
   [`wasdjy-refresh`](#restoring-an-apps-config-wasdjy-refresh).

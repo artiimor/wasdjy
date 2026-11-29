@@ -60,6 +60,9 @@ ShellRoot {
     LauncherWindow {}
     PolkitDialog {}
 
+    // First-start wizard (and from the system menu): nothing loaded while closed
+    LazyLoader { active: Welcome.open; WelcomeWindow {} }
+
     // Lock screen (on all of them, only while locked)
     LockScreen {}
 }

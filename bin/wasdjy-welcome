@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+# Backend of the first-run welcome wizard (Quickshell, `qs ipc call welcome open`).
+# The wizard shows while ~/.local/state/wasdjy/welcome doesn't exist (fresh installs: the
+# migration 20261129-welcome creates it on existing ones).
+#
+#   wasdjy-welcome langs                      one line per UTF-8 locale: LANG \t name \t 1 if current
+#   wasdjy-welcome layouts                    one line per layout: layout \t variant \t name \t 1 if current
+#   wasdjy-welcome layout <layout> [variant]  sets it in hypr/config/inputs.lua (instantly)
+#   wasdjy-welcome lang <LANG>                writes ~/.config/uwsm/env.d/locale (next login)
+#   wasdjy-welcome done                       creates the marker: the wizard doesn't show again
+#
+# Names are native (as each language calls itself), so nothing here is translated.
+# inputs.lua is a per-machine file: only the kb_layout and kb_variant values are rewritten.
+# env.d/locale is read by uwsm (env.d/*) and by hypr/config/environment.lua.
+
+import os
+import re
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True  # no __pycache__ in lib/
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "lib"))
+from themelib import CONF, HOME, run_quiet, tr, write
+
+INPUTS = f"{CONF}/hypr/config/inputs.lua"
+LOCALE = f"{CONF}/uwsm/env.d/locale"
+MARKER = f"{HOME}/.local/state/wasdjy/welcome"
+
+LANG_NAMES = {
+    "en_US": "English (US)", "en_GB": "English (UK)", "es_ES": "Español (España)",
+    "es_MX": "Español (México)", "es_AR": "Español (Argentina)", "de_DE": "Deutsch",
+    "fr_FR": "Français", "it_IT": "Italiano", "pt_PT": "Português (Portugal)",
+    "pt_BR": "Português (Brasil)", "ca_ES": "Català", "nl_NL": "Nederlands", "pl_PL": "Polski",
+    "ru_RU": "Русский", "ja_JP": "日本語", "zh_CN": "中文 (简体)",
+}
+# (layout, variant, name): the only values written to inputs.lua
+LAYOUTS = [
+    ("us", "altgr-intl", "English (US, intl. AltGr)"), ("us", "", "English (US)"),
+    ("es", "", "Español"), ("latam", "", "Español (Latinoamérica)"), ("gb", "", "English (UK)"),
+    ("fr", "", "Français"), ("de", "", "Deutsch"), ("it", "", "Italiano"),
+    ("pt", "", "Português"), ("br", "", "Português (Brasil)"),
+]
+ALTGR_COMMENT = " -- AltGr + a/e/i/o/u = áéíóú, AltGr + n = ñ"
+KB = r'^(\s*{}\s*=\s*)"([^"]*)"(.*)$'
+
+
+def usage():
+    sys.exit(tr("Usage: %1", "wasdjy-welcome langs|layouts|layout <layout> [variant]|lang <LANG>|done"))
+
+
+def norm(lang):
+    # es_ES.utf8 / es_ES.UTF-8 -> es_ES.UTF-8
+    base, _, enc = lang.partition(".")
+    return f"{base}.UTF-8" if enc.lower().replace("-", "") == "utf8" else lang
+
+
+def langs():
+    out = subprocess.run(["locale", "-a"], capture_output=True, text=True).stdout.split()
+    return sorted({norm(l) for l in out if norm(l).endswith(".UTF-8") and not l.startswith(("C.", "POSIX"))})
+
+
+def current_lang():
+    try:
+        for line in open(LOCALE):
+            m = re.match(r"\s*export\s+LANG=[\"']?([^\"'\s]+)", line)
+            if m:
+                return norm(m.group(1))
+    except OSError:
+        pass
+    return norm(os.environ.get("LANG", ""))
+
+
+def current_layout():
+    try:
+        text = open(INPUTS).read()
+    except OSError:
+        return None
+    get = lambda key: (m.group(2) if (m := re.search(KB.format(key), text, re.M)) else "")
+    return get("kb_layout"), get("kb_variant")
+
+
+def set_layout(layout, variant):
+    lines = open(INPUTS).read().splitlines(keepends=True)
+    new = f'kb_variant = "{variant}",{ALTGR_COMMENT if variant == "altgr-intl" else ""}\n'
+    has_variant = any(re.match(KB.format("kb_variant"), l) for l in lines)
+    out = []
+    for line in lines:
+        if m := re.match(KB.format("kb_layout"), line):
+            out.append(f'{m.group(1)}"{layout}"{m.group(3)}\n')
+            if not has_variant:
+                out.append(re.match(r"\s*", line).group(0) + new)
+        elif m := re.match(KB.format("kb_variant"), line):
+            out.append(re.match(r"\s*", line).group(0) + new)
+        else:
+            out.append(line)
+    write(INPUTS, "".join(out))
+    run_quiet(["hyprctl", "reload"])
+
+
+def main(args):
+    cmd = args[0] if args else ""
+    if cmd == "langs" and len(args) == 1:
+        cur = current_lang()
+        for l in langs():
+            print(f"{l}\t{LANG_NAMES.get(l.split('.')[0], l)}\t{int(l == cur)}")
+    elif cmd == "layouts" and len(args) == 1:
+        cur = current_layout()
+        for lay, var, name in LAYOUTS:
+            print(f"{lay}\t{var}\t{name}\t{int((lay, var) == cur)}")
+    elif cmd == "layout" and len(args) in (2, 3) and any(
+            (lay, var) == (args[1], args[2] if len(args) == 3 else "") for lay, var, _ in LAYOUTS):
+        set_layout(args[1], args[2] if len(args) == 3 else "")
+    elif cmd == "lang" and len(args) == 2 and args[1] in langs():
+        write(LOCALE, "# Written by wasdjy-welcome (first-run wizard): language of the session, from the\n"
+                      "# next login. uwsm reads env.d/*; hypr/config/environment.lua too.\n"
+                      f"export LANG={args[1]}\n")
+    elif cmd == "done" and len(args) == 1:
+        write(MARKER, "")
+    else:
+        usage()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

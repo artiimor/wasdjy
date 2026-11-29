@@ -11,7 +11,7 @@
 //   backgrounds wallpaper of the current theme    (Super+Ctrl+B)
 //   configs     desktop profile: Mac Mode / Normal Mode  (Super+Shift+T)
 //   keys        Hyprland shortcut cheat sheet     (Super+?)
-//   menu        system menu: update, doctor, style, power  (Super+M, ⏻ button)
+//   menu        system menu: update, doctor, style, welcome, power  (Super+M, ⏻ button)
 //   style       style: theme, font, background, config, contrast and Dock auto-hide (from menu)
 //   themeTypes  dark or light themes (from style)
 //               (submenus open in the same window; ←/h goes back to the previous one)
@@ -62,13 +62,14 @@ Singleton {
         keys: { width: 520, prompt: I18n.tr("Shortcuts"), proc: binds, showSub: true },
         // Main menu, style and theme types: each row opens the menu `data`
         // (with `openTab`, only that tab, without search box or tab bar)
-        // except Update and Doctor (the script `data`, in a terminal), Style in Mac Mode,
+        // except Update and Doctor (the script `data`, in a terminal), Welcome (the wizard), Style in Mac Mode,
         // which opens macshell's Appearance window, contrast, which is changed with wasdjy-contrast,
         // the desktop mode Dock auto-hide (Theme.setDockAutohide) and hiding the bar (TopBar.shown)
         menu: { width: 260, prompt: I18n.tr("Menu"), noSearch: true, showSub: true, items: () => [
             { text: I18n.tr("Update"), glyph: String.fromCodePoint(0xF06B0), data: "wasdjy-update" },
             { text: I18n.tr("Doctor"), glyph: String.fromCodePoint(0xF04D9), data: "wasdjy-doctor" },
             { text: I18n.tr("Style"), glyph: String.fromCodePoint(0xF00E3), sub: "›", data: Theme.mac ? "appearance" : "style" },
+            { text: I18n.tr("Welcome"), glyph: String.fromCodePoint(0xF1821), data: "welcome" },
             { text: I18n.tr("Power"), glyph: "󰐥", sub: "›", data: "power" }
         ] },
         style: { width: 300, prompt: I18n.tr("Style"), noSearch: true, showSub: true, items: () => [
@@ -179,6 +180,16 @@ Singleton {
         return text.split("\n").filter(l => l);
     }
 
+    // Tab-separated lines as objects with those keys ("cur" is "1" if current: true)
+    function rows(text, keys) {
+        return lines(text).map(l => {
+            const v = l.split("\t");
+            const row = {};
+            keys.forEach((k, i) => row[k] = k === "cur" ? v[i] === "1" : v[i]);
+            return row;
+        });
+    }
+
     // Called on Enter or click. `typed` is what was typed in the search box.
     function choose(item, typed) {
         const m = mode;
@@ -226,6 +237,8 @@ Singleton {
         } else if (m === "configs") {
             // wasdjy-config restarts Quickshell (this process included): setsid so it doesn't die with it
             Quickshell.execDetached(["setsid", "-f", root.binDir + "/wasdjy-config", item.data]);
+        } else if (m === "menu" && item.data === "welcome") {
+            Welcome.open = true;
         } else if (m === "menu" && item.data === "appearance") {
             Quickshell.execDetached(["qs", "-p", Quickshell.shellDir + "/macshell", "ipc", "call", "appearance", "open"]);
         } else if (m === "menu") {
@@ -414,14 +427,11 @@ Singleton {
         command: [root.binDir + "/wasdjy-background"]
         stdout: StdioCollector {
             onStreamFinished: {
-                root.loaded("backgrounds", root.lines(text).map(l => {
-                    const [name, path, cur] = l.split("\t");
-                    return {
-                        text: (name === "pepes" ? "Pepes" : name.replace(/\.[^.]+$/, "")) + root.curMark(cur === "1"),
-                        image: "file://" + path,
-                        data: name
-                    };
-                }).concat({ text: I18n.tr("＋ Add wallpapers…"), data: "+" }));
+                root.loaded("backgrounds", root.rows(text, ["name", "path", "cur"]).map(b => ({
+                    text: (b.name === "pepes" ? "Pepes" : b.name.replace(/\.[^.]+$/, "")) + root.curMark(b.cur),
+                    image: "file://" + b.path,
+                    data: b.name
+                })).concat({ text: I18n.tr("＋ Add wallpapers…"), data: "+" }));
             }
         }
     }
@@ -435,14 +445,11 @@ Singleton {
         command: [root.binDir + "/wasdjy-config", "--list"]
         stdout: StdioCollector {
             onStreamFinished: {
-                root.loaded("configs", root.lines(text).map(l => {
-                    const [id, name, cur] = l.split("\t");
-                    return {
-                        text: name + root.curMark(cur === "1"),
-                        glyph: id === "mac" ? String.fromCodePoint(0xF0035) : String.fromCodePoint(0xF0379),
-                        data: id
-                    };
-                }));
+                root.loaded("configs", root.rows(text, ["id", "name", "cur"]).map(c => ({
+                    text: c.name + root.curMark(c.cur),
+                    glyph: c.id === "mac" ? String.fromCodePoint(0xF0035) : String.fromCodePoint(0xF0379),
+                    data: c.id
+                })));
             }
         }
     }
