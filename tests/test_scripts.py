@@ -682,3 +682,39 @@ def test_update(update_repo):
     assert r.returncode != 0
     assert "git pull failed" in r.stdout
     assert not (tmp / "calls.log").exists()
+
+
+# ── system/usr/lib/wasdjy/os-release ────────────────────
+
+ARCH_OS = ('NAME="Arch Linux"\nPRETTY_NAME="Arch Linux"\nID=arch\nBUILD_ID=rolling\n'
+           'HOME_URL="https://archlinux.org/"\nLOGO=archlinux-logo\n')
+OS_RELEASE = REPO / "system/usr/lib/wasdjy/os-release"
+
+
+def os_release(root):
+    subprocess.run([str(OS_RELEASE), str(root)], check=True)
+    out = root / "etc/os-release"
+    assert not out.is_symlink() and oct(out.stat().st_mode & 0o777) == "0o644"
+    text = out.read_text()
+    return text, dict(l.split("=", 1) for l in text.splitlines())
+
+
+@pytest.mark.parametrize("cachy", [False, True])
+def test_os_release(tmp_path, cachy):
+    # Arch: /etc/os-release is a link to /usr/lib's; CachyOS: its own copy in /etc with another ID
+    (tmp_path / "usr/lib").mkdir(parents=True)
+    (tmp_path / "etc").mkdir()
+    (tmp_path / "usr/lib/os-release").write_text(ARCH_OS)
+    if cachy:
+        (tmp_path / "etc/os-release").write_text(
+            ARCH_OS.replace('"Arch Linux"\nID=arch', '"CachyOS"\nID=cachyos\nID_LIKE=arch'))
+    else:
+        (tmp_path / "etc/os-release").symlink_to("../usr/lib/os-release")
+    text, kv = os_release(tmp_path)
+    base = "CachyOS" if cachy else "Arch Linux"
+    assert kv["NAME"] == '"wasdjy"' and kv["PRETTY_NAME"] == f'"wasdjy (based on {base})"'
+    assert kv["ID"] == ("cachyos" if cachy else "arch") and kv["LOGO"] == "archlinux-logo"
+    assert kv["VARIANT_ID"] == "wasdjy" and kv["HOME_URL"] == '"https://github.com/artiimor/wasdjy"'
+    assert (tmp_path / "usr/lib/os-release").read_text() == ARCH_OS
+    # Idempotent (the hook runs it again)
+    assert os_release(tmp_path)[0] == text

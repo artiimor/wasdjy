@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Writes /etc/os-release: the base system's (CachyOS or Arch Linux) renamed to wasdjy
+# ("wasdjy (based on CachyOS)"), keeping ID, ID_LIKE, LOGO, the URLs... (tools depend on ID).
+# Run by install.sh (step 6, os_release_setup in lib/wasdjy.sh), the 20261129-branding
+# migration and, after upgrades that rewrite it, /etc/pacman.d/hooks/wasdjy-os-release.hook.
+# Usage: os-release [ROOT]   (ROOT: another root directory, e.g. for the tests)
+set -euo pipefail
+
+etc="${1:-}/etc/os-release" lib="${1:-}/usr/lib/os-release"
+os_id() { sed -n 's/^ID=//p' "$1" 2>/dev/null | tr -d "\"'"; }
+# Base: /usr/lib/os-release (on Arch /etc/os-release is a link to it), unless /etc/os-release
+# has another ID: a derivative branded it there (CachyOS's os-release.hook, which runs before ours)
+base="$lib"
+[[ -f "$etc" && ! -L "$etc" && "$(os_id "$etc")" != "$(os_id "$lib")" ]] && base="$etc"
+
+tmp="$(mktemp "$etc.XXXXXX")"
+trap 'rm -f "$tmp"' EXIT
+awk '
+	function val(s) { sub(/^[^=]*=/, "", s); gsub(/^["\047]|["\047]$/, "", s); return s }
+	/^NAME=/ { name = val($0); next }
+	/^PRETTY_NAME=/ { pretty = val($0); next }
+	/^(VARIANT|VARIANT_ID|HOME_URL)=/ { next }
+	{ rest[++n] = $0 }
+	END {
+		if (pretty == "") pretty = (name == "" ? "Linux" : name)
+		# Already ours (re-run): back to the base name
+		if (pretty ~ /^wasdjy \(based on .*\)$/) pretty = substr(pretty, 18, length(pretty) - 18)
+		print "NAME=\"wasdjy\""
+		print "PRETTY_NAME=\"wasdjy (based on " pretty ")\""
+		for (i = 1; i <= n; i++) print rest[i]
+		print "VARIANT=\"wasdjy\""
+		print "VARIANT_ID=wasdjy"
+		print "HOME_URL=\"https://github.com/artiimor/wasdjy\""
+	}' "$base" >"$tmp"
+chmod 644 "$tmp"
+# rename: atomic, and replaces the link if it was one
+mv -f "$tmp" "$etc"

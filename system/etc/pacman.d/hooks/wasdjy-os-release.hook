@@ -1,0 +1,21 @@
+# Names the system wasdjy again when an upgrade rewrites os-release (see /usr/lib/wasdjy/os-release).
+# Hooks from all hook dirs run in file name order: after CachyOS's cachyos-branding.hook and
+# os-release.hook (cachyos-hooks), which re-brand /etc/os-release when cachyos-hooks or filesystem
+# is upgraded: the cachyos-hooks one touches no os-release path, hence the Package trigger
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Path
+Target = usr/lib/os-release
+Target = etc/os-release
+
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = cachyos-hooks
+
+[Action]
+Description = Naming the system wasdjy in /etc/os-release...
+When = PostTransaction
+Exec = /usr/lib/wasdjy/os-release

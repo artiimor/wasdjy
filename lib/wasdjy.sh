@@ -104,3 +104,10 @@ repo_setup() {
 	warn "$(t "could not set up the wasdjy repo (key %1)" "$key")"
 	return 1
 }
+
+# os_release_setup: names the system wasdjy in /etc/os-release ("wasdjy (based on CachyOS)") and
+# installs the pacman hook that does it again after upgrades (install.sh step 6, migrations)
+os_release_setup() {
+	local s="$REPO/system" gen=/usr/lib/wasdjy/os-release hook=/etc/pacman.d/hooks/wasdjy-os-release.hook
+	sudo install -Dm755 "$s$gen" "$gen" && sudo install -Dm644 "$s$hook" "$hook" && sudo "$gen"
+}

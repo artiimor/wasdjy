@@ -20,7 +20,7 @@
 #   3. Files: ~/.local/share/wasdjy, pending migrations (bin/wasdjy-migrate), .config (with macshell), .bashrc, webapps, Sur icons -> ~ (whatever gets replaced goes to ~/.local/state/wasdjy/backup/<date>) and bash as shell
 #   4. Color theme (wasdjy-theme) and Mac Mode / Normal Mode profile (wasdjy-config)
 #   5. Removes GTK/Brave's own window buttons (the title bars are hyprbars, package wasdjy-hyprbars)
-#   6. System (sudo): greetd + ReGreet, Plymouth "sobrio", keyd (ThinkPad), automatic
+#   6. System (sudo): wasdjy name (os-release), greetd + ReGreet, Plymouth "sobrio", keyd (ThinkPad), automatic
 #      time zone, more password attempts before lockout (faillock), power profile
 #      based on the power source (udev), services
 #
@@ -456,6 +456,12 @@ fi
 
 step "$(t "6. System (sudo)")"
 S="$REPO/system"
+
+# /etc/os-release: "wasdjy (based on CachyOS)", keeping the base's ID (see system/usr/lib/wasdjy/os-release)
+if ask "$(t "Identify the system as wasdjy (/etc/os-release)?")"; then
+	backup_sys /etc/os-release
+	os_release_setup || warn "$(t "could not write %1" /etc/os-release)"
+fi
 
 if ask "$(t "Log in with greetd + ReGreet (replaces SDDM or whatever login manager you have)?")"; then
 	for f in config.toml regreet.toml regreet.css environments; do

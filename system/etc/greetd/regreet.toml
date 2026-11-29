@@ -5,11 +5,12 @@ path = "/usr/share/backgrounds/greeter.jpg"
 fit = "Cover"
 
 [GTK]
+# The desktop's: adw-gtk-theme, whitesur-icon-theme and wasdjy-cursor (lib/packages.sh)
 application_prefer_dark_theme = true
-cursor_theme_name = "Adwaita"
+cursor_theme_name = "macOS"
 font_name = "Inter 13"
-icon_theme_name = "breeze-dark"
-theme_name = "Adwaita"
+icon_theme_name = "WhiteSur-dark"
+theme_name = "adw-gtk3-dark"
 
 [commands]
 reboot = [ "systemctl", "reboot" ]
