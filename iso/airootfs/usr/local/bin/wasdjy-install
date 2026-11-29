@@ -1,0 +1,474 @@
+#!/usr/bin/env bash
+# wasdjy installer for the live ISO (iso/build.sh): menus (gum) for a few questions, then
+# archinstall with a config written here, then the desktop (this repo's install.sh --yes) inside
+# the new system. Everything it does is on screen: a live view with the step, the phase, the
+# space written, the time since the last output and the tail of the output itself.
+#
+# The installed system: Arch Linux with Limine, btrfs (@, @home, @log, @pkg, zstd) with snapper,
+# optional LUKS, zram, NetworkManager, pipewire and bluetooth. Then, in a chroot and as the new
+# user, it clones the repo to ~/.local/share/wasdjy and runs install.sh --yes (its log:
+# /var/log/wasdjy-install.log on the new system). The live medium's /sys is the real hardware,
+# so install.sh's GPU and monitor detection see the machine it installs on.
+#
+# Never leaves you at a bare shell: Esc, a failure or the end bring a menu (retry, see the logs,
+# shell, reboot, power off). Starts by itself on tty1 (root's .zlogin); Alt+F2 is a spare shell.
+set -uo pipefail # no -e: each step checks its result and a failure ends in the menu
+
+REPO_URL=https://github.com/artiimor/wasdjy.git
+DIR=/root/wasdjy
+MNT=/mnt
+AI_OUT="$DIR/archinstall.out"         # archinstall's own output (pacman included)
+AI_LOG=/var/log/archinstall/install.log # its log: the INFO lines are the phases
+DESKTOP_LOG=/var/log/wasdjy-install.log # inside $MNT
+
+ACCENT=6 # cyan: the console's blue (4) is too dark to read
+export GUM_CHOOSE_CURSOR_FOREGROUND=$ACCENT GUM_CHOOSE_HEADER_FOREGROUND=$ACCENT \
+	GUM_CHOOSE_SELECTED_FOREGROUND=$ACCENT GUM_FILTER_INDICATOR_FOREGROUND=$ACCENT \
+	GUM_FILTER_HEADER_FOREGROUND=$ACCENT GUM_FILTER_MATCH_FOREGROUND=$ACCENT \
+	GUM_INPUT_CURSOR_FOREGROUND=$ACCENT GUM_INPUT_HEADER_FOREGROUND=$ACCENT \
+	GUM_CONFIRM_SELECTED_BACKGROUND=$ACCENT GUM_CONFIRM_PROMPT_FOREGROUND=$ACCENT
+# The console font has no ◉ ○ •: plain ASCII
+GUM_FILTER=(--indicator=">" --prompt="> " --placeholder="type to search, Enter to pick" --height=12)
+
+# ---------------------------------------------------------------- screen helpers
+
+# screen "Step title" ["note"]: a clean screen with the header
+screen() {
+	clear
+	gum style --bold --foreground "$ACCENT" "wasdjy installer"
+	gum style --faint "$1"
+	[[ -n "${2:-}" ]] && gum style --foreground 1 "! $2"
+	echo
+}
+# The question helpers print the answer; they fail on Esc/Ctrl+C (the caller goes to the menu)
+choose() { gum choose --header "$1" --height 12 "${@:2}"; }
+# gum filter: Enter with nothing matching prints nothing and exits 0, so it asks again
+filter() {
+	local items r
+	items="$(cat)"
+	while r="$(gum filter --header "$1" "${GUM_FILTER[@]}" <<<"$items")"; do
+		[[ -n "$r" ]] && { echo "$r"; return; }
+	done
+	return 1
+}
+input() { gum input --header "$1" --value "${2:-}" --placeholder "${3:-}" --width 50; }
+password() { gum input --header "$1" --password --width 50; }
+confirm() { gum confirm "$@"; }
+# ordered "first items" < all: the first ones on top, then the rest, without repeats
+ordered() { { printf '%s\n' "$@"; cat; } | awk 'NF && !seen[$0]++'; }
+
+# ---------------------------------------------------------------- questions
+# Each one sets its variables and fails on Esc
+
+ask_keyboard() {
+	screen "1/6  Keyboard" "${1:-}"
+	KEYMAP="$(localectl list-keymaps 2>/dev/null | ordered us es de fr uk it pt-latin1 latam |
+		filter "Keyboard layout (the passwords are typed with it)")" || return 1
+	loadkeys "$KEYMAP"
+}
+
+online() { curl -fsI --max-time 5 -o /dev/null https://archlinux.org; }
+ask_network() {
+	local err="" dev ssid sec pw nets
+	until online; do
+		dev=""
+		for d in /sys/class/net/*/wireless; do [[ -e "$d" ]] && { dev="$(basename "${d%/wireless}")"; break; }; done
+		screen "2/6  Network" "${err:-no internet connection}"
+		err=""
+		if [[ -z "$dev" ]]; then
+			choose "Plug in a network cable" "Retry" || return 1
+			continue
+		fi
+		gum spin --title "Looking for Wi-Fi networks ($dev)..." -- bash -c "iwctl station $dev scan; sleep 3"
+		# get-networks: a table with colours; the name and the security are split by 2+ spaces
+		# (rows: name, security and signal; the title, rules and column names have fewer fields)
+		mapfile -t nets < <(iwctl station "$dev" get-networks 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' |
+			sed 's/^[ >]*//' | awk -F '  +' 'NF >= 3 && $1 != "Network name" {print $1 "\t" $2}')
+		ssid="$(printf '%s\n' "${nets[@]%%$'\t'*}" "(search again)" | awk 'NF' |
+			choose "Wi-Fi network")" || return 1
+		[[ "$ssid" == "(search again)" ]] && continue
+		sec="$(printf '%s\n' "${nets[@]}" | awk -F '\t' -v s="$ssid" '$1 == s {print $2; exit}')"
+		if [[ "$sec" == open ]]; then
+			iwctl station "$dev" connect "$ssid" >/dev/null 2>&1
+		else
+			pw="$(password "Password of $ssid")" || continue
+			iwctl --passphrase "$pw" station "$dev" connect "$ssid" >/dev/null 2>&1
+		fi
+		gum spin --title "Connecting to $ssid..." -- bash -c 'for i in $(seq 15); do curl -fsI --max-time 2 -o /dev/null https://archlinux.org && exit; sleep 1; done'
+		online || err="could not connect to $ssid (wrong password?)"
+	done
+}
+
+ask_disk() {
+	local live="" src labels=() d pick
+	# Every disk but the live medium's, read-only ones and loop/rom (majors 7 and 11)
+	if src="$(findmnt -no SOURCE /run/archiso/bootmnt 2>/dev/null)"; then
+		live="$(lsblk -no PKNAME "$src" 2>/dev/null | head -1)"
+		live="${live:-${src#/dev/}}"
+	fi
+	mapfile -t disks < <(lsblk -dpn -e 7,11 -o NAME,RO,TYPE | awk -v live="/dev/$live" '$2 == 0 && $3 == "disk" && $1 != live {print $1}')
+	screen "3/6  Disk" "${1:-}"
+	if ((!${#disks[@]})); then
+		choose "There is no disk to install to" "Back" >/dev/null
+		return 1
+	fi
+	for d in "${disks[@]}"; do labels+=("$(lsblk -dno PATH,SIZE,MODEL "$d" | tr -s ' ')"); done
+	pick="$(choose "Disk to install to (it will be erased)" "${labels[@]}")" || return 1
+	DISK="${pick%% *}"
+	BYTES="$(lsblk -bdno SIZE "$DISK")"
+	SECTOR="$(lsblk -dno LOG-SEC "$DISK" | tr -d ' ')"
+	((BYTES >= 20 * 1024 ** 3)) || { ask_disk "$DISK is too small (20 GiB at least)"; return; }
+}
+
+ask_user() {
+	local err="" p2
+	while true; do
+		screen "4/6  User" "$err"
+		USERNAME="$(input "User name" "${USERNAME:-}" "lowercase, e.g. alex")" || return 1
+		[[ "$USERNAME" =~ ^[a-z_][a-z0-9_-]{0,31}$ && "$USERNAME" != root ]] && break
+		err="lowercase letters, digits, - and _ (starting with a letter)"
+	done
+	err=""
+	while true; do
+		screen "4/6  User: $USERNAME" "$err"
+		PASSWORD="$(password "Password for $USERNAME")" || return 1
+		p2="$(password "Password again")" || return 1
+		[[ -n "$PASSWORD" && "$PASSWORD" == "$p2" ]] && break
+		err="empty or they don't match"
+	done
+	err=""
+	while true; do
+		screen "4/6  User: $USERNAME" "$err"
+		HOSTNAME="$(input "Computer name" "${HOSTNAME:-wasdjy}")" || return 1
+		[[ "$HOSTNAME" =~ ^[a-zA-Z0-9]([a-zA-Z0-9-]{0,62})$ ]] && break
+		err="letters, digits and -"
+	done
+	ENCRYPT=0 LUKS_PASSWORD=""
+	screen "4/6  User: $USERNAME@$HOSTNAME"
+	confirm "Encrypt the disk? (asks a password at every boot)" --default=false
+	case $? in 0) ;; 1) return 0 ;; *) return 1 ;; esac # 1: No or Esc, 130: Ctrl+C
+	ENCRYPT=1
+	if confirm "Same password as the user's for the disk?"; then
+		LUKS_PASSWORD="$PASSWORD"
+		return 0
+	fi
+	err=""
+	while true; do
+		screen "4/6  Disk password" "$err"
+		LUKS_PASSWORD="$(password "Disk password")" || return 1
+		p2="$(password "Disk password again")" || return 1
+		[[ -n "$LUKS_PASSWORD" && "$LUKS_PASSWORD" == "$p2" ]] && break
+		err="empty or they don't match"
+	done
+}
+
+ask_locale() {
+	local guess tz
+	# A first guess from the keyboard
+	case "$KEYMAP" in
+	es*) guess=es_ES ;; latam*) guess=es_MX ;; de*) guess=de_DE ;; fr*) guess=fr_FR ;;
+	it*) guess=it_IT ;; uk*) guess=en_GB ;; pt*) guess=pt_PT ;; br*) guess=pt_BR ;; *) guess=en_US ;;
+	esac
+	screen "5/6  Language"
+	LOCALE="$(grep -E '\.UTF-8 UTF-8$' /usr/share/i18n/SUPPORTED | cut -d. -f1 |
+		ordered "$guess" en_US es_ES | filter "System language")" || return 1
+	# Time zone guessed from the public IP (ipinfo.io), like the installed system's automatic one
+	tz="$(curl -fs --max-time 5 https://ipinfo.io/timezone 2>/dev/null || true)"
+	[[ -n "$tz" && -f "/usr/share/zoneinfo/$tz" ]] || tz=UTC
+	screen "5/6  Time zone"
+	TIMEZONE="$(timedatectl list-timezones 2>/dev/null | ordered "$tz" | filter "Time zone (guessed: $tz)")" || return 1
+}
+
+ask_confirm() {
+	screen "6/6  Summary"
+	gum style --border normal --padding "0 2" --border-foreground "$ACCENT" \
+		"Disk       $(lsblk -dno PATH,SIZE,MODEL "$DISK" | tr -s ' ')$( ((ENCRYPT)) && echo '  (encrypted)')" \
+		"User       $USERNAME@$HOSTNAME" \
+		"Keyboard   $KEYMAP" \
+		"Language   $LOCALE" \
+		"Time zone  $TIMEZONE"
+	echo
+	gum style --foreground 1 --bold "EVERYTHING on $DISK will be erased."
+	confirm "Erase $DISK and install wasdjy?" --affirmative "Erase and install" --negative "Back" --default=false
+}
+
+questions() {
+	ask_keyboard && ask_network && ask_disk && ask_user && ask_locale && ask_confirm
+}
+
+# ---------------------------------------------------------------- live view
+
+# Phase of each step, for the view's second line
+phase_base() { # the last INFO line of archinstall's log (from this run on)
+	[[ -f "$AI_LOG" ]] || { echo "starting archinstall"; return; }
+	tail -c +"$((AI_LOG_START + 1))" "$AI_LOG" | grep -a ' - INFO - ' | tail -1 | sed 's/.* - INFO - //' | cut -c1-90
+}
+phase_desktop() { # install.sh's last "==> N. step" heading (not makepkg's own "==>" lines)
+	tail -c 200000 "$MNT$DESKTOP_LOG" 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' |
+		grep -aE '^==> ([0-9]+[a-z]?\. |Snapshots|Downloading wasdjy)' | tail -1 | sed 's/^==> *//' | cut -c1-90
+}
+
+# follow PID "title" OUTPUT PHASE_FUNCTION: redraws once a second until PID ends; returns its status
+follow() {
+	local pid=$1 title=$2 out=$3 phase_fn=$4 start=$SECONDS last=$SECONDS size=-1 s rows cols n used phase
+	tput civis
+	stty -echo 2>/dev/null
+	while kill -0 "$pid" 2>/dev/null; do
+		rows=$(tput lines) cols=$(tput cols)
+		s=$(stat -c %s "$out" 2>/dev/null || echo 0)
+		((s != size)) && { size=$s; last=$SECONDS; }
+		used="-"
+		mountpoint -q "$MNT" && used="$(df -B1 --output=used "$MNT" | tail -1 | numfmt --to=iec)"
+		phase="$($phase_fn)"
+		n=$((rows - 9))
+		{
+			printf '\e[H'
+			printf '\e[1;36mwasdjy installer\e[0m\e[K\n'
+			printf '\e[1m%s\e[0m\e[K\n' "$title"
+			printf '  phase: %s\e[K\n' "${phase:--}"
+			printf '  \e[2mtime %s   written %s   last output %ss ago\e[0m\e[K\n' \
+				"$(date -u -d "@$((SECONDS - start))" +%H:%M:%S)" "$used" "$((SECONDS - last))"
+			if ((SECONDS - last > 300)); then
+				printf '  \e[33mno output for %s min: may be stuck (Alt+F2: a shell to look)\e[0m\e[K\n' "$(((SECONDS - last) / 60))"
+			else
+				printf '  \e[2mAlt+F2: a shell to look around (Alt+F1 back here)\e[0m\e[K\n'
+			fi
+			printf '\e[2m%s\e[0m\e[K\n' "$(printf '%*s' "$cols" '' | tr ' ' -)"
+			# The output's tail as a terminal shows it: of a progress bar (\r) only its last state,
+			# no colours, cut to the width
+			tail -c 30000 "$out" 2>/dev/null | sed 's/\r$//; s/.*\r//; s/\x1b\[[0-9;?]*[a-zA-Z]//g' |
+				grep -av '^[[:space:]]*$' | tail -n "$n" | cut -c1-"$((cols - 1))" | sed 's/$/\x1b[K/'
+			printf '\e[J'
+		} 2>/dev/null
+		sleep 1
+	done
+	tput cnorm
+	stty echo 2>/dev/null
+	# Keys pressed meanwhile would answer the next menu (an Enter would pick its first option)
+	while read -rs -t 0.1 -n 1000 _; do :; done
+	wait "$pid"
+}
+
+# ---------------------------------------------------------------- install
+
+# Leftovers of a previous attempt (mounts, an open LUKS) would make archinstall fail
+free_target() {
+	local p
+	# processes started in the new system (gpg-agent, dbus...) keep it busy
+	for p in /proc/[0-9]*; do
+		[[ "$(readlink "$p/root" 2>/dev/null)" == "$MNT" ]] && kill "${p#/proc/}" 2>/dev/null
+	done
+	sleep 1
+	umount -R "$MNT" 2>/dev/null
+	dmsetup ls --target crypt 2>/dev/null | awk '$1 != "No" {print $1}' | while read -r m; do
+		cryptsetup close "$m" 2>/dev/null
+	done
+	true
+}
+
+write_config() {
+	mkdir -p "$DIR"
+	chmod 700 "$DIR"
+	UEFI=0
+	[[ -d /sys/firmware/efi ]] && UEFI=1
+	DISK=$DISK BYTES=$BYTES SECTOR=$SECTOR USERNAME=$USERNAME PASSWORD=$PASSWORD HOSTNAME=$HOSTNAME \
+		ENCRYPT=$ENCRYPT LUKS_PASSWORD=$LUKS_PASSWORD KEYMAP=$KEYMAP LOCALE=$LOCALE TIMEZONE=$TIMEZONE \
+		UEFI=$UEFI DIR=$DIR python3 - <<'EOF'
+import json, os, uuid
+e = os.environ
+mib = 1024 * 1024
+sector = {"unit": "B", "value": int(e["SECTOR"])}
+size = lambda v: {"unit": "MiB", "value": v, "sector_size": sector}
+boot_mib = 2048
+# Root: the rest of the disk, 1 MiB from the end left for the backup GPT
+root_mib = int(e["BYTES"]) // mib - 1 - boot_mib - 1
+root_id = str(uuid.uuid4())
+
+config = {
+    "archinstall-language": "English",
+    "app_config": {
+        "audio_config": {"audio": "pipewire"},
+        "bluetooth_config": {"enabled": True},
+    },
+    "bootloader_config": {"bootloader": "Limine", "uki": False, "removable": True, "plymouth": "bgrt"},
+    "disk_config": {
+        "config_type": "default_layout",
+        "device_modifications": [{
+            "device": e["DISK"],
+            "wipe": True,
+            "partitions": [
+                {
+                    "obj_id": str(uuid.uuid4()), "status": "create", "type": "primary",
+                    "start": size(1), "size": size(boot_mib),
+                    "fs_type": "fat32", "mountpoint": "/boot", "mount_options": [],
+                    "flags": ["boot", "esp"] if e["UEFI"] == "1" else ["boot"],
+                    "btrfs": [], "dev_path": None,
+                },
+                {
+                    "obj_id": root_id, "status": "create", "type": "primary",
+                    "start": size(1 + boot_mib), "size": size(root_mib),
+                    "fs_type": "btrfs", "mountpoint": None, "mount_options": ["compress=zstd"],
+                    "flags": [],
+                    "btrfs": [
+                        {"name": "@", "mountpoint": "/"},
+                        {"name": "@home", "mountpoint": "/home"},
+                        {"name": "@log", "mountpoint": "/var/log"},
+                        {"name": "@pkg", "mountpoint": "/var/cache/pacman/pkg"},
+                    ],
+                    "dev_path": None,
+                },
+            ],
+        }],
+        # No btrfs_options.snapshot_config: archinstall 4.5 ignores it in a JSON config (it
+        # compares the "@" subvolume name, a str there, with Path("@")). Snapper: install_desktop
+    },
+    "hostname": e["HOSTNAME"],
+    "kernels": ["linux"],
+    "locale_config": {"kb_layout": e["KEYMAP"], "sys_lang": e["LOCALE"] + ".UTF-8", "sys_enc": "UTF-8"},
+    "network_config": {"type": "nm"},
+    "ntp": True,
+    # dbus: dbus-run-session, so the gsettings of install.sh (cursor, GTK theme, buttons) are saved
+    "packages": ["git", "dbus", "snapper"],
+    "swap": {"enabled": True, "algorithm": "zstd"},
+    "timezone": e["TIMEZONE"],
+    # No custom_commands: archinstall runs them on a pseudo-terminal nobody reads (a question
+    # there hangs forever, unseen). The desktop goes after it, on screen (install_desktop)
+}
+if e["ENCRYPT"] == "1":
+    config["disk_config"]["disk_encryption"] = {"encryption_type": "luks", "partitions": [root_id], "lvm_volumes": []}
+
+creds = {"users": [{"username": e["USERNAME"], "!password": e["PASSWORD"], "sudo": True, "groups": []}]}
+if e["ENCRYPT"] == "1":
+    creds["encryption_password"] = e["LUKS_PASSWORD"]
+
+def write(name, data):
+    path = os.path.join(e["DIR"], name)
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "w") as f:
+        json.dump(data, f, indent=2)
+
+write("config.json", config)
+write("creds.json", creds)
+EOF
+}
+
+# Step 1: the base system (archinstall), followed on screen
+install_base() {
+	free_target
+	write_config || return 1
+	AI_LOG_START=$(stat -c %s "$AI_LOG" 2>/dev/null || echo 0)
+	clear
+	# setsid: no controlling terminal, so nothing can ask on tty1 behind the view (sudo, pinentry...)
+	setsid -w archinstall --config "$DIR/config.json" --creds "$DIR/creds.json" --mountpoint "$MNT" --silent --skip-wifi-check \
+		</dev/null >"$AI_OUT" 2>&1 &
+	follow $! "Step 1/2  Installing the base system (Arch, disk, boot, user)" "$AI_OUT" phase_base
+	local rc=$?
+	shred -u "$DIR/creds.json" 2>/dev/null || rm -f "$DIR/creds.json"
+	# A rejected config also exits 0: genfstab (its last step) didn't run
+	((rc == 0)) && [[ -s "$MNT/etc/fstab" ]]
+}
+
+# Step 2: snapper and the desktop (install.sh --yes as the new user), in the new system.
+# stdin is /dev/null: a question that slipped through fails instead of waiting for nobody
+install_desktop() {
+	local u=$USERNAME
+	mountpoint -q "$MNT" || return 1
+	clear
+	(
+		echo "==> Snapshots (snapper)"
+		setsid -w arch-chroot "$MNT" bash -c 'snapper --no-dbus -c root create-config / &&
+			snapper --no-dbus -c home create-config /home &&
+			systemctl enable snapper-timeline.timer snapper-cleanup.timer' || echo "snapper: failed (not fatal)"
+		# install.sh asks for sudo: without a password only while it runs. verifypw=any: archinstall's
+		# own rule for the user (with password) would still make sudo -v ask for it
+		printf '%s\n' "Defaults:$u verifypw=any, !lecture" "$u ALL=(ALL) NOPASSWD: ALL" >"$MNT/etc/sudoers.d/99-wasdjy-install"
+		chmod 440 "$MNT/etc/sudoers.d/99-wasdjy-install"
+		echo "==> Downloading wasdjy"
+		# setsid (no terminal): a question that slipped through fails instead of waiting on tty1
+		setsid -w arch-chroot "$MNT" sudo -iu "$u" bash -c "[[ -d .local/share/wasdjy/.git ]] || git clone $REPO_URL .local/share/wasdjy"
+		rc=$?
+		if ((rc == 0)); then
+			setsid -w arch-chroot "$MNT" sudo -iu "$u" dbus-run-session -- .local/share/wasdjy/install.sh --yes
+			rc=$?
+		fi
+		rm -f "$MNT/etc/sudoers.d/99-wasdjy-install"
+		echo "wasdjy-install: exit $rc"
+		exit "$rc"
+	) </dev/null >>"$MNT$DESKTOP_LOG" 2>&1 &
+	follow $! "Step 2/2  Installing the desktop (wasdjy)" "$MNT$DESKTOP_LOG" phase_desktop
+}
+
+# ---------------------------------------------------------------- menus
+
+show_logs() {
+	local f
+	f="$(for l in "$AI_OUT" "$AI_LOG" "$MNT$DESKTOP_LOG"; do [[ -s "$l" ]] && echo "$l"; done |
+		choose "Which log? (q leaves it)")" || return 0
+	sed 's/\x1b\[[0-9;?]*[a-zA-Z]//g' "$f" | tr '\r' '\n' | gum pager
+}
+
+power() { # power reboot|poweroff
+	gum spin --title "Unmounting..." -- bash -c "$(declare -f free_target); MNT=$MNT free_target"
+	systemctl "$1"
+}
+
+# menu "title" "problem" options...: loops until an option that doesn't act here; sets PICK
+# (not printed: run in $(...), "Open a shell" couldn't leave)
+menu() {
+	local title=$1 problem=$2
+	shift 2
+	while true; do
+		screen "$title" "$problem"
+		PICK="$(choose "What now?" "$@")" || continue
+		case "$PICK" in
+		"See the logs") show_logs ;;
+		"Reboot") power reboot ;;
+		"Power off") power poweroff ;;
+		"Open a shell")
+			clear
+			echo "A root shell on the live system. 'wasdjy-install' starts the installer again."
+			exit 0
+			;;
+		*) return ;;
+		esac
+	done
+}
+
+# ---------------------------------------------------------------- main
+
+[[ $EUID -eq 0 ]] || { echo "Run it as root (the live medium's user)." >&2; exit 1; }
+command -v gum >/dev/null || { echo "gum is missing from the ISO" >&2; exit 1; }
+# Ctrl+C, Ctrl+\ and Ctrl+Z mustn't kill or stop this (and archinstall with it) and leave a bare
+# shell; Esc is the way out of questions
+trap '' INT QUIT TSTP
+
+KEYMAP="" USERNAME="" HOSTNAME="" DISK=""
+while true; do
+	if ! questions; then
+		menu "Installation not started" "" "Start over" "Open a shell" "Reboot" "Power off"
+		continue
+	fi
+	stage=base
+	while true; do
+		if [[ $stage == base ]]; then
+			if install_base; then
+				stage=desktop
+			else
+				menu "The base system failed" "archinstall failed: see its log" \
+					"Retry" "Start over" "See the logs" "Open a shell" "Reboot" "Power off"
+				[[ "$PICK" == "Retry" ]] && continue
+				break
+			fi
+		fi
+		if [[ $stage == desktop ]]; then
+			unset PASSWORD LUKS_PASSWORD
+			if install_desktop; then
+				menu "Done: wasdjy is installed" "" "Reboot" "Power off" "See the logs" "Open a shell"
+			fi
+			# The system boots anyway: the desktop part can be retried here or later from it
+			menu "The desktop part failed" "the system boots, but without the full desktop" \
+				"Retry the desktop" "See the logs" "Reboot" "Power off" "Open a shell"
+			[[ "$PICK" == "Retry the desktop" ]] && continue
+		fi
+	done
+done

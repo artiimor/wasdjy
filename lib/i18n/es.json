@@ -39,7 +39,6 @@
   "Identify the system as wasdjy (/etc/os-release)?": "¿Identificar el sistema como wasdjy (/etc/os-release)?",
   "Increase contrast": "Aumentar contraste",
   "Install %1?": "¿Instalar %1?",
-  "Install %1? (RTX 20/GTX 16 or newer only) [y/N]": "¿Instalar %1? (solo RTX 20/GTX 16 o posterior) [s/N]",
   "Install the NVIDIA drivers with chwd?": "¿Instalar los drivers de NVIDIA con chwd?",
   "Install the apps?": "¿Instalar las apps?",
   "Install the packages?": "¿Instalar los paquetes?",
@@ -180,5 +179,7 @@
   "%1 (wasdjy-hyprbars is rebuilt for each Hyprland version)": "%1 (wasdjy-hyprbars se recompila para cada versión de Hyprland)",
   "Move its untouched leftovers in ~ to the backup and uninstall it (and its unused dependencies)?": "¿Mover sus restos sin tocar de ~ a la copia de seguridad y desinstalarlo (con sus dependencias que no se usan)?",
   "its dependencies nothing else uses: %1": "sus dependencias que ya no usa nada: %1",
-  "could not uninstall %1": "no se pudo desinstalar %1"
+  "could not uninstall %1": "no se pudo desinstalar %1",
+  "NVIDIA older than RTX 20/GTX 16: staying on nouveau (the open driver doesn't support it)": "NVIDIA anterior a RTX 20/GTX 16: se queda con nouveau (el driver abierto no la soporta)",
+  "proprietary driver for it, from the AUR: %1": "su driver propietario, desde AUR: %1"
 }

@@ -137,7 +137,13 @@ profile menus and the cheatsheet are all the same Quickshell launcher in differe
 
 ## Installation
 
-Requirements:
+**From the ISO** (a new machine, nothing installed): download the ISO from the
+[`iso` release](https://github.com/artiimor/wasdjy/releases/tag/iso), write it to a USB stick
+(`sudo dd if=wasdjy-*.iso of=/dev/sdX bs=4M status=progress`) and boot it. The installer starts by itself: keyboard,
+network, disk, user, optional disk encryption, language and time zone, and it installs Arch Linux with the whole
+desktop. Details: [Install ISO](docs/install.md#install-iso).
+
+**On an existing CachyOS or Arch install**, requirements:
 
 - **CachyOS or Arch Linux** (the installer needs `pacman`; it refuses to run without it). On plain Arch, the optional apps CachyOS ships prebuilt (`brave-bin`, `proton-pass`, `claude-code`) come from the AUR (with `makepkg` if there's no `paru`/`yay`), so the first install takes longer; Plymouth also needs the `plymouth` hook and `splash` on the kernel command line (the installer warns if they're missing).
 - **Hyprland 0.57 or newer** (the config is Lua, which older versions don't support).

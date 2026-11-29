@@ -1,0 +1,36 @@
+# Builds the install ISO (iso/build.sh) and publishes it to the release "iso", replacing the previous one.
+# By hand only (Actions, Run workflow): the ISO is ~1 GB and the installer always pulls the latest repo anyway.
+name: ISO
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: iso
+  cancel-in-progress: false
+
+jobs:
+  iso:
+    runs-on: ubuntu-latest
+    # mkarchiso mounts and chroots: privileged container
+    container:
+      image: archlinux:latest
+      options: --privileged
+    steps:
+      - name: Dependencies
+        run: pacman -Syu --noconfirm --needed archiso github-cli git
+      - uses: actions/checkout@v7
+      - name: Build
+        run: iso/build.sh
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global --add safe.directory "$PWD"
+          gh release view iso >/dev/null 2>&1 ||
+            gh release create iso --title "Install ISO" --notes "wasdjy install ISO: write it to a USB stick and boot it. The installer (wasdjy-install) starts by itself."
+          old="$(gh release view iso --json assets -q '.assets[].name')"
+          gh release upload iso iso/out/*.iso --clobber
+          for a in $old; do
+            [[ -e "iso/out/$a" ]] || gh release delete-asset iso "$a" -y
+          done

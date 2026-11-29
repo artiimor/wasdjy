@@ -256,12 +256,18 @@ cachyos_presets() {
 # firmware used at boot: boot_vga). On a hybrid (iGPU + NVIDIA) forcing them breaks the session.
 # The variables go to ~/.config/uwsm/env.d/gpu, regenerated on every run.
 gpu_setup() {
-	local d nvidia=0 intel=0 amd=0 primary=0 pkgs=() nv=() k r=""
+	local d nvidia=0 old=0 intel=0 amd=0 primary=0 pkgs=() nv=() k
 	local env="$HOME/.config/uwsm/env.d/gpu" mark="# Generado por install.sh: NVIDIA es la gráfica principal"
 	for d in /sys/bus/pci/devices/*; do
 		[[ -r "$d/class" && "$(<"$d/class")" == 0x03* ]] || continue
 		case "$(<"$d/vendor")" in
-		0x10de) nvidia=1; [[ "$(cat "$d/boot_vga" 2>/dev/null)" == 1 ]] && primary=1 ;;
+		0x10de)
+			nvidia=1
+			[[ "$(cat "$d/boot_vga" 2>/dev/null)" == 1 ]] && primary=1
+			# Turing (RTX 20/GTX 16) and newer have device IDs from 0x1e00 on: the only ones the
+			# open module supports. Older ones (Pascal, Volta, Maxwell...) need a legacy branch
+			(($(<"$d/device") < 0x1e00)) && old=1
+			;;
 		0x8086) intel=1 ;;
 		0x1002) amd=1 ;;
 		esac
@@ -275,18 +281,19 @@ gpu_setup() {
 		elif command -v chwd >/dev/null; then
 			# CachyOS: chwd picks the right driver for the card
 			ask "$(t "Install the NVIDIA drivers with chwd?")" && { sudo chwd -a || warn "$(t "%1 failed" chwd)"; }
+		elif ((old)); then
+			# Pre-Turing: the open module doesn't work and nvidia-utils blacklists nouveau
+			# (no graphics after reboot). Their branch (nvidia-580xx) is only in the AUR: stays on nouveau
+			warn "$(t "NVIDIA older than RTX 20/GTX 16: staying on nouveau (the open driver doesn't support it)")"
+			info "$(t "proprietary driver for it, from the AUR: %1" "nvidia-580xx-dkms nvidia-580xx-utils")"
 		else
-			# Arch: open module (Turing/RTX 20 or later; older ones need
-			# the proprietary driver of their branch) with the headers of each installed kernel
+			# Arch: open module with the headers of each installed kernel
 			nv=(nvidia-open-dkms nvidia-utils egl-wayland libva-nvidia-driver)
 			# only headers that are in the repos: nothing derived from the system goes to AUR
 			for k in /usr/lib/modules/*/pkgbase; do
 				[[ -r "$k" ]] && pacman -Si "$(<"$k")-headers" &>/dev/null && nv+=("$(<"$k")-headers")
 			done
-			# Asked even with --yes: on a pre-Turing card the open
-			# module doesn't work and nvidia-utils blacklists nouveau (no graphics after reboot)
-			read -rp "    $(t "Install %1? (RTX 20/GTX 16 or newer only) [y/N]" "${nv[*]}") " r || r=""
-			[[ "$r" =~ ^[sSyY] ]] && { sudo pacman -S --needed --noconfirm "${nv[@]}" || warn "$(t "could not install the NVIDIA drivers")"; }
+			ask "$(t "Install %1?" "${nv[*]}")" && { sudo pacman -S --needed --noconfirm "${nv[@]}" || warn "$(t "could not install the NVIDIA drivers")"; }
 		fi
 	fi
 	((${#pkgs[@]})) && ask "$(t "Install %1?" "${pkgs[*]}")" && pacman_install "${pkgs[@]}"
@@ -546,14 +553,16 @@ fi
 if grep -qsx Battery /sys/class/power_supply/*/type &&
 	ask "$(t "Power saver profile on battery and balanced when plugged in?")"; then
 	install_sys "$S/etc/udev/rules.d/90-power-profile.rules" /etc/udev/rules.d/90-power-profile.rules
-	sudo udevadm control --reload
+	# Fails without a running udev (the ISO installer runs this in a chroot): the rule applies on boot anyway
+	sudo udevadm control --reload 2>/dev/null || true
 fi
 
 # Less RAM: huge pages only on request and a smaller GPU page pool (see the file headers).
 # The ttm module loads from the initramfs, so its option needs a new one (applies on reboot)
 if ask "$(t "Reduce RAM use (huge pages on request, smaller GPU page pool)?")"; then
 	install_sys "$S/etc/tmpfiles.d/wasdjy-memory.conf" /etc/tmpfiles.d/wasdjy-memory.conf
-	sudo systemd-tmpfiles --create /etc/tmpfiles.d/wasdjy-memory.conf
+	# Read-only /sys in a chroot (the ISO installer): it applies on boot anyway
+	sudo systemd-tmpfiles --create /etc/tmpfiles.d/wasdjy-memory.conf 2>/dev/null || true
 	install_sys "$S/etc/modprobe.d/wasdjy-ttm.conf" /etc/modprobe.d/wasdjy-ttm.conf
 	regen_initramfs
 fi
