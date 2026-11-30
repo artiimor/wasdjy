@@ -50,7 +50,7 @@ hl.config({
 if PROFILE_MAC then
     hl.config({
         decoration = {
-            rounding = 10,
+            rounding = 4,
             rounding_power = 2,
             dim_inactive = false,
             shadow = {
