@@ -1,0 +1,88 @@
+{
+  "name": "Flexoki Light",
+  "light": true,
+  "ui": {
+    "bg": "#fffcf0",
+    "surface": "#f2efe4",
+    "fg": "#100f0f",
+    "muted": "#6f6e69",
+    "accent": "#205ea6",
+    "accent2": "#24837b",
+    "accentDim": "#cecdc3",
+    "ok": "#66800b",
+    "red": "#af3029",
+    "yellow": "#ad8301",
+    "pink": "#a02f6f",
+    "cyan": "#24837b",
+    "peach": "#bc5215",
+    "butter": "#ad8301",
+    "mint": "#66800b",
+    "border": "#878580",
+    "launcherBg": "#f2efe4",
+    "launcherSel": "#e6e4d9"
+  },
+  "hypr": {
+    "border": [
+      "#205ea6"
+    ],
+    "inactive": "#cecdc388",
+    "group": "#b7b5ac"
+  },
+  "term": {
+    "background": "#fffcf0",
+    "foreground": "#100f0f",
+    "cursor": "#100f0f",
+    "selection_background": "#cecdc3",
+    "selection_foreground": "#100f0f",
+    "colors": [
+      "#fffcf0",
+      "#d14d41",
+      "#879a39",
+      "#d0a215",
+      "#205ea6",
+      "#ce5d97",
+      "#3aa99f",
+      "#100f0f",
+      "#b7b5ac",
+      "#d14d41",
+      "#879a39",
+      "#d0a215",
+      "#4385be",
+      "#ce5d97",
+      "#3aa99f",
+      "#100f0f"
+    ]
+  },
+  "gtk": {
+    "accent": "#205ea6",
+    "accentBg": "#205ea6",
+    "accentFg": "#ffffff",
+    "window": "#fffcf0",
+    "fg": "#100f0f",
+    "view": "#f2efe4",
+    "headerbar": "#f2efe4",
+    "card": "#e6e4d9"
+  },
+  "nvim": "default",
+  "nvimColors": {
+    "syn": {
+      "string": "#24837b",
+      "number": "#5e409d",
+      "constant": "#ad8301",
+      "identifier": "#205ea6",
+      "parameter": "#205ea6",
+      "fun": "#bc5215",
+      "statement": "#66800b",
+      "keyword": "#66800b",
+      "operator": "#6f6e69",
+      "preproc": "#a02f6f",
+      "type": "#ad8301",
+      "regex": "#24837b",
+      "punct": "#6f6e69",
+      "comment": "#b7b5ac",
+      "special1": "#5e409d",
+      "special2": "#af3029",
+      "special3": "#878580"
+    }
+  }
+}

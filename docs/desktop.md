@@ -116,9 +116,11 @@ wasdjy-theme --reapply    # regenerate the current theme after editing its theme
 | `dracula` | Dracula | dark | dracula |
 | `everforest` | Everforest | dark | everforest |
 | `grafito` | Grafito (installer default) | dark | dracula |
+| `flexoki-light` | Flexoki Light (Omarchy's) | **light** | default |
 | `gruvbox` | Gruvbox | dark | gruvbox |
 | `kanagawa-dragon` | Kanagawa Dragon | dark | kanagawa-dragon |
 | `kanagawa-gris` | Kanagawa Gris | dark | kanagawa-dragon |
+| `lupine` | Lupine (Omarchy's) | **light** | default |
 | `matte-black` | Matte Black (Omarchy's, amber on black) | dark | basalt |
 | `miami` | Miami night | dark | miami |
 | `obsidian` | Obsidian (greyscale) | dark | basalt |
@@ -128,6 +130,7 @@ wasdjy-theme --reapply    # regenerate the current theme after editing its theme
 | `terminal-clasico` | Terminal Clásico (macOS Terminal "Basic" + classic Vim syntax) | **light** | vim |
 | `terminal-clasico-oscuro` | Terminal Clásico Oscuro (same, black background + Vim dark syntax) | dark | vim |
 | `tokyo-night` | Tokyo Night | dark | tokyonight |
+| `white` | White (Omarchy's, black on white) | **light** | default |
 
 `~/.config/themes/current` is a symlink to the active theme. What `wasdjy-theme` writes and when each app picks it up:
 
