@@ -2,8 +2,8 @@
 
 hl.config({
     general = {
-        gaps_in = 0,
-        gaps_out = 0,
+        gaps_in = 8,
+        gaps_out = 9,
         border_size = 1,
         extend_border_grab_area = 10,
         resize_on_border = true,
@@ -36,7 +36,7 @@ hl.config({
         -- "default" profile: square corners and Hyprland's default shadow
         rounding = 0,
         active_opacity = 1,
-        inactive_opacity = 1,
+        inactive_opacity = 0.8,
         -- The inactive one is told apart by darkening it a bit, no transparency
         dim_inactive = true,
         dim_strength = 0.1,
