@@ -64,7 +64,8 @@ If `~/.config/quickshell/macshell/shell.qml` is missing, `mac` / `mac-light` beh
 - Each workspace is **tiling**, **floating** (desktop mode) or **scrolling** (Hyprland's scrolling layout).
   **Super+Alt+D** cycles the current one: tiling → floating → scrolling → tiling. In Mac mode every numbered
   workspace starts floating; in Normal mode they start with the layout chosen in the system menu (*Layout*; tiling by default;
-  choosing one applies it to every workspace). Desktop-mode workspaces have their number inside a box in the bar.
+  choosing one applies it to every workspace). Desktop-mode workspaces have their number inside a box in the bar;
+  an icon after the workspaces shows the active one's layout.
 - New windows open floating, centered, at 65% of the screen.
 - The middle titlebar button minimizes the window to `special:minimized`.
 - **Dock**, like macOS's: pinned apps, then the running ones (a dot below the apps with windows on the workspace),
@@ -79,7 +80,8 @@ If `~/.config/quickshell/macshell/shell.qml` is missing, `mac` / `mac-light` beh
 - Moving a window to a tiling or scrolling workspace puts it back into tiling (windows that float because of a window rule stay floating).
 - Each profile remembers its own exceptions in `~/.local/state/desktop-exceptions-mac` and
   `~/.local/state/desktop-workspaces-default`; open windows adapt when you switch profiles.
-  The resulting list is written to `~/.local/state/desktop-workspaces` for Quickshell.
+  The resulting lists of floating and scrolling workspaces are written to `~/.local/state/desktop-workspaces` and
+  `desktop-scrolling` for Quickshell (any other workspace is tiling).
 
 Code: [`desktopmode.lua`](../.config/hypr/config/desktopmode.lua) and
 [`Dock.qml`](../.config/quickshell/modules/Dock.qml).

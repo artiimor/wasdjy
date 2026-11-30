@@ -48,7 +48,7 @@ submenu, ← / h goes back. In menus with tabs (Super+T), ←/→ and Tab switch
 | Super+W | Close window |
 | Super+Shift+Esc | Kill a window (click it) |
 | Super+H / J / K / L | Move focus left / down / up / right (a floating window is raised) |
-| Super+Shift+H / J / K / L | Move window left / down / up / right |
+| Super+Shift+H / J / K / L | Move window left / down / up / right (scrolling: left / right swap columns) |
 | Super+Alt+H / J / K / L | Resize window: narrower / taller / shorter / wider (50 px, hold to repeat) |
 | Super+D | Toggle floating / tiling |
 | Super+Shift+M | Maximize (toggle) |

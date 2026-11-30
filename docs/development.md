@@ -56,7 +56,7 @@ wasdjy/                           (~/.local/share/wasdjy)
 
 ## Runtime state
 
-Not in the repo; it lives in `~/.local/state/`: `desktop-profile`, `desktop-workspaces`, `desktop-exceptions-mac`,
+Not in the repo; it lives in `~/.local/state/`: `desktop-profile`, `desktop-workspaces`, `desktop-scrolling`, `desktop-exceptions-mac`,
 `desktop-workspaces-default`, `desktop-applied-profile`, `theme-backgrounds`, `font`, `increased-contrast`, and
 `wasdjy/` (`migrations` applied and `backup/<date>` of every install, update or refresh).
 

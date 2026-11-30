@@ -11,16 +11,17 @@
 --                    missing), set with DesktopSetDefaultLayout(name)
 -- Each profile stores only its exceptions, one "<workspace> <layout>" per line (so they
 -- survive reloads and profile switches; an old line with just the name means the
--- opposite of the base), and the final list
--- of floating workspaces is written to desktop-workspaces, which is what Quickshell
--- (dock, bar numbers) and macshell (boxed numbers) read.
+-- opposite of the base), and the final lists of floating and scrolling workspaces are
+-- written to desktop-workspaces and desktop-scrolling (the rest are tiling), which is what
+-- Quickshell (dock, bar numbers, layout icon) and macshell (boxed numbers, layout icon) read.
 local util = require("config.util")
 local STATE = util.HOME .. "/.local/state/"
-local stateFile = STATE .. "desktop-workspaces"
+-- Public lists, by layout
+local PUBLIC = { floating = STATE .. "desktop-workspaces", scrolling = STATE .. "desktop-scrolling" }
 local exceptionsFile = STATE .. (PROFILE_MAC and "desktop-exceptions-mac" or "desktop-workspaces-default")
 local appliedFile = STATE .. "desktop-applied-profile"
 local defaultFile = STATE .. "desktop-layout-default"
-local MAX_WS = 99 -- numbered workspaces recorded as floating in mac (monitor*10 + n)
+local MAX_WS = 99 -- numbered workspaces listed when the base is floating or scrolling (monitor*10 + n)
 -- Minimize = move to this special without following it (hyprbars button)
 local MINIMIZED = "special:minimized"
 
@@ -81,9 +82,13 @@ end
 
 local function save()
 	local ex, public = {}, {}
+	for layout in pairs(PUBLIC) do
+		public[layout] = {}
+	end
 	local function addPublic(name)
-		if isDesktop(name) then
-			public[#public + 1] = name
+		local list = public[layoutOf(name)]
+		if list then
+			list[#list + 1] = name
 		end
 	end
 	for name, layout in pairs(exceptions) do
@@ -91,13 +96,17 @@ local function save()
 		addPublic(name)
 	end
 	writeLines(exceptionsFile, ex)
-	-- exceptions never repeat the base, so a numbered one is never added twice
-	if base("1") == "floating" then
+	-- the rest of the numbered ones, when their base is listed (exceptions are already in)
+	if public[base("1")] then
 		for i = 1, MAX_WS do
-			addPublic(tostring(i))
+			if not exceptions[tostring(i)] then
+				addPublic(tostring(i))
+			end
 		end
 	end
-	writeLines(stateFile, public)
+	for layout, path in pairs(PUBLIC) do
+		writeLines(path, public[layout])
+	end
 end
 save() -- on load: the public list always reflects the current profile
 

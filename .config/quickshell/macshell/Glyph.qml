@@ -180,6 +180,23 @@ Canvas {
             c.beginPath(); c.arc(8, 8, 6, 0, Math.PI * 2); c.stroke();
             c.beginPath(); c.arc(8, 8, 6, -Math.PI / 2, Math.PI / 2); c.closePath(); c.fill();
             break;
+        case "tiling":      // workspace layouts (bar): window split in three tiles
+            c.lineWidth = 1.4;
+            roundRect(c, 1.5, 2.5, 13, 11, 2); c.stroke();
+            c.beginPath(); c.moveTo(8, 2.5); c.lineTo(8, 13.5); c.moveTo(8, 8); c.lineTo(14.5, 8); c.stroke();
+            break;
+        case "floating":    // two overlapping windows
+            c.lineWidth = 1.4;
+            roundRect(c, 1.5, 1.5, 9, 7.5, 1.5); c.stroke();
+            roundRect(c, 5.5, 6.5, 9, 8, 1.5); c.fill();
+            break;
+        case "scrolling":   // focused column between the dimmed neighbours
+            c.lineWidth = 1.4;
+            roundRect(c, 5, 2.5, 6, 11, 1.5); c.stroke();
+            dim(false);
+            roundRect(c, 0.5, 4, 3, 8, 1); c.fill();
+            roundRect(c, 12.5, 4, 3, 8, 1); c.fill();
+            break;
         case "bolt":
             c.beginPath();
             c.moveTo(9.5, 1); c.lineTo(3.5, 9); c.lineTo(7.5, 9); c.lineTo(6.5, 15);

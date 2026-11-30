@@ -67,8 +67,20 @@ end, { description = "Next window" })
 
 -- Move active window around workspaces & monitors
 hl.bind(mainMod .. " + SHIFT + K", hl.dsp.window.move({ direction = "u" }), { description = "Move window up" })
-hl.bind(mainMod .. " + SHIFT + L", hl.dsp.window.move({ direction = "r" }), { description = "Move window right" })
-hl.bind(mainMod .. " + SHIFT + H", hl.dsp.window.move({ direction = "l" }), { description = "Move window left" })
+-- Left/right on a scrolling workspace swaps the whole column with its neighbour instead
+-- of merging the window into it (floating windows still move)
+local function moveSide(direction)
+	return function()
+		local w = hl.get_active_window()
+		if w and not w.floating and w.workspace and w.workspace.tiled_layout == "scrolling" then
+			hl.dispatch(hl.dsp.layout("swapcol " .. direction))
+		else
+			hl.dispatch(hl.dsp.window.move({ direction = direction }))
+		end
+	end
+end
+hl.bind(mainMod .. " + SHIFT + L", moveSide("r"), { description = "Move window right" })
+hl.bind(mainMod .. " + SHIFT + H", moveSide("l"), { description = "Move window left" })
 hl.bind(mainMod .. " + SHIFT + J", hl.dsp.window.move({ direction = "d" }), { description = "Move window down" })
 bindDigits(" + SHIFT", function(i)
 	return function()

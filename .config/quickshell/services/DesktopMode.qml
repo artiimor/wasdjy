@@ -1,22 +1,22 @@
-// Workspaces in desktop mode (managed by config/desktopmode.lua in
-// Hyprland: in the mac profiles all numbered ones, in default the floating ones). Used by the dock and the bar numbers.
+// Layout of each workspace (managed by config/desktopmode.lua in Hyprland): desktop mode
+// (floating; in the mac profiles all numbered ones) and scrolling, the rest tiling.
+// Used by the dock, the bar numbers and the layout icon.
 pragma Singleton
 
 import Quickshell
-import Quickshell.Io
+import qs.components
 
 Singleton {
     id: root
 
-    // Workspace names, one per line in the file
-    property list<string> workspaces: []
+    // Workspace names, one per line in each file
+    readonly property list<string> workspaces: floatingFile.lines
+    readonly property list<string> scrolling: scrollingFile.lines
 
-    FileView {
-        path: Quickshell.env("HOME") + "/.local/state/desktop-workspaces"
-        watchChanges: true
-        printErrors: false // doesn't exist until you enable the mode for the first time
-        onFileChanged: reload()
-        onLoaded: root.workspaces = text().split("\n").filter(l => l !== "")
-        onLoadFailed: root.workspaces = []
+    function layoutOf(name) {
+        return workspaces.includes(name) ? "floating" : scrolling.includes(name) ? "scrolling" : "tiling";
     }
+
+    StateList { id: floatingFile; name: "desktop-workspaces" }
+    StateList { id: scrollingFile; name: "desktop-scrolling" }
 }

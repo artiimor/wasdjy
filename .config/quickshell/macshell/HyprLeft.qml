@@ -3,7 +3,6 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
-import Quickshell.Io
 import Quickshell.Wayland
 
 // Left half of the top bar: workspaces 1-5 and then the focused app's name
@@ -22,16 +21,14 @@ Row {
     readonly property int base: (monitor?.id ?? 0) * 10
     readonly property int activeId: monitor?.activeWorkspace?.id ?? -1
 
-    // ids of the desktop-mode (floating) workspaces, one per line
-    property var floatingIds: []
-    FileView {
-        path: Quickshell.env("HOME") + "/.local/state/desktop-workspaces"
-        watchChanges: true
-        printErrors: false   // doesn't exist until desktop mode is used once
-        onFileChanged: reload()
-        onLoaded: lh.floatingIds = text().split("\n").filter(l => l !== "")
-        onLoadFailed: lh.floatingIds = []
-    }
+    // ids of the floating (desktop mode) and scrolling workspaces (desktopmode.lua); the rest tile
+    StateList { id: floatingFile; name: "desktop-workspaces" }
+    StateList { id: scrollingFile; name: "desktop-scrolling" }
+    readonly property var floatingIds: floatingFile.lines
+    // by name: named workspaces (e.g. gaming) are listed by name and have negative ids
+    readonly property string activeName: monitor?.activeWorkspace?.name ?? ""
+    readonly property string activeLayout: floatingIds.includes(activeName) ? "floating"
+        : scrollingFile.lines.includes(activeName) ? "scrolling" : "tiling"
 
     // ids of the workspaces with at least one window
     readonly property var busyIds: Hyprland.toplevels.values.map(t => t.workspace?.id ?? -1)
@@ -107,6 +104,15 @@ Row {
             acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
             onWheel: e => lh.goTo(e.angleDelta.y > 0 ? "m-1" : "m+1")
         }
+    }
+
+    // layout of the active workspace (informative; Super+Alt+D changes it)
+    Glyph {
+        visible: lh.showApp
+        anchors.verticalCenter: parent.verticalCenter
+        width: 15; height: 15
+        name: lh.activeLayout
+        color: Theme.dim
     }
 
     // focused app name, in bold, like the first entry of the macOS menu bar

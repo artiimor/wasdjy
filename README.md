@@ -114,7 +114,7 @@ profile menus and the cheatsheet are all the same Quickshell launcher in differe
   critical one at 5% (both profiles).
 - **Two desktop profiles**, *Mac mode* and *Normal mode*, switchable live with **Super+Shift+T**, *Style › Mode* or
   the Appearance window (`wasdjy-config`).
-- **Per-workspace layout** (**Super+Alt+D**): tiling, scrolling or desktop mode (floating windows, minimize, a dock and
+- **Per-workspace layout** (**Super+Alt+D**, shown by an icon in the bar): tiling, scrolling or desktop mode (floating windows, minimize, a dock and
   macOS-style edge snapping).
 - **macOS-style titlebars** (close / minimize / maximize) on floating windows, using a patched `hyprbars` plugin
   (package `wasdjy-hyprbars`, rebuilt for every Hyprland release).

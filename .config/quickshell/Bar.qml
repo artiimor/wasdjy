@@ -68,6 +68,7 @@ PanelWindow {
                 spacing: Theme.gap
 
                 Workspaces { screen: bar.modelData }
+                WorkspaceLayout { screen: bar.modelData }
                 Media {}
             }
 
