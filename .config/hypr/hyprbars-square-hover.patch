@@ -1,0 +1,110 @@
+diff --git a/hyprbars/barDeco.cpp b/hyprbars/barDeco.cpp
+index d520580..879dd7a 100644
+--- a/hyprbars/barDeco.cpp
++++ b/hyprbars/barDeco.cpp
+@@ -172,7 +172,7 @@ void CHyprBar::onMouseMove(Vector2D coords) {
+         m_bResizingThis = false;
+ 
+     // ensure proper redraws of button icons on hover when using hardware cursors
+-    if (g_pGlobalState->config.iconOnHover->value())
++    if (g_pGlobalState->config.iconOnHover->value() || std::ranges::any_of(g_pGlobalState->buttons, [](const auto& b) { return b.hoverBgcol.a > 0; }))
+         damageOnButtonHover();
+ 
+     // buttons_on_hover: the buttons only exist while the cursor is over the bar,
+@@ -502,7 +502,13 @@ void CHyprBar::renderBarButtons(Render::CRenderContext& ctx, CBox* barBox, const
+                           scaledButtonSize};
+         buttonBox.round();
+ 
+-        g_pHyprOpenGL->renderRect(ctx, buttonBox, color, {.round = sc<int>(std::round(scaledButtonSize / 2.0)), .roundingPower = 2.F});
++        // hover_bg_color: a square with barely rounded corners instead of the circle
++        if (button.hoverBgcol.a > 0 && (m_iButtonHoverState & (1 << i))) {
++            CHyprColor hover = button.hoverBgcol;
++            hover.a *= a;
++            g_pHyprOpenGL->renderRect(ctx, buttonBox, hover, {.round = sc<int>(std::round(4 * scale)), .roundingPower = 2.F});
++        } else
++            g_pHyprOpenGL->renderRect(ctx, buttonBox, color, {.round = sc<int>(std::round(scaledButtonSize / 2.0)), .roundingPower = 2.F});
+ 
+         offset += scaledButtonsPad + scaledButtonSize;
+     }
+@@ -845,7 +851,8 @@ void CHyprBar::damageOnButtonHover() {
+ 
+     float      offset = BARPADDING;
+ 
+-    const auto COORDS = cursorRelativeToBar();
++    const auto   COORDS  = cursorRelativeToBar();
++    unsigned int hovered = 0, bit = 1;
+ 
+     for (auto& b : g_pGlobalState->buttons) {
+         const auto BARBUF     = Vector2D{assignedBoxGlobal().w, sc<double>(HEIGHT)};
+@@ -853,11 +860,16 @@ void CHyprBar::damageOnButtonHover() {
+ 
+         bool       hover = VECINRECT(COORDS, currentPos.x, currentPos.y, currentPos.x + b.size + BARBUTTONPADDING, currentPos.y + b.size);
+ 
+-        if (hover != m_bButtonHovered) {
+-            m_bButtonHovered = hover;
+-            damageEntire();
+-        }
++        if (hover)
++            hovered |= bit;
++        bit <<= 1;
+ 
+         offset += BARBUTTONPADDING + b.size;
+     }
++
++    // redraw only when the hovered button changes (also when leaving any of them)
++    if (hovered != m_iButtonHoverState) {
++        m_iButtonHoverState = hovered;
++        damageEntire();
++    }
+ }
+diff --git a/hyprbars/barDeco.hpp b/hyprbars/barDeco.hpp
+index 091682a..dbbd424 100644
+--- a/hyprbars/barDeco.hpp
++++ b/hyprbars/barDeco.hpp
+@@ -66,7 +66,6 @@ class CHyprBar : public IHyprWindowDecoration {
+     bool                       m_bWindowSizeChanged = false;
+     bool                       m_hidden             = false;
+     bool                       m_bTitleColorChanged = false;
+-    bool                       m_bButtonHovered     = false;
+     bool                       m_bBarHovered        = false;
+     bool                       m_bLastEnabledState  = false;
+     bool                       m_bWindowHasFocus    = false;
+diff --git a/hyprbars/globals.hpp b/hyprbars/globals.hpp
+index 30e9292..84b162f 100644
+--- a/hyprbars/globals.hpp
++++ b/hyprbars/globals.hpp
+@@ -25,6 +25,8 @@ struct SHyprButton {
+     std::string          hoverIcon = "";
+     SP<Render::ITexture> hoverIconTex;
+     std::optional<float> m_fHoverIconScale;
++    // optional: square highlight behind the button while the cursor is over it
++    CHyprColor           hoverBgcol = CHyprColor(0, 0, 0, 0);
+ };
+ 
+ class CHyprBar;
+diff --git a/hyprbars/main.cpp b/hyprbars/main.cpp
+index 28641a5..bf39cbf 100644
+--- a/hyprbars/main.cpp
++++ b/hyprbars/main.cpp
+@@ -133,6 +133,21 @@ int newLuaButton(lua_State* L) {
+         }
+     }
+ 
++    {
++        Hyprutils::Utils::CScopeGuard x([L] { lua_pop(L, 1); });
++
++        lua_getfield(L, 1, "hover_bg_color");
++
++        if (!lua_isnil(L, -1)) {
++            Config::Lua::CLuaConfigColor parser(0);
++            auto                         err = parser.parse(L);
++            if (err.errorCode != Config::Lua::PARSE_ERROR_OK)
++                return Config::Lua::Bindings::Internal::configError(L, "add_button: failed to parse hover_bg_color");
++
++            button.hoverBgcol = parser.parsed();
++        }
++    }
++
+     {
+         Hyprutils::Utils::CScopeGuard x([L] { lua_pop(L, 1); });
+ 

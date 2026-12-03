@@ -116,7 +116,7 @@ profile menus and the cheatsheet are all the same Quickshell launcher in differe
   the Appearance window (`wasdjy-config`).
 - **Per-workspace layout** (**Super+Alt+D**, shown by an icon in the bar): tiling, scrolling or desktop mode (floating windows, minimize, a dock and
   macOS-style edge snapping).
-- **Titlebars** on floating windows (minimize / maximize / close as square icons on the right; macOS-style dots on the left in Mac mode), using a patched `hyprbars` plugin
+- **Titlebars** on floating windows (minimize / maximize / close as minimal icons on the right; macOS-style dots on the left in Mac mode), using a patched `hyprbars` plugin
   (package `wasdjy-hyprbars`, rebuilt for every Hyprland release).
 - **Color theme switcher** (**Super+T**, `wasdjy-theme`): one `theme.json` per theme recolors Hyprland, Quickshell, hyprlock,
   Ghostty, btop, fzf, GTK, Qt/KDE, fastfetch and running Neovim instances at once. 24 themes, 8 of them light.

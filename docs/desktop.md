@@ -29,7 +29,7 @@ and KDE icon/style settings. Apps that are already open pick up new icons and Qt
 | Super+Esc / Super+A | macshell power menu / control center | Power menu / notification center |
 | Super+B | not bound (the bar belongs to macshell) | Show / hide the top bar |
 | Windows | 2 px borders, 4 px corners, opaque; no shadow | 2 px borders, 4 px corners, opaque; default shadow |
-| Titlebars (hyprbars) | macOS gray, Noto Sans, 32 px | Theme colors, the [chosen font](#font) (JetBrains Mono by default), 28 px, square buttons on the right |
+| Titlebars (hyprbars) | macOS gray, Noto Sans, 32 px | Theme colors, the [chosen font](#font) (JetBrains Mono by default), 28 px, minimal buttons on the right |
 | Icons (GTK, Qt, Dolphin) | Sur-Transparente (Sur with a light theme) | Papirus-Dark (Papirus-Light with a light theme), folders in the theme's color |
 | Qt apps (qt6ct) | Breeze, `mac-dark` colors, Noto Sans | Fusion, colors from the active theme |
 | Workspaces | All floating (desktop mode) | The layout chosen in the menu (tiling by default) |
@@ -87,10 +87,11 @@ If `~/.config/quickshell/macshell/shell.qml` is missing, `mac` / `mac-light` beh
 Code: [`desktopmode.lua`](../.config/hypr/config/desktopmode.lua) and
 [`Dock.qml`](../.config/quickshell/modules/Dock.qml).
 
-The titlebars come from `hyprbars` built with the four local patches
+The titlebars come from `hyprbars` built with the five local patches
 (`hyprbars-on-drag-end.patch` adds the drag hooks used by snapping, `hyprbars-hover-icon.patch` shows the button
 symbol on hover, `hyprbars-resize-top-edge.patch` lets the top edge of the bar resize the window,
-`hyprbars-separator.patch` adds `col.separator`, the line under the bar used by Increase contrast), packaged as
+`hyprbars-separator.patch` adds `col.separator`, the line under the bar used by Increase contrast,
+`hyprbars-square-hover.patch` adds the square highlight behind the button under the cursor), packaged as
 `wasdjy-hyprbars` in the [wasdjy repo](install.md#the-wasdjy-repo) and rebuilt for each Hyprland version.
 Without the plugin everything else still works, just without titlebars.
 

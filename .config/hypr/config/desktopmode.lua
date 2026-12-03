@@ -426,7 +426,7 @@ end, { release = true, non_consuming = true, transparent = true, ignore_mods = t
 -- It is the hyprbars plugin from hyprwm/hyprland-plugins with the local patches
 -- (hypr/hyprbars-*.patch: on_drag_end and on_drag_start_eval, used by snap, hover_icon
 -- in add_button, bar_resize_edge to resize from the top edge and col.separator, the line
--- between the bar and the window), packaged as wasdjy-hyprbars and rebuilt by CI for each
+-- between the bar and the window, and hover_bg_color in add_button), packaged as wasdjy-hyprbars and rebuilt by CI for each
 -- Hyprland version: if it says "version mismatch", sudo pacman -Syu.
 -- The package goes first; ~/.local/lib/hyprland is an old build by hand (before the package)
 local HYPRBARS = "/usr/lib/wasdjy/hyprbars.so"
@@ -472,11 +472,13 @@ if hl.plugin.hyprbars then
 				bar_text_align = "center",
 				bar_padding = PROFILE_MAC and 16 or 10,
 				bar_button_padding = PROFILE_MAC and 10 or 8,
-				-- macOS style: buttons on the left, a dot that turns into its symbol on hover (hover_icon),
-				-- all grey (dimmer on unfocused windows)
-				bar_buttons_alignment = "left",
-				icon_on_hover = true,
-				inactive_button_color = PROFILE_LIGHT and (CONTRAST and "rgba(c7c7ccdd)" or "rgba(c7c7cc88)")
+				-- mac: buttons on the left, a dot that turns into its symbol on hover (hover_icon),
+				-- all grey (dimmer on unfocused windows).
+				-- default: minimal icons (x, square, -) on the right, always visible, in the title color
+				bar_buttons_alignment = PROFILE_MAC and "left" or "right",
+				icon_on_hover = PROFILE_MAC,
+				inactive_button_color = not PROFILE_MAC and "rgba(00000000)"
+					or PROFILE_LIGHT and (CONTRAST and "rgba(c7c7ccdd)" or "rgba(c7c7cc88)")
 					or (CONTRAST and "rgba(8e8e93bb)" or "rgba(8e8e9355)"),
 				bar_part_of_window = true,
 				bar_precedence_over_border = true,
@@ -489,12 +491,24 @@ if hl.plugin.hyprbars then
 			},
 		},
 	})
-	local BUTTON_BG = PROFILE_LIGHT and "rgba(aeaeb2ff)" or "rgba(8e8e93ff)"
-	local BUTTON_FG = PROFILE_LIGHT and "rgba(3a3a3ccc)" or "rgba(2c2c2ecc)"
-	-- Left-aligned buttons are added left to right: close, minimize, maximize
-	hl.plugin.hyprbars.add_button({ bg_color = BUTTON_BG, fg_color = BUTTON_FG, size = 12, icon = "·", hover_icon = "×", action = [[hyprctl dispatch 'hl.dsp.window.close()']] })
-	hl.plugin.hyprbars.add_button({ bg_color = BUTTON_BG, fg_color = BUTTON_FG, size = 12, icon = "·", hover_icon = "–", action = "hyprctl dispatch 'hl.dsp.window.move({ workspace = \"" .. MINIMIZED .. "\", follow = false })'" })
-	hl.plugin.hyprbars.add_button({ bg_color = BUTTON_BG, fg_color = BUTTON_FG, size = 12, icon = "·", hover_icon = "+", action = MAXIMIZE })
+	local CLOSE = [[hyprctl dispatch 'hl.dsp.window.close()']]
+	local MINIMIZE = "hyprctl dispatch 'hl.dsp.window.move({ workspace = \"" .. MINIMIZED .. "\", follow = false })'"
+	if PROFILE_MAC then
+		local BUTTON_BG = PROFILE_LIGHT and "rgba(aeaeb2ff)" or "rgba(8e8e93ff)"
+		local BUTTON_FG = PROFILE_LIGHT and "rgba(3a3a3ccc)" or "rgba(2c2c2ecc)"
+		-- Left-aligned buttons are added left to right: close, minimize, maximize
+		for _, button in ipairs({ { "×", CLOSE }, { "–", MINIMIZE }, { "+", MAXIMIZE } }) do
+			hl.plugin.hyprbars.add_button({ bg_color = BUTTON_BG, fg_color = BUTTON_FG, size = 12, icon = "·", hover_icon = button[1], action = button[2] })
+		end
+	else
+		-- Right-aligned buttons are added right to left: close, maximize, minimize.
+		-- Just the glyph (Nerd Font): transparent button background, and a square behind it
+		-- on hover (local patch)
+		local HOVER = BAR_TEXT:gsub("%x%x%)$", "2e)")
+		for _, button in ipairs({ { "󰅖", CLOSE, HOVER }, { "󰝣", MAXIMIZE, HOVER }, { "󰍴", MINIMIZE, HOVER } }) do
+			hl.plugin.hyprbars.add_button({ bg_color = "rgba(00000000)", hover_bg_color = button[3], fg_color = BAR_TEXT, size = 24, icon = button[1], action = button[2] })
+		end
+	end
 	-- Bar on every floating window, whether in desktop mode or not
 	hl.window_rule({ match = { float = false }, ["hyprbars:no_bar"] = true })
 end
