@@ -31,10 +31,10 @@
     "background": "#121212",
     "foreground": "#bebebe",
     "cursor": "#eaeaea",
-    "selection_background": "#2a2a2a",
-    "selection_foreground": "#eaeaea",
+    "selection_background": "#515151",
+    "selection_foreground": "#bebebe",
     "colors": [
-      "#121212",
+      "#333333",
       "#d35f5f",
       "#ffc107",
       "#b91c1c",
@@ -42,14 +42,14 @@
       "#d35f5f",
       "#bebebe",
       "#bebebe",
-      "#333333",
+      "#8a8a8d",
       "#b91c1c",
       "#ffc107",
       "#b90a0a",
       "#f59e0b",
       "#b91c1c",
       "#eaeaea",
-      "#eaeaea"
+      "#ffffff"
     ]
   },
   "gtk": {
