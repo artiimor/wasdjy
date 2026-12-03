@@ -1,5 +1,7 @@
 // Memory and temperature, read from /proc and /sys every 15 seconds, or every 2
-// while visible (fast: the bar drawer open, set by Status.qml).
+// while visible (fast).
+// Unused for now: memory and temperature were taken out of the bar's Status drawer.
+// Kept just in case they come back.
 pragma Singleton
 
 import QtQuick
