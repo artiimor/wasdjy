@@ -1,9 +1,7 @@
-// Status: a single island on the right with the usual things in view (audio,
-// brightness, network, bluetooth, battery; brightness and battery only if the machine
-// has them, so they don't show on a desktop). On hover the rest slides out to the
-// left (like the clock: the drawer hangs outside, so the fixed part
-// doesn't move): memory, temperature, power profile and the system menu.
-// The bell only shows if there are notifications (Super+A opens the panel anyway).
+// Status: a single island on the right with network, bluetooth, battery (only if the
+// machine has one) and notifications always in view. On hover the rest slides out to
+// the left (the drawer hangs outside, so the fixed part doesn't move): night light,
+// caffeine, increase contrast, audio, brightness, power profile and the system menu.
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
@@ -18,14 +16,6 @@ Item {
     // The drawer opens: Bar.qml uses it to hide the tray underneath
     readonly property bool drawerOpen: drawer.open
 
-    // Memory and temperature more often while visible
-    Binding {
-        target: SysStats
-        property: "fast"
-        value: true
-        when: drawer.open
-    }
-
     // Only the fixed part counts; the drawer sticks out to the left
     implicitWidth: fixed.implicitWidth
     implicitHeight: Theme.barHeight
@@ -35,24 +25,74 @@ Item {
         id: drawer
         anchors.right: fixed.left
         fromRight: true
+        held: mixer.visible   // the mixer hangs from an icon in here
 
         BarIcon {
+            icon: NightLight.icon
             cell: Theme.iconCell
             padding: 4
-            icon: "󰍛"
-            color: TopBar.muted
-            clickable: false
-            tooltip: `${SysStats.memUsed.toFixed(1)} / ${SysStats.memTotal.toFixed(1)} GiB`
+            color: NightLight.state === "on" ? Theme.yellow
+                 : NightLight.state === "off" ? TopBar.muted
+                 : Theme.withAlpha(TopBar.muted, 0.5)
+            tooltip: NightLight.tooltip
+            onClicked: NightLight.toggle()
+            onScrolledUp: NightLight.cooler()
+            onScrolledDown: NightLight.warmer()
         }
 
         BarIcon {
+            icon: Idle.inhibited ? "󰅶" : "󰾪"
             cell: Theme.iconCell
             padding: 4
-            readonly property bool critical: SysStats.temp >= SysStats.tempCritical
-            icon: ["󱃃", "󰔏", "󱃂"][Math.min(2, Math.floor(3 * SysStats.temp / SysStats.tempCritical))]
-            color: critical ? Theme.red : TopBar.muted
+            color: Idle.inhibited ? Theme.yellow : TopBar.muted
+            tooltip: Idle.inhibited ? I18n.tr("Automatic suspend off") : I18n.tr("Automatic suspend on")
+            onClicked: Idle.inhibited = !Idle.inhibited
+        }
+
+        // Increase contrast: Theme.contrast updates by itself when the file changes
+        BarIcon {
+            icon: "󰆗"
+            cell: Theme.iconCell
+            padding: 4
+            color: Theme.contrast ? Theme.yellow : TopBar.muted
+            tooltip: Theme.contrast ? I18n.tr("Increase contrast: on") : I18n.tr("Increase contrast: off")
+            onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/share/wasdjy/bin/wasdjy-contrast", "toggle"])
+        }
+
+        // ── Audio ─────────────────────────────────────────────
+        // Clic: mezclador · Clic derecho: silenciar · Rueda: volumen ±5%
+        BarIcon {
+            id: volumeIcon
+            cell: Theme.iconCell
+            padding: 4
+            icon: (Audio.bluetooth && !Audio.muted ? "󰂯 " : "") + Audio.icon
+            color: Audio.muted ? TopBar.muted : TopBar.fg
+            tooltip: mixer.visible ? ""
+                : Audio.sink ? `${Audio.sink.description}\n` + I18n.tr("Volume %1%", Math.round(Audio.volume * 100))
+                : I18n.tr("No audio output")
+
+            onClicked: m => m.button === Qt.RightButton ? Audio.toggleMute() : mixer.toggle()
+            onScrolledUp: Audio.step(0.05)
+            onScrolledDown: Audio.step(-0.05)
+
+            VolumeMixer {
+                id: mixer
+                target: volumeIcon
+            }
+        }
+
+        // ── Brightness ────────────────────────────────────────
+        // Wheel: brightness ±5% · Only with a backlit panel (laptop)
+        BarIcon {
+            cell: Theme.iconCell
+            padding: 4
+            visible: Brightness.available
+            icon: Brightness.icon
+            color: Theme.yellow
             clickable: false
-            tooltip: `${SysStats.temp}°C`
+            tooltip: I18n.tr("Brightness %1%\nWheel: adjust", Brightness.percent)
+            onScrolledUp: Brightness.raise()
+            onScrolledDown: Brightness.lower()
         }
 
         // Power profile · Click: profiles menu
@@ -101,42 +141,6 @@ Item {
     Island {
         id: fixed
         anchors.right: parent.right
-
-        // ── Audio ─────────────────────────────────────────────
-        // Clic: mezclador · Clic derecho: silenciar · Rueda: volumen ±5%
-        BarIcon {
-            id: volumeIcon
-            cell: Theme.iconCell
-            padding: 4
-            icon: (Audio.bluetooth && !Audio.muted ? "󰂯 " : "") + Audio.icon
-            color: Audio.muted ? TopBar.muted : TopBar.fg
-            tooltip: mixer.visible ? ""
-                : Audio.sink ? `${Audio.sink.description}\n` + I18n.tr("Volume %1%", Math.round(Audio.volume * 100))
-                : I18n.tr("No audio output")
-
-            onClicked: m => m.button === Qt.RightButton ? Audio.toggleMute() : mixer.toggle()
-            onScrolledUp: Audio.step(0.05)
-            onScrolledDown: Audio.step(-0.05)
-
-            VolumeMixer {
-                id: mixer
-                target: volumeIcon
-            }
-        }
-
-        // ── Brightness ────────────────────────────────────────
-        // Wheel: brightness ±5% · Only with a backlit panel (laptop)
-        BarIcon {
-            cell: Theme.iconCell
-            padding: 4
-            visible: Brightness.available
-            icon: Brightness.icon
-            color: Theme.yellow
-            clickable: false
-            tooltip: I18n.tr("Brightness %1%\nWheel: adjust", Brightness.percent)
-            onScrolledUp: Brightness.raise()
-            onScrolledDown: Brightness.lower()
-        }
 
         // ── Red ───────────────────────────────────────────────
         // Clic: networkmanager_dmenu
@@ -220,7 +224,6 @@ Item {
         BarIcon {
             cell: Theme.iconCell
             padding: 4
-            visible: Notifs.count > 0 || Notifs.dnd || Notifs.centerOpen
             icon: Notifs.dnd ? "󰂛" : Notifs.count > 0 ? "󱅫" : "󰂚"
             color: Notifs.centerOpen || Notifs.count > 0 ? TopBar.accent : TopBar.muted
             tooltip: Notifs.count > 0 ? I18n.tr("%1 notifications", Notifs.count) : ""

@@ -179,8 +179,8 @@ It applies at once, to both profiles, and is saved in `~/.local/state/gaps`. Gap
 Like macOS's *Increase contrast*: window borders in the text color, pure black/white titlebar text, more marked
 secondary text and bar borders in Quickshell (windows and panels are always opaque), GTK/libadwaita high contrast, and slightly stronger colors in the
 terminals and Neovim. It works with any theme and both profiles.
-Toggle it from the **Increase Contrast** tile of the Control Center (Mac mode), the contrast button in the bar next to
-Night light and Keep awake (Normal mode), the Style menu, or with `wasdjy-contrast on|off|toggle` (no argument prints
+Toggle it from the **Increase Contrast** tile of the Control Center (Mac mode), the contrast button in the bar's Status
+drawer, next to Night light and Keep awake (Normal mode), the Style menu, or with `wasdjy-contrast on|off|toggle` (no argument prints
 `on`/`off`). It's saved in `~/.local/state/increased-contrast`. Details in
 [`.config/themes/README.md`](../.config/themes/README.md#increase-contrast).
 
