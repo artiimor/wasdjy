@@ -14,7 +14,8 @@
 # dark, and wasdjy-theme calls sync_theme() from here when the theme changes to switch
 # between them. `wasdjy-config mac-light` still works by hand (forces light
 # until the next theme change or --reapply). In Normal Mode a light theme sets
-# light GTK (adw-gtk3, prefer-light) and Papirus-Light icons.
+# light GTK (adw-gtk3, prefer-light) and Papirus-Light icons. There the folders also
+# take the theme's color (lib/folders.py).
 #
 #   mac      macshell bar (quickshell/macshell) with Spotlight (Super+Space),
 #            PowerMenu (Super+Esc) and notification center (Super+A); windows
@@ -70,6 +71,7 @@ import time
 sys.dont_write_bytecode = True  # no __pycache__ in lib/
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "lib"))
 # notify as notify_send: restart_shell() and apply() have a notify parameter (bool)
+from folders import icon_theme
 from themelib import (CONF, NO_RELOAD, PROFILE_STATE, current_theme, load_script,
                       load_theme, notify as notify_send, run_quiet, saved_profile,
                       theme_light, tr, write_atomic)
@@ -158,11 +160,13 @@ def resolve(name):
 
 
 def settings(name):
-    # Profile settings; in Normal Mode light/dark and icons follow the theme
+    # Profile settings; in Normal Mode light/dark, icons and folder color follow the theme
     p = dict(PROFILES[name])
     if name == "default" and theme_light():
         p["light"] = True
         p["icons"] = "Papirus-Light"
+    if name == "default":
+        p["icons"] = icon_theme(p["icons"])
     return p
 
 

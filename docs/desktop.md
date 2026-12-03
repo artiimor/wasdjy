@@ -23,14 +23,14 @@ and KDE icon/style settings. Apps that are already open pick up new icons and Qt
 | | Mac mode (`mac`) | Normal mode (`default`) |
 |---|---|---|
 | Bar and notifications | macshell: macOS-style top bar, control center, notification center | Quickshell bar, notifications and notification center from this repo |
-| System menu | "System" popup in the bar: Software Update…, Doctor…, Appearance Settings…, Power… | ⏻ button in the bar's Status drawer or Super+M: Update, Doctor, Style ›, Layout › (Tiling, Floating or Scrolling on every workspace), Welcome, Power › |
+| System menu | "System" popup in the bar: Software Update…, Doctor…, Appearance Settings…, Power… | Super+M: Update, Doctor, Style ›, Layout › (Tiling, Floating or Scrolling on every workspace), Welcome, Power › |
 | Super+Space | Spotlight (macshell): apps, calculator and files | App launcher |
 | Super+M | macshell's Appearance window | System menu |
 | Super+Esc / Super+A | macshell power menu / control center | Power menu / notification center |
 | Super+B | not bound (the bar belongs to macshell) | Show / hide the top bar |
 | Windows | 2 px borders, 4 px corners, opaque; no shadow | 2 px borders, 4 px corners, opaque; default shadow |
-| Titlebars (hyprbars) | macOS gray, Noto Sans, 32 px | Theme colors, the [chosen font](#font) (JetBrains Mono by default), 28 px |
-| Icons (GTK, Qt, Dolphin) | Sur-Transparente (Sur with a light theme) | Papirus-Dark (Papirus-Light with a light theme) |
+| Titlebars (hyprbars) | macOS gray, Noto Sans, 32 px | Theme colors, the [chosen font](#font) (JetBrains Mono by default), 28 px, square buttons on the right |
+| Icons (GTK, Qt, Dolphin) | Sur-Transparente (Sur with a light theme) | Papirus-Dark (Papirus-Light with a light theme), folders in the theme's color |
 | Qt apps (qt6ct) | Breeze, `mac-dark` colors, Noto Sans | Fusion, colors from the active theme |
 | Workspaces | All floating (desktop mode) | The layout chosen in the menu (tiling by default) |
 
@@ -68,7 +68,7 @@ If `~/.config/quickshell/macshell/shell.qml` is missing, `mac` / `mac-light` beh
   choosing one applies it to every workspace). Desktop-mode workspaces have their number inside a box in the bar;
   an icon after the workspaces shows the active one's layout.
 - New windows open floating, centered, at 65% of the screen.
-- The middle titlebar button minimizes the window to `special:minimized`.
+- The minimize titlebar button (left one in Normal mode, middle one in Mac mode) minimizes the window to `special:minimized`.
 - **Dock**, like macOS's: pinned apps, then the running ones (a dot below the apps with windows on the workspace),
   a separator and the minimized windows. Icons grow under the mouse (magnification). Click a pinned app to launch
   it, an app to bring its window to the front (with several windows it cycles; on the active one it minimizes it),
@@ -180,7 +180,7 @@ Like macOS's *Increase contrast*: window borders in the text color, pure black/w
 secondary text and bar borders in Quickshell (windows and panels are always opaque), GTK/libadwaita high contrast, and slightly stronger colors in the
 terminals and Neovim. It works with any theme and both profiles.
 Toggle it from the **Increase Contrast** tile of the Control Center (Mac mode), the contrast button in the bar's Status
-drawer, next to Night light and Keep awake (Normal mode), the Style menu, or with `wasdjy-contrast on|off|toggle` (no argument prints
+drawer, next to Keep awake (Normal mode; Night light is inside the brightness popup), the Style menu, or with `wasdjy-contrast on|off|toggle` (no argument prints
 `on`/`off`). It's saved in `~/.local/state/increased-contrast`. Details in
 [`.config/themes/README.md`](../.config/themes/README.md#increase-contrast).
 

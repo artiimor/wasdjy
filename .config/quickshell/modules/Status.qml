@@ -1,7 +1,7 @@
-// Status: a single island on the right with network, bluetooth, battery (only if the
-// machine has one) and notifications always in view. On hover the rest slides out to
-// the left (the drawer hangs outside, so the fixed part doesn't move): night light,
-// caffeine, increase contrast, audio, brightness, power profile and the system menu.
+// Status: a single island on the right with network, bluetooth, notifications and, at
+// the far right, the battery percentage (only if the machine has one; click: power
+// profiles). On hover the rest slides out to the left (the drawer hangs outside, so the
+// fixed part doesn't move): caffeine, increase contrast, audio and brightness.
 import QtQuick
 import Quickshell
 import Quickshell.Bluetooth
@@ -25,20 +25,7 @@ Item {
         id: drawer
         anchors.right: fixed.left
         fromRight: true
-        held: mixer.visible   // the mixer hangs from an icon in here
-
-        BarIcon {
-            icon: NightLight.icon
-            cell: Theme.iconCell
-            padding: 4
-            color: NightLight.state === "on" ? Theme.yellow
-                 : NightLight.state === "off" ? TopBar.muted
-                 : Theme.withAlpha(TopBar.muted, 0.5)
-            tooltip: NightLight.tooltip
-            onClicked: NightLight.toggle()
-            onScrolledUp: NightLight.cooler()
-            onScrolledDown: NightLight.warmer()
-        }
+        held: mixer.visible || brightnessMenu.visible   // popups hang from icons in here
 
         BarIcon {
             icon: Idle.inhibited ? "󰅶" : "󰾪"
@@ -82,46 +69,25 @@ Item {
         }
 
         // ── Brightness ────────────────────────────────────────
-        // Wheel: brightness ±5% · Only with a backlit panel (laptop)
+        // Click: slider and night light · Wheel: brightness ±5% (with a backlit panel;
+        // without one the icon is the night light's)
         BarIcon {
+            id: brightnessIcon
             cell: Theme.iconCell
             padding: 4
-            visible: Brightness.available
-            icon: Brightness.icon
+            icon: Brightness.available ? Brightness.icon : NightLight.icon
             color: Theme.yellow
-            clickable: false
-            tooltip: I18n.tr("Brightness %1%\nWheel: adjust", Brightness.percent)
+            tooltip: brightnessMenu.visible ? ""
+                : Brightness.available ? I18n.tr("Brightness %1%\nWheel: adjust", Brightness.percent)
+                : NightLight.tooltip.split("\n")[0]
+            onClicked: brightnessMenu.toggle()
             onScrolledUp: Brightness.raise()
             onScrolledDown: Brightness.lower()
-        }
 
-        // Power profile · Click: profiles menu
-        BarIcon {
-            cell: Theme.iconCell
-            padding: 4
-            readonly property int profile: PowerProfiles.profile
-
-            icon: profile === PowerProfile.Performance ? "󰓅"
-                : profile === PowerProfile.PowerSaver ? "󰾆"
-                : "󰾅"
-            color: TopBar.fg
-            tooltip: I18n.tr("Profile: %1\nClick: change", profile === PowerProfile.Performance ? I18n.tr("Performance")
-                : profile === PowerProfile.PowerSaver ? I18n.tr("Power saver")
-                : I18n.tr("Balanced"))
-
-            onClicked: Launcher.toggle("profiles")
-        }
-
-        // System menu (update, doctor, style, power; also Super+M)
-        // · Super+Escape opens the power menu directly
-        BarIcon {
-            cell: Theme.iconCell
-            padding: 4
-            icon: "⏻"
-            color: TopBar.muted
-            hoverColor: Theme.red
-            tooltip: I18n.tr("System")
-            onClicked: Launcher.toggle("menu")
+            BrightnessMenu {
+                id: brightnessMenu
+                target: brightnessIcon
+            }
         }
 
         // Thin separator between the drawer and the fixed part
@@ -189,36 +155,6 @@ Item {
             onClicked: Net.bluetoothMenu()
         }
 
-        // ── Battery ───────────────────────────────────────────
-        // Only if UPower sees a laptop battery (there's none on a desktop)
-        function formatTime(seconds) {
-            if (!seconds)
-                return "";
-            const h = Math.floor(seconds / 3600);
-            const m = Math.floor(seconds % 3600 / 60);
-            return h > 0 ? `${h} h ${m} min` : `${m} min`;
-        }
-
-        BarIcon {
-            cell: Theme.iconCell
-            padding: 4
-            visible: Battery.present
-            readonly property bool warning: !Battery.charging && Battery.percent <= 30
-            readonly property bool critical: !Battery.charging && !Battery.plugged && Battery.percent <= 15
-
-            icon: Battery.charging ? "󰂄"
-                : Battery.plugged ? "󰚥"
-                : ["󰂎", "󰁺", "󰁼", "󰁾", "󰂀", "󰂂", "󰁹"][Math.min(6, Math.floor(Battery.percent / 100 * 7))]
-            color: Battery.charging ? TopBar.fg
-                : critical ? Theme.red
-                : warning ? Theme.yellow
-                : TopBar.fg
-            tooltip: {
-                const time = fixed.formatTime(Battery.charging ? Battery.device?.timeToFull : Battery.device?.timeToEmpty);
-                return `${Battery.percent}%${time ? " · " + time : ""}\n${Math.abs(Battery.device?.changeRate ?? 0).toFixed(1)} W`;
-            }
-        }
-
         // ── Notificaciones ────────────────────────────────────
         // Clic: panel · Clic derecho: no molestar
         BarIcon {
@@ -229,6 +165,38 @@ Item {
             tooltip: Notifs.count > 0 ? I18n.tr("%1 notifications", Notifs.count) : ""
 
             onClicked: m => m.button === Qt.RightButton ? Notifs.toggleDnd() : Notifs.togglePanel()
+        }
+
+        // ── Battery ───────────────────────────────────────────
+        // Only if UPower sees a laptop battery (there's none on a desktop)
+        // Click: power profiles menu
+        function formatTime(seconds) {
+            if (!seconds)
+                return "";
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor(seconds % 3600 / 60);
+            return h > 0 ? `${h} h ${m} min` : `${m} min`;
+        }
+
+        BarIcon {
+            padding: 4
+            visible: Battery.present
+            readonly property bool warning: !Battery.charging && Battery.percent <= 30
+            readonly property bool critical: !Battery.charging && !Battery.plugged && Battery.percent <= 15
+
+            // Just the number; a bolt in front while charging
+            icon: (Battery.charging ? "󱐋 " : "") + Battery.percent + "%"
+            pixelSize: Theme.fontSize
+            color: Battery.charging ? TopBar.fg
+                : critical ? Theme.red
+                : warning ? Theme.yellow
+                : TopBar.fg
+            tooltip: {
+                const time = fixed.formatTime(Battery.charging ? Battery.device?.timeToFull : Battery.device?.timeToEmpty);
+                return `${Battery.percent}%${time ? " · " + time : ""}\n${Math.abs(Battery.device?.changeRate ?? 0).toFixed(1)} W`;
+            }
+
+            onClicked: Launcher.toggle("profiles")
         }
     }
 }

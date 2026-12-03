@@ -93,8 +93,8 @@ In desktop mode, clicking a window raises it, dragging it to a screen edge snaps
 titlebar toggles maximize ([details](desktop.md#desktop-mode-floating-workspaces)).
 
 Mouse in the bar: clicking the volume icon opens pavucontrol (right click mutes, wheel changes volume), the network icon
-opens the Wi-Fi menu, the Bluetooth icon opens `bzmenu`, the power profile icon opens the power profile menu, and the
-⏻ button in the Status drawer opens the system menu.
+opens the Wi-Fi menu, the Bluetooth icon opens `bzmenu`, the battery percentage opens the power profile menu, and the
+⏻ button next to the workspaces opens the power menu.
 
 The screen dims after 2.5 minutes idle, locks after 5, turns off after 5.5 and suspends after 15
 (`hypr/hypridle.conf`).

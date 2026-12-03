@@ -132,7 +132,7 @@ profiles). It applies right away, without logging out.
 | Super+Space / Super+Esc / Super+A | Spotlight / PowerMenu / macshell's center | launcher / power menu / this one's notifications |
 | Windows | 2 px borders, 4 px corners, opaque; no shadow | 2 px borders, 4 px corners, opaque; default shadow |
 | hyprbars | Sur-Gris gray, Noto Sans, 32 px | theme color, wasdjy-font's font (JetBrains Mono), 28 px |
-| Icons (GTK, Qt, Dolphin) | Sur-Transparente (Sur with a light theme) | Papirus-Dark (Papirus-Light with a light theme) |
+| Icons (GTK, Qt, Dolphin) | Sur-Transparente (Sur with a light theme) | Papirus-Dark (Papirus-Light with a light theme), folders in the theme's color |
 | Qt (qt6ct) | Breeze, `mac-dark.conf` colors, Noto Sans | Fusion, theme colors (`current.conf`) |
 | Workspaces | all floating; Super+Alt+D cycles one: tiling, floating, scrolling | the layout chosen in the menu (tiling by default); Super+Alt+D cycles one |
 
@@ -159,3 +159,8 @@ macOS cursor (black), keyd (Alt/Super swapped, HHKB untouched), Super+Shift+Spac
 The profile is saved in `~/.local/state/desktop-profile` and read by
 `hypr/config/profile.lua` and `quickshell/shell.qml`. Without that file,
 "mac" is used if macshell is present and "default" otherwise.
+
+## Folder color
+
+In Normal Mode the folders take the Papirus color closest to `ui.accent` (`lib/folders.py`). To force
+another one, add `"folders": "<color>"` to the theme.json (`blue`, `violet`, `grey`, `paleorange`...).

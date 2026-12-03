@@ -45,9 +45,9 @@ double-click an empty spot on it to toggle a solid background (remembered across
 
 ### Floating workspaces (desktop mode)
 
-![Desktop mode in Normal mode: floating windows with macOS-style titlebars and the dock](screenshots/desktop-mode.png)
+![Desktop mode in Normal mode: floating windows with titlebars and the dock](screenshots/desktop-mode.png)
 
-**Super+Alt+D** turns the current workspace into a floating desktop: macOS-style titlebars, minimize,
+**Super+Alt+D** turns the current workspace into a floating desktop: titlebars, minimize,
 edge snapping and an auto-hiding dock at the bottom. The workspace number gets a box in the bar.
 [Details](docs/desktop.md#desktop-mode-floating-workspaces).
 
@@ -81,7 +81,7 @@ One `theme.json` per theme recolors Hyprland, Quickshell, the terminals, Neovim,
 | **Mac mode: the bar's System popup** | **Mac mode: Appearance (Super+M)** |
 | ![Mac mode System popup with memory, CPU temperature, power mode, update, doctor, appearance and power](screenshots/mac-system.png) | ![Appearance window with mode, font and theme grid](screenshots/appearance.png) |
 
-Everything you maintain or restyle, in one place. **Super+M** (or the ⏻ button in the bar's Status drawer) opens
+Everything you maintain or restyle, in one place. **Super+M** opens
 *Update* ([`wasdjy-update`](#updating)), *Doctor* ([`wasdjy-doctor`](#troubleshooting)), *Style ›* (theme, font,
 font size, window gaps, background, Mac / Normal mode and increase contrast, each showing its current value), *Welcome* (the
 [first-run wizard](docs/desktop.md#first-run-welcome) again) and *Power ›*.
@@ -116,7 +116,7 @@ profile menus and the cheatsheet are all the same Quickshell launcher in differe
   the Appearance window (`wasdjy-config`).
 - **Per-workspace layout** (**Super+Alt+D**, shown by an icon in the bar): tiling, scrolling or desktop mode (floating windows, minimize, a dock and
   macOS-style edge snapping).
-- **macOS-style titlebars** (close / minimize / maximize) on floating windows, using a patched `hyprbars` plugin
+- **Titlebars** on floating windows (minimize / maximize / close as square icons on the right; macOS-style dots on the left in Mac mode), using a patched `hyprbars` plugin
   (package `wasdjy-hyprbars`, rebuilt for every Hyprland release).
 - **Color theme switcher** (**Super+T**, `wasdjy-theme`): one `theme.json` per theme recolors Hyprland, Quickshell, hyprlock,
   Ghostty, btop, fzf, GTK, Qt/KDE, fastfetch and running Neovim instances at once. 24 themes, 8 of them light.

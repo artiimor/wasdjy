@@ -60,6 +60,7 @@ def calls(home):
 def run(home, script, *args, check=True, reload=False):
     env = {**os.environ, "HOME": str(home), "PATH": f"{home}/stubs:{os.environ['PATH']}",
            "XDG_RUNTIME_DIR": str(home / "run"), "LC_ALL": "C",
+           "WASDJY_ICONS_DIR": str(home / "icons"),  # none: plain Papirus names
            # As inside Hyprland: wasdjy-config's restart_shell() must respect the switch
            "HYPRLAND_INSTANCE_SIGNATURE": "test"}
     env.pop("THEMES_NO_RELOAD", None)

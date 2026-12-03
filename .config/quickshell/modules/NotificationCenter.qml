@@ -47,7 +47,7 @@ PanelWindow {
         radius: Theme.radius
         color: Theme.bgSolid
         border.width: 1
-        border.color: Theme.border
+        border.color: Theme.frame
 
         focus: true
         Keys.onEscapePressed: Notifs.closePanel()

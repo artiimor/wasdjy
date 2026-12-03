@@ -140,8 +140,9 @@ Singleton {
     readonly property color accentDim: macLight ? "#aeaeb2" : mac ? Qt.darker(accent, 1.35) : ui.accentDim ?? "#6b6789" // for borders and gradients
     // Text and symbols on the selected row / primary button
     readonly property color onAccent: mac ? "white" : bgSolid
-    // Border of standalone windows (OSD, polkit): thin and grey in mac
-    readonly property color frame: contrast ? withAlpha(fg, 0.75) : mac ? border : accentDim
+    // Border of windows and popups (launcher menus, bar popups, OSD, polkit,
+    // notifications...): the strong high-contrast one, with or without Increase contrast
+    readonly property color frame: withAlpha(fg, 0.75)
     readonly property color red: ui.red ?? "#fe4450"
     readonly property color yellow: ui.yellow ?? "#fede5d"
 

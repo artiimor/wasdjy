@@ -132,8 +132,8 @@ PanelWindow {
         implicitHeight: column.implicitHeight + 28
         color: Theme.launcherBg
         radius: Theme.mac ? Theme.radius : 0
-        border.width: Theme.mac ? 1 : 0
-        border.color: Theme.border
+        border.width: 1
+        border.color: Theme.frame
 
         ColumnLayout {
             id: column

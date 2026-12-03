@@ -2,6 +2,8 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import qs
+import qs.components
 import qs.modules
 import qs.services
 
@@ -72,6 +74,16 @@ PanelWindow {
 
                 Workspaces { screen: bar.modelData }
                 WorkspaceLayout { screen: bar.modelData }
+                // Power menu (also Super+Escape; the whole system menu is on Super+M)
+                BarIcon {
+                    cell: Theme.iconCell
+                    padding: 4
+                    icon: "⏻"
+                    color: TopBar.muted
+                    hoverColor: Theme.red
+                    tooltip: I18n.tr("Power")
+                    onClicked: Launcher.toggle("power")
+                }
                 Media {}
             }
 

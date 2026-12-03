@@ -53,7 +53,7 @@ Rectangle {
         radius: Theme.radius
         color: hover.hovered ? Theme.surface : Theme.bgSolid
         border.width: 1
-        border.color: root.critical ? Theme.red : Theme.border
+        border.color: root.critical ? Theme.red : Theme.frame
 
         Behavior on color {
             ColorAnimation { duration: Theme.anim }
