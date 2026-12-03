@@ -3,7 +3,7 @@
 Every folder with a `theme.json` is a theme. `current` is a link to the active one.
 
 - Switch themes: **Super+T**, or `wasdjy-theme <folder>`
-- **Super+M** → Style gathers theme, font, background, profile and increase contrast (in Mac mode, the Appearance window)
+- **Super+M** → Style gathers theme, font and its size, window gaps, background, profile and increase contrast (in Mac mode, the Appearance window)
 - List the themes: `wasdjy-theme`
 - After editing the active theme's `theme.json`: `wasdjy-theme --reapply`
 
@@ -58,6 +58,10 @@ lists the installed monospace Nerd Fonts, one per family). It's saved in
 none chosen, each program keeps its own: Ghostty's default and JetBrains
 Mono in hyprbars. The Quickshell interface, hyprlock and
 Mac mode keep theirs.
+
+The terminal's font size is also separate from the theme: `wasdjy-font --size 11|12|13|14|16`
+(Super+M → Style, or the Appearance window in Mac mode), saved in `~/.local/state/font-size` and
+written to `ghostty/font.ghostty` too.
 
 ## Increase contrast
 
@@ -126,7 +130,7 @@ profiles). It applies right away, without logging out.
 |---|---|---|
 | Bar, notifications | macshell (`quickshell/macshell`) | this Quickshell's |
 | Super+Space / Super+Esc / Super+A | Spotlight / PowerMenu / macshell's center | launcher / power menu / this one's notifications |
-| Windows | 10 px corners and shadow | square, default shadow |
+| Windows | 10 px corners, no shadow | square, default shadow |
 | hyprbars | Sur-Gris gray, Noto Sans, 32 px | theme color, wasdjy-font's font (JetBrains Mono), 28 px |
 | Icons (GTK, Qt, Dolphin) | Sur-Transparente (Sur with a light theme) | Papirus-Dark (Papirus-Light with a light theme) |
 | Qt (qt6ct) | Breeze, `mac-dark.conf` colors, Noto Sans | Fusion, theme colors (`current.conf`) |

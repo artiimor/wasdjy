@@ -41,14 +41,15 @@ from the other modules (copy the pattern from [`binds.lua`](../.config/hypr/conf
 
 ```lua
 hl.bind("SUPER + E", hl.dsp.exec_cmd("firefox"), { description = "Firefox" })
-hl.config({ general = { gaps_out = 8 } })
+hl.config({ general = { gaps_out = 8 } }) -- wins over wasdjy-gaps
 ```
 
 **`~/.config/ghostty/user.ghostty`**: Ghostty, loaded after `config.ghostty`. The font itself is chosen with
-`wasdjy-font` (Super+T, Font) and the colors come from the theme:
+`wasdjy-font` (Super+T, Font), its size with `wasdjy-font --size` and the colors come from the theme. What you set
+here wins, e.g. a `font-size` line replaces the chosen size:
 
 ```ini
-font-size = 12
+font-size = 15
 ```
 
 **`~/.config/nvim/lua/user.lua`**: Neovim (`nvim`), loaded at the end of `init.lua`:

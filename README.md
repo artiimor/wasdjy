@@ -59,7 +59,7 @@ edge snapping and an auto-hiding dock at the bottom. The workspace number gets a
 | **Light** | **Light, Spotlight (Super+Space)** |
 | ![Mac mode with the Rosé Pine Dawn light theme](screenshots/mac-light.png) | ![Spotlight search open in light Mac mode](screenshots/mac-light-spotlight.png) |
 
-The second profile: the macshell top bar, Spotlight, rounded corners and shadows,
+The second profile: the macshell top bar, Spotlight, rounded corners,
 and every workspace floating. A light color theme turns it light automatically.
 Switch profiles with **Super+Shift+T**. [Details](docs/desktop.md#desktop-profiles-mac-mode--normal-mode).
 
@@ -83,7 +83,7 @@ One `theme.json` per theme recolors Hyprland, Quickshell, the terminals, Neovim,
 
 Everything you maintain or restyle, in one place. **Super+M** (or the ⏻ button in the bar's Status drawer) opens
 *Update* ([`wasdjy-update`](#updating)), *Doctor* ([`wasdjy-doctor`](#troubleshooting)), *Style ›* (theme, font,
-background, Mac / Normal mode and increase contrast, each showing its current value), *Welcome* (the
+font size, window gaps, background, Mac / Normal mode and increase contrast, each showing its current value), *Welcome* (the
 [first-run wizard](docs/desktop.md#first-run-welcome) again) and *Power ›*.
 Arrows or hjkl to move: Right / l opens a submenu, Left / h goes back.
 
@@ -121,6 +121,7 @@ profile menus and the cheatsheet are all the same Quickshell launcher in differe
 - **Color theme switcher** (**Super+T**, `wasdjy-theme`): one `theme.json` per theme recolors Hyprland, Quickshell, hyprlock,
   Ghostty, btop, fzf, GTK, Qt/KDE, fastfetch and running Neovim instances at once. 23 themes, 7 of them light.
 - **Monospace font picker** (**Super+T**, "Font" tab, `wasdjy-font`) for Ghostty and the Normal mode titlebars.
+- **Window gaps** (none, small or large: `wasdjy-gaps`) and **terminal font size** (`wasdjy-font --size`).
 - **Increase contrast** (`wasdjy-contrast`, Control Center tile in Mac mode, bar button in Normal mode): opaque, thicker borders, no blur, purer text, GTK high contrast and stronger terminal/Neovim colors.
 - **Per-theme backgrounds** (**Super+Ctrl+B**, `wasdjy-background`), remembered per theme.
 - **[First-run welcome](docs/desktop.md#first-run-welcome)**: theme and mode, language and keyboard layout, network and basic shortcuts on the first login.

@@ -7,7 +7,7 @@ How the repo is laid out and how it's tested. Rules for working on it (and for A
 ```text
 wasdjy/                           (~/.local/share/wasdjy)
 ├── install.sh                    installer (see docs/install.md)
-├── bin/                          wasdjy-theme, wasdjy-config, wasdjy-background, wasdjy-font, wasdjy-contrast,
+├── bin/                          wasdjy-theme, wasdjy-config, wasdjy-background, wasdjy-font, wasdjy-contrast, wasdjy-gaps,
 │                                 wasdjy-update, wasdjy-migrate, wasdjy-doctor, wasdjy-refresh (in the PATH)
 ├── lib/                          themelib.py (shared by bin/) and its i18n/; wasdjy.sh (shared by the bash scripts:
 │                                 messages, KEEP, copy_tree, fix_home, aur_install, repo_setup); packages.sh (package lists)
@@ -57,7 +57,7 @@ wasdjy/                           (~/.local/share/wasdjy)
 ## Runtime state
 
 Not in the repo; it lives in `~/.local/state/`: `desktop-profile`, `desktop-workspaces`, `desktop-scrolling`, `desktop-exceptions-mac`,
-`desktop-workspaces-default`, `desktop-applied-profile`, `theme-backgrounds`, `font`, `increased-contrast`, and
+`desktop-workspaces-default`, `desktop-applied-profile`, `theme-backgrounds`, `font`, `font-size`, `increased-contrast`, `gaps`, and
 `wasdjy/` (`migrations` applied and `backup/<date>` of every install, update or refresh).
 
 ## Tests

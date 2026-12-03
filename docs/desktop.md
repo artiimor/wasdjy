@@ -28,7 +28,7 @@ and KDE icon/style settings. Apps that are already open pick up new icons and Qt
 | Super+M | macshell's Appearance window | System menu |
 | Super+Esc / Super+A | macshell power menu / control center | Power menu / notification center |
 | Super+B | not bound (the bar belongs to macshell) | Show / hide the top bar |
-| Windows | 10 px rounded corners and a soft shadow | Square corners, default shadow |
+| Windows | 10 px rounded corners, no shadow | Square corners, default shadow |
 | Titlebars (hyprbars) | macOS gray, Noto Sans, 32 px | Theme colors, the [chosen font](#font) (JetBrains Mono by default), 28 px |
 | Icons (GTK, Qt, Dolphin) | Sur-Transparente (Sur with a light theme) | Papirus-Dark (Papirus-Light with a light theme) |
 | Qt apps (qt6ct) | Breeze, `mac-dark` colors, Noto Sans | Fusion, colors from the active theme |
@@ -162,6 +162,15 @@ The monospace font is separate from the color theme: pick it in the **Font** tab
 its font) or with `wasdjy-font "<family>"` (no argument lists the installed Nerd Fonts). It applies at once
 to Ghostty and the hyprbars titlebars in Normal mode, and is saved in `~/.local/state/font`. The Quickshell UI
 (Inter, or Noto Sans in Mac mode) keeps its own font. Details in [`.config/themes/README.md`](../.config/themes/README.md#font).
+
+The terminal's font size is set with `wasdjy-font --size 11|12|13|14|16` (`wasdjy-font --sizes` lists them) and saved
+in `~/.local/state/font-size`; until you choose one, Ghostty's default (12) is used. A `font-size` line in
+`~/.config/ghostty/user.ghostty` wins over it.
+
+### Window gaps
+
+The space between windows: `wasdjy-gaps none|small|large` (no argument prints the current one; `small` by default).
+It applies at once, to both profiles, and is saved in `~/.local/state/gaps`. Gaps set in `hypr/config/user.lua` win.
 
 ### Increase contrast
 

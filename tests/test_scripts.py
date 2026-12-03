@@ -1,5 +1,5 @@
 # Tests for the bin/ scripts (wasdjy-theme, wasdjy-config, wasdjy-font, wasdjy-background,
-# wasdjy-contrast, wasdjy-welcome; wasdjy-refresh and wasdjy-doctor; wasdjy-migrate and wasdjy-update at the
+# wasdjy-contrast, wasdjy-gaps, wasdjy-welcome; wasdjy-refresh and wasdjy-doctor; wasdjy-migrate and wasdjy-update at the
 # end, with their own repo).
 # Each test copies the repo's .config to a temporary HOME and runs the scripts there with
 # THEMES_NO_RELOAD=1. Some stubs go first in PATH (qs, hyprctl, gsettings...) that only
@@ -248,6 +248,48 @@ def test_font_set(home):
     assert run(home, "wasdjy-font", "Bar Sans", check=False).returncode != 0
 
 
+def test_font_size(home):
+    f = ".config/ghostty/font.ghostty"
+    user = read(home, ".config/ghostty/user.ghostty")
+
+    def sizes():
+        rows = [json.loads(l) for l in run(home, "wasdjy-font", "--sizes").stdout.splitlines()]
+        assert [r["size"] for r in rows] == [11, 12, 13, 14, 16]
+        return [r["size"] for r in rows if r["cur"]]
+
+    assert sizes() == [12]  # none chosen: Ghostty's default
+    run(home, "wasdjy-font", "--size", "14")  # without a chosen family
+    assert sizes() == [14] and read(home, ".local/state/font-size") == "14\n"
+    assert "font-size = 14\n" in read(home, f) and "font-family" not in read(home, f)
+    # Choosing one keeps the other
+    run(home, "wasdjy-font", "Foo Nerd Font")
+    assert "font-family = Foo Nerd Font\nfont-size = 14\n" in read(home, f)
+    run(home, "wasdjy-font", "--size", "11")
+    assert "font-family = Foo Nerd Font\nfont-size = 11\n" in read(home, f)
+    for bad in (["--size"], ["--size", "15"], ["--size", "x"]):
+        assert run(home, "wasdjy-font", *bad, check=False).returncode != 0, bad
+    assert sizes() == [11] and read(home, ".config/ghostty/user.ghostty") == user
+
+
+# ── wasdjy-gaps ─────────────────────────────────────────────
+
+def test_gaps(home):
+    def rows():
+        return [json.loads(l) for l in run(home, "wasdjy-gaps", "--list").stdout.splitlines()]
+
+    assert run(home, "wasdjy-gaps").stdout == "small\n"  # no state file
+    assert rows() == [{"gap": g, "name": g.title(), "cur": g == "small"} for g in ("none", "small", "large")]
+    run(home, "wasdjy-gaps", "large")
+    assert run(home, "wasdjy-gaps").stdout == "large\n"
+    assert read(home, ".local/state/gaps") == "large\n"
+    assert [r["gap"] for r in rows() if r["cur"]] == ["large"]
+    assert run(home, "wasdjy-gaps", "huge", check=False).returncode != 0
+    # Without the switch: hyprctl reload and notice
+    run(home, "wasdjy-gaps", "none", reload=True)
+    assert calls(home) == {"hyprctl", "notify-send"}
+    (home / "calls.log").unlink()
+
+
 # ── wasdjy-contrast ─────────────────────────────────────────────
 
 def test_contrast_set(home):
@@ -327,7 +369,7 @@ OLD_NAMES = {"theme-set": "wasdjy-theme", "config-set": "wasdjy-config",
 def test_bin_ejecutables():
     # The scripts are in bin/ and executable (Quickshell, Hyprland and install.sh run them directly)
     for new in [*OLD_NAMES.values(), "wasdjy-migrate", "wasdjy-update", "wasdjy-refresh",
-                "wasdjy-doctor", "wasdjy-welcome"]:
+                "wasdjy-doctor", "wasdjy-welcome", "wasdjy-gaps"]:
         assert os.access(BIN / new, os.X_OK), new
 
 

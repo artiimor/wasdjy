@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
-# Monospace font for the whole desktop, separate from the color theme (not in
+# Monospace font for the whole desktop (and the terminal's font size), separate from the color theme (not in
 # theme.json: changing theme or `wasdjy-theme --reapply` don't touch it).
 #
 #   wasdjy-font              lists the fonts (* = the current one)
 #   wasdjy-font <family>     applies it, e.g. wasdjy-font "JetBrainsMono Nerd Font"
 #   wasdjy-font --list       for the Quickshell menu (Super+T, Font tab): one
 #                         JSON line per font, { font, cur }
+#   wasdjy-font --size N     terminal font size: 11, 12, 13, 14 or 16
+#   wasdjy-font --sizes      one JSON line per size, { size, cur }
 #
 # The fonts are the installed monospace Nerd Fonts, one per family (without
 # the "Mono" variants, with narrow icons, or "Propo"). The choice is saved in
 # ~/.local/state/font and a small file is written per program, which its config
-# includes after its default font (with none chosen, that one stays):
+# includes after its default font (with none chosen, that one stays). The size is
+# saved in ~/.local/state/font-size and goes into Ghostty's file too (with none
+# chosen it isn't written: Ghostty's default, 12; a font-size in user.ghostty wins):
 #
 #   Ghostty     ghostty/font.ghostty (config-file in config.ghostty)   (instantly)
 #   hyprbars    hypr/font.conf      (read by desktopmode.lua, Normal Mode) (instantly)
@@ -31,6 +35,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.realpath
 from themelib import CONF, HOME, notify, read_state, reload_terminals, run_quiet, tr, write
 
 STATE = f"{HOME}/.local/state/font"
+SIZE_STATE = f"{HOME}/.local/state/font-size"
+SIZES = ("11", "12", "13", "14", "16")
+DEFAULT_SIZE = "12"  # Ghostty's own: the current one while none is chosen
 HEADER = "Generado por wasdjy-font: no editar, elige la fuente con wasdjy-font (Super+T, Fuente)"
 
 
@@ -53,21 +60,45 @@ def families(fams):
                   if f.endswith(" Nerd Font") and (mono or fams.get(f"{f} Mono")))
 
 
+def write_ghostty():
+    # Family and size share the file: each one is written only if chosen
+    chosen = (("font-family", read_state(STATE)), ("font-size", read_state(SIZE_STATE)))
+    write(f"{CONF}/ghostty/font.ghostty",
+          f"# {HEADER}\n" + "".join(f"{key} = {value}\n" for key, value in chosen if value))
+    reload_terminals()  # Ghostty re-reads its config
+
+
+def apply_size(size):
+    write(SIZE_STATE, size + "\n")
+    write_ghostty()
+    notify(tr("Font"), tr("Font size"), size)
+
+
 def apply(fam, fams):
     propo = f"{fam} Propo" if f"{fam} Propo" in fams else fam
     write(STATE, fam + "\n")
-    write(f"{CONF}/ghostty/font.ghostty", f"# {HEADER}\nfont-family = {fam}\n")
+    write_ghostty()
     write(f"{CONF}/hypr/font.conf", f"# {HEADER}\n{propo}\n")
-    reload_terminals()  # Ghostty re-reads its config
     run_quiet(["hyprctl", "reload"])  # hyprbars
     notify(tr("Font"), tr("Font"), fam)
 
 
 def main():
+    arg = sys.argv[1] if len(sys.argv) > 1 else None
+    if arg == "--sizes":
+        cur = read_state(SIZE_STATE) or DEFAULT_SIZE
+        for s in SIZES:
+            print(json.dumps({"size": int(s), "cur": s == cur}))
+        return
+    if arg == "--size":
+        size = sys.argv[2] if len(sys.argv) > 2 else None
+        if size not in SIZES:
+            sys.exit(tr("Usage: %1", "wasdjy-font --size " + "|".join(SIZES)))
+        apply_size(size)
+        return
     fams = installed()
     names = families(fams)
     cur = read_state(STATE)
-    arg = sys.argv[1] if len(sys.argv) > 1 else None
     if arg is None:
         for f in names:
             print(("* " if f == cur else "  ") + f)

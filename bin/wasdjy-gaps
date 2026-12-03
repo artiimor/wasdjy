@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+# Space between windows, for both profiles and any theme.
+#
+#   wasdjy-gaps                  prints the current one
+#   wasdjy-gaps none|small|large applies it (small by default)
+#   wasdjy-gaps --list           for the Quickshell UI: one JSON line per option,
+#                                { gap, name, cur }
+#
+# The choice is saved in ~/.local/state/gaps and read by hypr/config/profile.lua
+# (the sizes are in decorations.lua), so it survives reloads and profile switches.
+# hypr/config/user.lua still wins.
+
+import json
+import os
+import sys
+
+sys.dont_write_bytecode = True  # no __pycache__ in lib/
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "lib"))
+from themelib import HOME, notify, read_state, run_quiet, tr, write_atomic
+
+STATE = f"{HOME}/.local/state/gaps"
+NAMES = {"none": tr("None"), "small": tr("Small"), "large": tr("Large")}
+
+
+def current():
+    gap = read_state(STATE)
+    return gap if gap in NAMES else "small"
+
+
+def apply(gap):
+    write_atomic(STATE, gap + "\n")
+    run_quiet(["hyprctl", "reload"])
+    notify(tr("Window gaps"), tr("Window gaps"), NAMES[gap])
+
+
+def main():
+    arg = sys.argv[1] if len(sys.argv) > 1 else None
+    if arg is None:
+        print(current())
+    elif arg == "--list":
+        for gap, name in NAMES.items():
+            print(json.dumps({"gap": gap, "name": name, "cur": gap == current()}))
+    elif arg in NAMES:
+        apply(arg)
+    else:
+        sys.exit(tr("Usage: %1", "wasdjy-gaps [none|small|large|--list]"))
+
+
+if __name__ == "__main__":
+    main()

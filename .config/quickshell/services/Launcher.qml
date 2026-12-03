@@ -12,8 +12,11 @@
 //   configs     desktop profile: Mac Mode / Normal Mode  (Super+Shift+T)
 //   keys        Hyprland shortcut cheat sheet     (Super+?)
 //   menu        system menu: update, doctor, style, layout, welcome, power  (Super+M, ⏻ button)
-//   style       style: theme, font, background, config, contrast and Dock auto-hide (from menu)
+//   style       style: theme, font, font size, gaps, background, config, contrast, Dock
+//               auto-hide and bar (from menu)
 //   themeTypes  dark or light themes (from style)
+//   fontSizes   terminal font size (from style)
+//   gaps        gaps between windows (from style)
 //   layouts     tiling, floating or scrolling on every Normal Mode workspace (from menu)
 //               (submenus open in the same window; ←/h goes back to the previous one)
 //   dmenu       generic menu for scripts: used by scripts/dmenu-qs
@@ -43,7 +46,8 @@ Singleton {
     // each row says which one it goes in with `tab`, its index; each tab has its own
     // search and its hint text in `tabPrompts`). Those without their own
     // width (profiles, and dmenu without -c) show up top right, next to the
-    // bar, at 320 px; the rest, centered.
+    // bar, at 320 px; the rest, centered. `maxRows`: visible rows if the usual
+    // ones (see LauncherWindow.qml) aren't enough.
     readonly property var modes: ({
         // No title: the magnifier already says it's a search box
         apps: { width: 360, prompt: "", items: () => root.apps, showSub: true },
@@ -75,9 +79,11 @@ Singleton {
             { text: I18n.tr("Welcome"), glyph: String.fromCodePoint(0xF1821), data: "welcome" },
             { text: I18n.tr("Power"), glyph: "󰐥", sub: "›", data: "power" }
         ] },
-        style: { width: 300, prompt: I18n.tr("Style"), noSearch: true, showSub: true, items: () => [
+        style: { width: 300, prompt: I18n.tr("Style"), noSearch: true, showSub: true, maxRows: 9, items: () => [
             { text: I18n.tr("Theme"), glyph: String.fromCodePoint(0xF03D8), sub: "›", data: "themeTypes" },
             { text: I18n.tr("Font"), glyph: String.fromCodePoint(0xF06D6), sub: "›", data: "themes", openTab: 2 },
+            { text: I18n.tr("Font size"), glyph: String.fromCodePoint(0xF027F), sub: "›", data: "fontSizes" },
+            { text: I18n.tr("Gaps"), glyph: String.fromCodePoint(0xF084E), sub: "›", data: "gaps" },
             { text: I18n.tr("Background"), glyph: String.fromCodePoint(0xF02E9), sub: "›", data: "backgrounds" },
             { text: I18n.tr("Mode"), glyph: String.fromCodePoint(Theme.mac ? 0xF0035 : 0xF0379),
               sub: (Theme.mac ? I18n.tr("Mac mode") : I18n.tr("Normal mode")) + "  ›", data: "configs" },
@@ -92,6 +98,8 @@ Singleton {
             { text: I18n.tr("Dark"), glyph: String.fromCodePoint(0xF0594), sub: "›", data: "themes", openTab: 0 },
             { text: I18n.tr("Light"), glyph: String.fromCodePoint(0xF0599), sub: "›", data: "themes", openTab: 1 }
         ] },
+        fontSizes: { width: 260, prompt: I18n.tr("Font size"), noSearch: true, proc: fontSizeList },
+        gaps: { width: 260, prompt: I18n.tr("Gaps"), noSearch: true, proc: gapList },
         layouts: { width: 260, prompt: I18n.tr("Layout"), noSearch: true, items: () => [
             { text: I18n.tr("Tiling") + root.curMark(root.layout === "tiling"), glyph: String.fromCodePoint(0xF0574), data: "tiling" },
             { text: I18n.tr("Floating") + root.curMark(root.layout === "floating"), glyph: String.fromCodePoint(0xF05B2), data: "floating" },
@@ -239,6 +247,10 @@ Singleton {
             // wasdjy-theme doesn't restart Quickshell (not even in Mac Mode between light and
             // dark theme): setsid only detaches it from this process
             Quickshell.execDetached(["setsid", "-f", root.binDir + (item.font ? "/wasdjy-font" : "/wasdjy-theme"), item.data]);
+        } else if (m === "fontSizes") {
+            Quickshell.execDetached([root.binDir + "/wasdjy-font", "--size", String(item.data)]);
+        } else if (m === "gaps") {
+            Quickshell.execDetached([root.binDir + "/wasdjy-gaps", item.data]);
         } else if (m === "backgrounds") {
             // "+": image picker; wasdjy-background copies them to the theme and applies the last one
             Quickshell.execDetached(["setsid", "-f", root.binDir + "/wasdjy-background", item.data === "+" ? "--add" : item.data]);
@@ -385,7 +397,7 @@ Singleton {
         Hurmit: "Hermit"
     })
 
-    // Mark of the current item in themes, backgrounds, configs, profiles and layouts
+    // Mark of the current item in themes, font sizes, gaps, backgrounds, configs, profiles and layouts
     function curMark(isCur) {
         return isCur ? "  " + String.fromCodePoint(0xF012C) : "";
     }
@@ -427,6 +439,30 @@ Singleton {
                     root.tab = root.openTab >= 0 ? root.openTab : list.find(i => i.cur && !i.font)?.tab ?? 0;
                 root.loaded("themes", list);
             }
+        }
+    }
+
+    // ── Font size and gaps ─────────────────────────────────
+    // `wasdjy-font --sizes`: each line, a JSON { size, cur }
+    Process {
+        id: fontSizeList
+        command: [root.binDir + "/wasdjy-font", "--sizes"]
+        stdout: StdioCollector {
+            onStreamFinished: root.loaded("fontSizes", root.lines(text).map(l => {
+                const s = JSON.parse(l);
+                return { text: s.size + root.curMark(s.cur), cur: s.cur, data: s.size };
+            }))
+        }
+    }
+    // `wasdjy-gaps --list`: each line, a JSON { gap, name, cur } (name already translated)
+    Process {
+        id: gapList
+        command: [root.binDir + "/wasdjy-gaps", "--list"]
+        stdout: StdioCollector {
+            onStreamFinished: root.loaded("gaps", root.lines(text).map(l => {
+                const g = JSON.parse(l);
+                return { text: g.name + root.curMark(g.cur), cur: g.cur, data: g.gap };
+            }))
         }
     }
 

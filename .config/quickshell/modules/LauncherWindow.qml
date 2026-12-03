@@ -123,7 +123,7 @@ PanelWindow {
     }
 
     // Maximum list height depending on the mode
-    readonly property int maxRows: Launcher.centered ? 8 : 6
+    readonly property int maxRows: Launcher.modeInfo.maxRows ?? (Launcher.centered ? 8 : 6)
     readonly property int rowHeight: 38
 
     Rectangle {

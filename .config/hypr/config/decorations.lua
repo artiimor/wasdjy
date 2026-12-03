@@ -1,9 +1,12 @@
 -- Look and feel configuration
 
+-- gaps_in, gaps_out of each wasdjy-gaps option (GAPS, see profile.lua); "small" by default
+local gaps = ({ none = { 0, 0 }, large = { 14, 18 } })[GAPS] or { 8, 9 }
+
 hl.config({
     general = {
-        gaps_in = 8,
-        gaps_out = 9,
+        gaps_in = gaps[1],
+        gaps_out = gaps[2],
         border_size = 1,
         extend_border_grab_area = 10,
         resize_on_border = true,
@@ -46,7 +49,7 @@ hl.config({
     },
 })
 
--- "mac" profile: rounded corners and shadow like Plasma windows (Sur-Gris)
+-- "mac" profile: rounded corners like Plasma windows (Sur-Gris), shadow turned off
 if PROFILE_MAC then
     hl.config({
         decoration = {
@@ -54,7 +57,7 @@ if PROFILE_MAC then
             rounding_power = 2,
             dim_inactive = false,
             shadow = {
-                enabled = true,
+                enabled = false,
                 range = 24,
                 render_power = 3,
                 offset = "0 6",

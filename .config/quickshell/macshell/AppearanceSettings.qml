@@ -6,7 +6,7 @@ import Quickshell
 import Quickshell.Io
 
 // "Appearance" window in the style of macOS System Settings: mode (Mac or normal),
-// color theme, wallpaper, font and increase contrast. Opened from
+// color theme, wallpaper, font and its size, window gaps and increase contrast. Opened from
 // the Control Center's "Appearance Settings…" and with `ipc call appearance open`.
 // Data and changes go through the scripts in ~/.config/themes.
 FloatingWindow {
@@ -34,6 +34,8 @@ FloatingWindow {
     property var themes: []       // [{ dir, name, cur, light, bg, fg, colors }]
     property var backgrounds: []  // [{ name, path, cur }]
     property var fonts: []        // [{ font, cur }]
+    property var fontSizes: []    // [{ size, cur }]
+    property var gaps: []         // [{ gap, name, cur }]
     property bool showLight: false
     property bool syncFilter: false   // on open, the filter goes to the current theme's lightness
     property bool fontsOpen: false
@@ -44,26 +46,31 @@ FloatingWindow {
         themeProc.running = true;
         bgProc.running = true;
         fontProc.running = true;
+        sizeProc.running = true;
+        gapProc.running = true;
     }
     function lines(text) { return text.split("\n").filter(l => l); }
 
     // wasdjy-config restarts macshell when switching to Normal Mode: setsid so it doesn't die with
     // it. Everything else (including switching between Mac light and dark) doesn't close it: everything is re-read
     // without touching the Dark/Light filter or the scroll position. With `list` and `key` (e.g.
-    // "themes", "dir") the selected mark moves to that row at once, without waiting for the re-read
+    // "themes", "dir") the selected mark moves to that row at once, without waiting for the re-read.
+    // `arg` is the value, or a list of arguments ending with it (e.g. ["--size", "12"])
     // The lists are re-read as soon as the script exits (light/dark themes swap the backgrounds,
     // e.g. the day/night Pepes). wasdjy-config may restart macshell, so it stays detached + timer.
     function run(script, arg, list, key) {
-        if (list) win[list] = win[list].map(x => Object.assign({}, x, { cur: x[key] === arg }));
+        const args = [].concat(arg);
+        if (list) win[list] = win[list].map(x => Object.assign({}, x, { cur: String(x[key]) === args[args.length - 1] }));
+        const cmd = [binDir + "/" + script, ...args];
         if (script === "wasdjy-config") {
-            Quickshell.execDetached(["setsid", "-f", binDir + "/" + script, arg]);
+            Quickshell.execDetached(["setsid", "-f", ...cmd]);
             refreshSoon.restart();
         } else if (runProc.running) {
-            // queued in click order, only the last click of each script
-            const cmd = [binDir + "/" + script, arg];
-            win.pendingRuns = win.pendingRuns.filter(c => c[0] !== cmd[0]).concat([cmd]);
+            // queued in click order, only the last click of each setting (same command but the value)
+            const setting = c => c.slice(0, -1).join(" ");
+            win.pendingRuns = win.pendingRuns.filter(c => setting(c) !== setting(cmd)).concat([cmd]);
         } else {
-            runProc.command = [binDir + "/" + script, arg];
+            runProc.command = cmd;
             runProc.running = true;
         }
     }
@@ -126,6 +133,18 @@ FloatingWindow {
         id: fontProc
         command: [win.binDir + "/wasdjy-font", "--list"]
         stdout: StdioCollector { onStreamFinished: win.fonts = win.lines(text).map(l => JSON.parse(l)) }
+    }
+
+    // `wasdjy-font --sizes` and `wasdjy-gaps --list`: one JSON { size, cur } / { gap, name, cur } per line
+    Process {
+        id: sizeProc
+        command: [win.binDir + "/wasdjy-font", "--sizes"]
+        stdout: StdioCollector { onStreamFinished: win.fontSizes = win.lines(text).map(l => JSON.parse(l)) }
+    }
+    Process {
+        id: gapProc
+        command: [win.binDir + "/wasdjy-gaps", "--list"]
+        stdout: StdioCollector { onStreamFinished: win.gaps = win.lines(text).map(l => JSON.parse(l)) }
     }
 
     // ── piezas ──
@@ -217,7 +236,7 @@ FloatingWindow {
                 Layout.bottomMargin: 4
             }
 
-            // ── mode and font ──
+            // ── mode, font, font size and gaps ──
             Group {
                 LabelRow {
                     label: I18n.tr("Mode")
@@ -253,6 +272,24 @@ FloatingWindow {
                         checkable: true
                         checked: modelData.cur
                         onTriggered: { win.fontsOpen = false; win.run("wasdjy-font", modelData.font, "fonts", "font"); }
+                    }
+                }
+                Divider { Layout.leftMargin: 12; Layout.rightMargin: 12 }
+                LabelRow {
+                    label: I18n.tr("Font size")
+                    Segmented {
+                        options: win.fontSizes.map(s => ({ key: String(s.size), label: String(s.size) }))
+                        current: String((win.fontSizes.find(s => s.cur) ?? { size: "" }).size)
+                        onPicked: key => win.run("wasdjy-font", ["--size", key], "fontSizes", "size")
+                    }
+                }
+                Divider { Layout.leftMargin: 12; Layout.rightMargin: 12 }
+                LabelRow {
+                    label: I18n.tr("Gaps")
+                    Segmented {
+                        options: win.gaps.map(g => ({ key: g.gap, label: g.name }))
+                        current: (win.gaps.find(g => g.cur) ?? { gap: "" }).gap
+                        onPicked: key => win.run("wasdjy-gaps", key, "gaps", "gap")
                     }
                 }
             }
