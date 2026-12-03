@@ -16,7 +16,6 @@ PanelWindow {
     function show() { open = true; shown(); }
     function close() { open = false; }
 
-    readonly property int blurRadius: 22
     property real closedScale: 0.97   // card scale when closing
     property int fadeMs: 140
     property int scaleMs: 160
@@ -32,8 +31,6 @@ PanelWindow {
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     color: "transparent"
 
-    BackgroundEffect.blurRegion: Region { item: cardRect; radius: win.blurRadius }
-
     Rectangle {
         visible: win.dim > 0
         anchors.fill: parent
@@ -46,7 +43,7 @@ PanelWindow {
     Rectangle {
         id: cardRect
         x: (win.width - width) / 2
-        radius: win.blurRadius
+        radius: 22
         border.color: Theme.border
         opacity: win.open ? 1 : 0
         scale: win.open ? 1 : win.closedScale

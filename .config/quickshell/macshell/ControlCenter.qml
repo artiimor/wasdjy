@@ -94,7 +94,7 @@ ColumnLayout {
         }
     }
 
-    // Increase contrast (accessibility): opaque backgrounds and marked borders
+    // Increase contrast (accessibility): marked borders and text
     Tile {
         Layout.fillWidth: true
         Toggle {

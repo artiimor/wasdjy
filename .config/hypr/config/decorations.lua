@@ -7,7 +7,7 @@ hl.config({
     general = {
         gaps_in = gaps[1],
         gaps_out = gaps[2],
-        border_size = 1,
+        border_size = 2,
         extend_border_grab_area = 10,
         resize_on_border = true,
         col = {
@@ -36,11 +36,13 @@ hl.config({
     },
     decoration = {
         dim_special = 0.3,
-        -- "default" profile: square corners and Hyprland's default shadow
-        rounding = 0,
+        -- Both profiles ("default" keeps Hyprland's default shadow)
+        rounding = 4,
+        rounding_power = 2,
         active_opacity = 1,
-        inactive_opacity = 0.8,
-        -- The inactive one is told apart by darkening it a bit, no transparency
+        -- Windows are always opaque (no transparency): in "default" the inactive one
+        -- is told apart by darkening it a bit
+        inactive_opacity = 1,
         dim_inactive = true,
         dim_strength = 0.1,
         fullscreen_opacity = 1,
@@ -49,12 +51,10 @@ hl.config({
     },
 })
 
--- "mac" profile: rounded corners like Plasma windows (Sur-Gris), shadow turned off
+-- "mac" profile: shadow turned off
 if PROFILE_MAC then
     hl.config({
         decoration = {
-            rounding = 4,
-            rounding_power = 2,
             dim_inactive = false,
             shadow = {
                 enabled = false,
@@ -68,14 +68,13 @@ if PROFILE_MAC then
     })
 end
 
--- Increase contrast (CONTRAST, see profile.lua and wasdjy-contrast): thicker
--- border, the active one in the theme's text color and the inactive one too, at 60 %, so
+-- Increase contrast (CONTRAST, see profile.lua and wasdjy-contrast): the active
+-- border in the theme's text color and the inactive one too, at 60 %, so
 -- window outlines are always visible (the theme's inactive grey gets lost
 -- on light backgrounds)
 if CONTRAST then
     hl.config({
         general = {
-            border_size = 2,
             col = {
                 active_border = THEME_FG,
                 inactive_border = THEME_FG:gsub("%x%x%)$", "99)"),

@@ -1,0 +1,92 @@
+{
+  "name": "Mac Claro Contraste",
+  "light": true,
+  "ui": {
+    "bg": "#ececec",
+    "surface": "#e0e0e2",
+    "fg": "#1d1d1f",
+    "muted": "#5c5c61",
+    "accent": "#515157",
+    "accent2": "#3a3a3f",
+    "accentDim": "#aeaeb2",
+    "ok": "#1f6b18",
+    "red": "#a11d1d",
+    "yellow": "#7a4f00",
+    "pink": "#8b1a8e",
+    "cyan": "#005a61",
+    "peach": "#8a4300",
+    "butter": "#6b5300",
+    "mint": "#14603f",
+    "border": "#3a3a3f",
+    "launcherBg": "#f2f2f2",
+    "launcherSel": "#d6d6da"
+  },
+  "hypr": {
+    "border": [
+      "#1d1d1f"
+    ],
+    "inactive": "#808085",
+    "group": "#515157"
+  },
+  "term": {
+    "background": "#ececec",
+    "foreground": "#1d1d1f",
+    "cursor": "#515157",
+    "selection_background": "#d4d4da",
+    "selection_foreground": "#1d1d1f",
+    "colors": [
+      "#1d1d1f",
+      "#73130f",
+      "#1f6b18",
+      "#713f0d",
+      "#20048a",
+      "#8b1a8e",
+      "#005a61",
+      "#55555b",
+      "#5f5f64",
+      "#a11d1d",
+      "#276b1c",
+      "#7a4f00",
+      "#2b3fb0",
+      "#97259a",
+      "#00666e",
+      "#3a3a3f"
+    ]
+  },
+  "gtk": {
+    "accent": "#515157",
+    "accentBg": "#515157",
+    "accentFg": "#f5f5f7",
+    "window": "#ececec",
+    "fg": "#1d1d1f",
+    "view": "#f5f5f5",
+    "headerbar": "#e2e2e4",
+    "card": "#f5f5f5"
+  },
+  "nvim": "default",
+  "nvimColors": {
+    "syn": {
+      "string": "#73130f",
+      "number": "#73130f",
+      "constant": "#73130f",
+      "identifier": "#1d1d1f",
+      "parameter": "#1d1d1f",
+      "fun": "#1d1d1f",
+      "statement": "#713f0d",
+      "keyword": "#713f0d",
+      "operator": "#1d1d1f",
+      "preproc": "#8b1a8e",
+      "type": "#1f6b18",
+      "regex": "#73130f",
+      "punct": "#1d1d1f",
+      "comment": "#20048a",
+      "special1": "#8b1a8e",
+      "special2": "#8b1a8e",
+      "special3": "#8b1a8e"
+    },
+    "ui": {
+      "nontext": "#20048a",
+      "linenr": "#4a4a4a"
+    }
+  }
+}

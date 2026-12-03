@@ -165,9 +165,6 @@ ShellRoot {
             onTriggered: bar.shown = false
         }
 
-        BackgroundEffect.blurRegion: barBlur
-        Region { id: barBlur; item: barBg }
-
         Item { id: barEdge; anchors.left: parent.left; anchors.right: parent.right; height: 2 }
 
         Item {
@@ -185,9 +182,8 @@ ShellRoot {
 
         // ── panel background + left half ──
         Rectangle {
-            id: barBg
             anchors.fill: parent
-            color: Theme.panel   // Sur-Oscuro translucent panel (light in mac-light)
+            color: Theme.panel   // Sur-Oscuro panel (light in mac-light)
             MouseArea { anchors.fill: parent; onClicked: root.closeAll() }
         }
 
@@ -404,11 +400,7 @@ ShellRoot {
         implicitWidth: pillWs.implicitWidth + 16
         implicitHeight: root.barHeight - 2
 
-        BackgroundEffect.blurRegion: pillBlur
-        Region { id: pillBlur; item: pillBg; radius: pillBg.radius }
-
         Rectangle {
-            id: pillBg
             anchors.fill: parent
             radius: height / 2
             color: Theme.panel
@@ -448,8 +440,6 @@ ShellRoot {
         color: "transparent"
         implicitWidth: popSurface.width + 2 * root.popupMargin
         implicitHeight: popSurface.height + 2 * root.popupMargin
-
-        BackgroundEffect.blurRegion: Region { item: popSurface; radius: Theme.radius }
 
         Rectangle {
             id: popSurface
@@ -528,7 +518,6 @@ ShellRoot {
         implicitHeight: Math.max(1, bannerList.contentHeight + 16)
 
         mask: Region { item: bannerList }
-        BackgroundEffect.blurRegion: Region { regions: Theme.cardBlurs(bannerList) }
 
         ListView {
             id: bannerList

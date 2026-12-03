@@ -175,6 +175,7 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     color: Theme.fg
                     selectionColor: Theme.accentDim
+                    selectedTextColor: Theme.light ? Theme.fg : "white"
                     font.family: Theme.font
                     font.pixelSize: 15
                     echoMode: Launcher.password ? TextInput.Password : TextInput.Normal
@@ -249,7 +250,7 @@ PanelWindow {
                         implicitHeight: 30
                         radius: Theme.mac ? 8 : 0
                         color: selected && Theme.mac ? Theme.surface
-                            : tabMouse.containsMouse ? Theme.withAlpha(Theme.launcherSel, 0.5) : "transparent"
+                            : tabMouse.containsMouse ? (Theme.macLight ? Theme.surface : Theme.withAlpha(Theme.launcherSel, 0.5)) : "transparent"
 
                         Text {
                             anchors.centerIn: parent
@@ -307,7 +308,7 @@ PanelWindow {
                     Rectangle {
                         anchors.fill: parent
                         radius: Theme.mac ? 8 : 0
-                        color: row.selected ? Theme.launcherSel : mouse.containsMouse ? Theme.withAlpha(Theme.launcherSel, 0.5) : "transparent"
+                        color: row.selected ? Theme.launcherSel : mouse.containsMouse ? (Theme.macLight ? Theme.surface : Theme.withAlpha(Theme.launcherSel, 0.5)) : "transparent"
                     }
 
 

@@ -28,7 +28,7 @@ and KDE icon/style settings. Apps that are already open pick up new icons and Qt
 | Super+M | macshell's Appearance window | System menu |
 | Super+Esc / Super+A | macshell power menu / control center | Power menu / notification center |
 | Super+B | not bound (the bar belongs to macshell) | Show / hide the top bar |
-| Windows | 10 px rounded corners, no shadow | Square corners, default shadow |
+| Windows | 2 px borders, 4 px corners, opaque; no shadow | 2 px borders, 4 px corners, opaque; default shadow |
 | Titlebars (hyprbars) | macOS gray, Noto Sans, 32 px | Theme colors, the [chosen font](#font) (JetBrains Mono by default), 28 px |
 | Icons (GTK, Qt, Dolphin) | Sur-Transparente (Sur with a light theme) | Papirus-Dark (Papirus-Light with a light theme) |
 | Qt apps (qt6ct) | Breeze, `mac-dark` colors, Noto Sans | Fusion, colors from the active theme |
@@ -42,7 +42,8 @@ titlebars (they keep the macOS gray), and the Quickshell menus, OSD, polkit dial
 
 Light or dark is decided by the **color theme** (`"light": true` in its `theme.json`), not by the profile:
 
-- In Mac mode, a light theme switches to the internal profile **`mac-light`**: light macshell and titlebars, Sur icons,
+- In Mac mode, a light theme switches to the internal profile **`mac-light`**: light macshell and titlebars (fixed colors, those of
+  `mac-claro-contraste`: graphite accent, whatever the light theme), Sur icons,
   light GTK (`adw-gtk3` + `prefer-light` with a fixed light `gtk.css` that `wasdjy-theme` doesn't overwrite) and the
   `mac-light` Qt colors. A dark theme switches back to `mac`. `wasdjy-theme` does this automatically when you change
   themes, and `wasdjy-config mac` with a light theme already saves `mac-light`. `wasdjy-config mac-light` forces it by hand
@@ -115,12 +116,13 @@ wasdjy-theme --reapply    # regenerate the current theme after editing its theme
 | `catppuccin-mocha` | Catppuccin Mocha | dark | catppuccin-mocha |
 | `dracula` | Dracula | dark | dracula |
 | `everforest` | Everforest | dark | everforest |
-| `grafito` | Grafito (installer default) | dark | dracula |
+| `grafito` | Grafito | dark | dracula |
 | `flexoki-light` | Flexoki Light (Omarchy's) | **light** | default |
 | `gruvbox` | Gruvbox | dark | gruvbox |
 | `kanagawa-dragon` | Kanagawa Dragon | dark | kanagawa-dragon |
 | `kanagawa-gris` | Kanagawa Gris | dark | kanagawa-dragon |
 | `lupine` | Lupine (Omarchy's) | **light** | default |
+| `mac-claro-contraste` | Mac Claro Contraste (installer default; macOS light with high contrast) | **light** | default |
 | `matte-black` | Matte Black (Omarchy's, amber on black) | dark | basalt |
 | `miami` | Miami night | dark | miami |
 | `obsidian` | Obsidian (greyscale) | dark | basalt |
@@ -174,8 +176,8 @@ It applies at once, to both profiles, and is saved in `~/.local/state/gaps`. Gap
 
 ### Increase contrast
 
-Like macOS's *Increase contrast*: thicker, opaque window borders, no blur, pure black/white titlebar text, more marked
-secondary text and bar borders in Quickshell, GTK/libadwaita high contrast, and slightly stronger colors in the
+Like macOS's *Increase contrast*: window borders in the text color, pure black/white titlebar text, more marked
+secondary text and bar borders in Quickshell (windows and panels are always opaque), GTK/libadwaita high contrast, and slightly stronger colors in the
 terminals and Neovim. It works with any theme and both profiles.
 Toggle it from the **Increase Contrast** tile of the Control Center (Mac mode), the contrast button in the bar next to
 Night light and Keep awake (Normal mode), the Style menu, or with `wasdjy-contrast on|off|toggle` (no argument prints

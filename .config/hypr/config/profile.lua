@@ -4,11 +4,13 @@
 -- saves "mac-light" if the color theme is light ("light": true in its theme.json),
 -- and wasdjy-theme switches between "mac" and "mac-light" when moving to a light or dark theme.
 --
+-- Every profile: 2 px borders, 4 px rounded corners, opaque windows (decorations.lua)
+--
 --   mac        macshell bar (quickshell/macshell) with Spotlight and PowerMenu, windows
---              rounded without shadow, Sur-Gris hyprbars (grey, Noto Sans, 32 px);
+--              without shadow, Sur-Gris hyprbars (grey, Noto Sans, 32 px);
 --              every numbered workspace floating; Super+Alt+D cycles one's layout
 --   mac-light  the same in light (light macshell, hyprbars, GTK and Qt), with a light theme
---   default    Normal Mode: the usual Quickshell bar and launcher, square corners,
+--   default    Normal Mode: the usual Quickshell bar and launcher,
 --              hyprbars in the theme color (28 px); the layout chosen in the menu
 --              (tiling by default); Super+Alt+D cycles one's layout
 --
@@ -18,7 +20,7 @@
 --
 -- CONTRAST: "Increase contrast" (`wasdjy-contrast on|off|toggle`, which
 -- saves it in ~/.local/state/increased-contrast as "1" or "0" and runs `hyprctl reload`).
--- decorations.lua uses it for thicker, opaque borders, and desktopmode.lua
+-- decorations.lua uses it for borders in the text color, and desktopmode.lua
 -- for the hyprbars text and buttons
 --
 -- GAPS: space between windows (`wasdjy-gaps none|small|large`, saved in

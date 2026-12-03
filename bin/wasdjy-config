@@ -18,14 +18,14 @@
 #
 #   mac      macshell bar (quickshell/macshell) with Spotlight (Super+Space),
 #            PowerMenu (Super+Esc) and notification center (Super+A); windows
-#            with rounded corners and shadow; Sur-Gris grey hyprbars; Sur-Transparente
+#            without shadow; Sur-Gris grey hyprbars; Sur-Transparente
 #            icons; Qt with Breeze style, mac-dark colors and Noto Sans;
 #            every workspace floating (Super+Alt+D switches one to tiling)
 #   mac-light  (internal, with a light theme) same as mac but light: light macshell and
 #            hyprbars, Sur icons, light adw-gtk3 GTK (without the theme's
 #            colors), Qt with mac-light
 #   default  Normal Mode, what there was before the Mac style: Quickshell bar, launcher,
-#            power menu and notifications; square corners; hyprbars in
+#            power menu and notifications; hyprbars in
 #            the theme color; Papirus-Dark icons (Papirus-Light with a light
 #            theme); Qt with Fusion and the theme colors
 #
@@ -114,16 +114,17 @@ MAC_PROFILES = ("mac", "mac-light")
 # What the menu shows (Super+Shift+T): "mac" covers mac and mac-light
 MENU = (("mac", tr("Mac mode")), ("default", tr("Normal mode")))
 
-# mac-light gtk.css: macOS light colors (wasdjy-theme doesn't overwrite it in this profile)
+# mac-light gtk.css: the colors of themes/mac-claro-contraste, fixed (wasdjy-theme
+# doesn't overwrite it in this profile)
 GTK_LIGHT = {
-    "accent": "#007aff", "accent-bg": "#007aff", "accent-fg": "#ffffff",
+    "accent": "#515157", "accent-bg": "#515157", "accent-fg": "#f5f5f7",
     "window-bg": "#ececec", "window-fg": "#1d1d1f",
-    "view-bg": "#ffffff", "view-fg": "#1d1d1f",
-    "headerbar-bg": "#e8e8e8", "headerbar-fg": "#1d1d1f",
-    "sidebar-bg": "#f2f2f2", "sidebar-fg": "#1d1d1f",
-    "card-bg": "#ffffff",
-    "popover-bg": "#f6f6f6", "popover-fg": "#1d1d1f",
-    "dialog-bg": "#f6f6f6", "dialog-fg": "#1d1d1f",
+    "view-bg": "#f5f5f5", "view-fg": "#1d1d1f",
+    "headerbar-bg": "#e2e2e4", "headerbar-fg": "#1d1d1f",
+    "sidebar-bg": "#f5f5f5", "sidebar-fg": "#1d1d1f",
+    "card-bg": "#f5f5f5",
+    "popover-bg": "#e2e2e4", "popover-fg": "#1d1d1f",
+    "dialog-bg": "#e2e2e4", "dialog-fg": "#1d1d1f",
 }
 
 def has_macshell():

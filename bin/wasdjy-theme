@@ -81,13 +81,15 @@ def gen_hyprlock(name, t):
     ui, term = t["ui"], t["term"]
     r, g, b = rgb(term["background"])
     c = lambda k: "rgb({}, {}, {})".format(*rgb(ui[k]))
-    # $fg/$muted go over the night background: in light themes, almost white.
+    # $clock/$fg/$muted go over the night background: in light themes, almost white.
     # $fieldfg is the password field text (over $bg): the theme's
     light = t.get("light")
     fg = "rgb(245, 245, 247)" if light else c("fg")
     muted = "rgb(216, 216, 222)" if light else c("muted")
+    clock = fg if light else c("accent")
     write(f"{CONF}/hypr/hyprlock-colors.conf", f"""# {HEADER.format(name)}
 $bg      = rgba({r}, {g}, {b}, 0.75)
+$clock   = {clock}
 $fg      = {fg}
 $muted   = {muted}
 $fieldfg = {c("fg")}

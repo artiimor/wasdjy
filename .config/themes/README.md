@@ -66,7 +66,7 @@ written to `ghostty/font.ghostty` too.
 ## Increase contrast
 
 Like macOS's Accessibility > Increase contrast, for any theme and both profiles:
-thicker, opaque window borders (the active one in the theme's text color), no blur,
+window borders in the theme's text color (the inactive ones at 60 %),
 pure black/white hyprbars text, more marked secondary text and bar borders in
 Quickshell, and GTK/libadwaita high contrast (`org.gnome.desktop.a11y.interface
 high-contrast`, which the portal passes on to GTK4 apps). Qt apps don't change.
@@ -85,13 +85,13 @@ script does it) and Quickshell watches the file.
 
 ## Light themes
 
-`catppuccin-latte`, `rose-pine-dawn`, `snow`, `terminal-clasico`, `flexoki-light`, `lupine` and `white` are light (`"light": true`), with the 16
-ANSI colors of their original palettes (`snow`, all grays; `terminal-clasico`, Terminal.app "Basic" with Vim's `default` syntax; the last three, Omarchy's palettes, MIT). In light themes wasdjy-theme doesn't use
+`catppuccin-latte`, `rose-pine-dawn`, `snow`, `terminal-clasico`, `flexoki-light`, `lupine`, `white` and `mac-claro-contraste` (the default on new installs) are light (`"light": true`), with the 16
+ANSI colors of their original palettes (`snow`, all grays; `terminal-clasico`, Terminal.app "Basic" with Vim's `default` syntax; `flexoki-light`, `lupine` and `white`, Omarchy's palettes, MIT; `mac-claro-contraste`, high contrast: every text and syntax color reads at 4.5:1 or more). In light themes wasdjy-theme doesn't use
 `colors[0]`/`colors[15]` for the selected row of fzf and btop (it uses
 `term.selection_background` and `ui.fg`) nor for Qt's bevels (it computes them
 from the buttons); dark themes are unchanged. Open Neovims get
 `background=light|dark` along with the colorscheme, and the lock screen
-(Quickshell and hyprlock) makes the text almost white over the night background.
+(Quickshell and hyprlock) makes the text, clock included, almost white over the night background.
 
 In the theme menu (Super+T) each row shows its palette (terminal background and
 text, accent and 6 colors) and a sun or a moon for light or dark. The
@@ -114,10 +114,10 @@ the next distinguishable one is used.
 
 `nvimColors.ui` (optional) overrides any of these keys: `panel` (menus,
 floats, statusline), `sel`, `cursorline`, `visual`, `nontext` and `special` (default
-`ui.muted`), `whitespace` (default `ui.accentDim`), `border`, `dim`, `accent`, `accent2`, `muted`, `red`, `yellow`, `ok`,
+`ui.muted`), `whitespace` (default `ui.accentDim`), `linenr` (line numbers), `border`, `dim`, `accent`, `accent2`, `muted`, `red`, `yellow`, `ok`,
 `info`, `hint`. To try a theme without switching the active one:
-`TEMA_THEME_JSON=~/.config/themes/snow/theme.json nvim`. Line numbers are always
-black in light themes and white in dark ones.
+`TEMA_THEME_JSON=~/.config/themes/snow/theme.json nvim`. Line numbers are
+black in light themes and white in dark ones, unless `nvimColors.ui.linenr` says otherwise.
 
 ## Configs: Mac mode / Normal mode
 
@@ -130,7 +130,7 @@ profiles). It applies right away, without logging out.
 |---|---|---|
 | Bar, notifications | macshell (`quickshell/macshell`) | this Quickshell's |
 | Super+Space / Super+Esc / Super+A | Spotlight / PowerMenu / macshell's center | launcher / power menu / this one's notifications |
-| Windows | 10 px corners, no shadow | square, default shadow |
+| Windows | 2 px borders, 4 px corners, opaque; no shadow | 2 px borders, 4 px corners, opaque; default shadow |
 | hyprbars | Sur-Gris gray, Noto Sans, 32 px | theme color, wasdjy-font's font (JetBrains Mono), 28 px |
 | Icons (GTK, Qt, Dolphin) | Sur-Transparente (Sur with a light theme) | Papirus-Dark (Papirus-Light with a light theme) |
 | Qt (qt6ct) | Breeze, `mac-dark.conf` colors, Noto Sans | Fusion, theme colors (`current.conf`) |

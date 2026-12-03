@@ -452,15 +452,15 @@ end
 
 if hl.plugin.hyprbars then
 	local BAR_TEXT = CONTRAST and (PROFILE_LIGHT and "rgba(000000ff)" or PROFILE_MAC and "rgba(ffffffff)")
-		or PROFILE_LIGHT and "rgba(3c3c43ff)" or PROFILE_MAC and "rgba(e1e1e1ff)" or THEME_FG or "rgba(d9d6e6ff)"
+		or PROFILE_LIGHT and "rgba(1d1d1fff)" or PROFILE_MAC and "rgba(e1e1e1ff)" or THEME_FG or "rgba(d9d6e6ff)"
 	hl.config({
 		plugin = {
 			hyprbars = {
 				bar_height = TITLEBAR,
 				-- mac: colors, font and sizes of Plasma's Sur-Gris decoration;
 				-- default: the color theme's background and text and the wasdjy-font font
-				-- mac-light: macOS light grey with dark text
-				bar_color = PROFILE_LIGHT and "rgba(ececedff)" or PROFILE_MAC and "rgba(2d2d2dff)" or THEME_BG,
+				-- mac-light: the window grey and text of themes/mac-claro-contraste
+				bar_color = PROFILE_LIGHT and "rgba(ecececff)" or PROFILE_MAC and "rgba(2d2d2dff)" or THEME_BG,
 				-- With CONTRAST (increase contrast) the text is pure black or white and there is a
 				-- line in the text color between the bar and the window (col.separator, local patch)
 				col = {

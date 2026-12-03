@@ -71,7 +71,7 @@ end
 -- UI: greys and accents come from the theme palette, not from mini.hues.
 -- nvimColors.ui (optional) overrides any of these keys: panel (menus, floats,
 -- statusline), sel (selected row), cursorline, visual, nontext, whitespace,
--- special, border (ui.border at 25 % by default), dim, accent, accent2, muted, red, yellow, ok, info, hint.
+-- special, linenr (line numbers), border (ui.border at 25 % by default), dim, accent, accent2, muted, red, yellow, ok, info, hint.
 -- Whatever the theme lacks comes from the mini.hues palette (p).
 if t.ui then
   local term = t.term or {}
@@ -111,8 +111,8 @@ if t.ui then
   }) do
     c[k] = o[k] or v
   end
-  -- line numbers: always black in light themes and white in dark ones
-  c.linenr = t.light and "#000000" or "#ffffff"
+  -- line numbers: black in light themes and white in dark ones
+  c.linenr = o.linenr or (t.light and "#000000" or "#ffffff")
   -- float border: ui.border at 25 % over the panel, like the Quickshell islands
   c.border = o.border or (ui.border and blend(ui.border, c.panel, 0.25)) or p.bg_mid2
   local mode = function(bg) return { fg = c.bg, bg = bg, bold = true } end

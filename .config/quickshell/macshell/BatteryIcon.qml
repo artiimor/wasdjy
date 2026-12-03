@@ -10,7 +10,7 @@ Item {
     implicitHeight: 12
 
     readonly property color fillColor: charging ? "#30d158"
-        : fraction <= 0.15 ? "#ff453a" : color
+        : fraction <= 0.15 ? Theme.red : color
 
     Rectangle {
         id: body

@@ -31,8 +31,8 @@ Variants {
         Rectangle {
             anchors.fill: parent
             radius: height / 2
-            color: TopBar.solidBackground ? Theme.withAlpha(Theme.bgSolid, 0.95)
-                : Theme.withAlpha(TopBar.wallpaperDark ? "#1d1d1f" : "#f5f5f7", 0.85)
+            color: TopBar.solidBackground ? Theme.bgSolid
+                : TopBar.wallpaperDark ? "#1d1d1f" : "#f5f5f7"
         }
 
         Workspaces {

@@ -173,7 +173,7 @@ Variants {
         }
 
         // Glass colors: dark or light variant
-        readonly property bool light: Theme.macLight || (!Theme.mac && Theme.themeLight)
+        readonly property bool light: Theme.light
         function tone(dark, light) { return dock.light ? light : dark; }
 
         function activate(it) {
@@ -236,7 +236,7 @@ Variants {
                 }
             }
 
-            // Frosted glass without blur: translucent fill, dark outer stroke, and a
+            // Glass look on an opaque fill: dark outer stroke and a
             // top-lit gradient with a light inner stroke
             Rectangle {
                 id: box
@@ -247,7 +247,7 @@ Variants {
                 width: Math.max(row.width + dock.padX * 2, 64)
                 height: dock.boxHeight
                 radius: 18
-                color: Theme.withAlpha(Theme.bgSolid, Theme.contrast ? 1 : dock.tone(0.45, 0.4))
+                color: Theme.bgSolid
                 border.width: 1
                 border.color: Theme.contrast ? Theme.border : Qt.rgba(0, 0, 0, dock.tone(0.35, 0.12))
 

@@ -97,7 +97,7 @@ PanelWindow {
         implicitWidth: row.implicitWidth + 40
         implicitHeight: row.implicitHeight + 28
         radius: Theme.radius
-        color: Theme.bg
+        color: Theme.bgSolid
         border.width: 1
         border.color: Theme.frame
         opacity: osd.shown ? 1 : 0

@@ -26,10 +26,6 @@ PanelWindow {
     color: "transparent"
     implicitWidth: Theme.width + 16
 
-    BackgroundEffect.blurRegion: Region {
-        regions: centerLoader.item ? centerLoader.item.blurRegions : []
-    }
-
     // the calendar and the cards only exist while it is open
     Loader {
         id: centerLoader
@@ -46,15 +42,11 @@ PanelWindow {
             focus: true
             Keys.onEscapePressed: center.closeRequested()
 
-            readonly property var blurRegions: [calRegion].concat(Theme.cardBlurs(centerList))
-            Region { id: calRegion; item: calCard; radius: Theme.radius }
-
             ColumnLayout {
                 anchors.fill: parent
                 spacing: 10
 
                 Rectangle {
-                    id: calCard
                     Layout.fillWidth: true
                     implicitHeight: calCol.implicitHeight + 24
                     radius: Theme.radius
@@ -67,7 +59,7 @@ PanelWindow {
                         spacing: 6
                         Text {
                             text: Theme.locale.toString(Theme.now, "dddd").toUpperCase()
-                            color: "#ff453a"
+                            color: Theme.red
                             font.pointSize: 8.5
                             font.weight: Font.DemiBold
                         }
@@ -102,7 +94,7 @@ PanelWindow {
                                 Rectangle {
                                     anchors.centerIn: parent
                                     width: 22; height: 22; radius: 11
-                                    color: parent.today ? "#ff453a" : "transparent"
+                                    color: parent.today ? Theme.red : "transparent"
                                 }
                                 Text {
                                     anchors.centerIn: parent

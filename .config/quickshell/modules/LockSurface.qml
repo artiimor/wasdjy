@@ -25,10 +25,10 @@ Item {
         brightness: -0.15
     }
 
-    // Text over the night background (date, user, battery): with a light theme
-    // (or Mac light) the theme's fg/muted is dark and wouldn't be readable, so it's almost
-    // white with a shadow
-    readonly property bool lightText: Theme.themeLight || Theme.macLight
+    // Text over the night background (time, date, user, battery): with a light theme
+    // (or Mac light) the theme's fg/muted/accent is dark and wouldn't be readable, so it's
+    // almost white with a shadow
+    readonly property bool lightText: Theme.light
     readonly property color wallFg: lightText ? "#f5f5f7" : Theme.fg
     readonly property color wallMuted: lightText ? "#d8d8de" : Theme.muted
 
@@ -53,7 +53,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: -180
         text: Qt.formatTime(clock.date, "HH:mm")
-        color: Theme.accent
+        color: root.lightText ? root.wallFg : Theme.accent
         font.family: Theme.font
         font.pixelSize: 110
         font.bold: true
@@ -126,8 +126,7 @@ Item {
             anchors.fill: parent
             anchors.margins: 2
             radius: Theme.radius - 2
-            // Like Theme.bg, but 0.85 also in Mac Mode (there Theme.bg is 0.88)
-            color: Theme.withAlpha(Theme.bgSolid, 0.85)
+            color: Theme.bgSolid
 
             // Dots, one per letter
             Row {

@@ -1,37 +1,37 @@
-/* Generado por wasdjy-theme a partir de themes/grafito/theme.json: no editar */
+/* Generado por wasdjy-theme a partir de themes/mac-claro-contraste/theme.json: no editar */
 :root {
-    --accent-color: #e2d29a;
-    --accent-bg-color: #a3a7ad;
-    --accent-fg-color: #0f1012;
-    --window-bg-color: #1a1c1f;
-    --window-fg-color: #f2f3f5;
-    --view-bg-color: #141518;
-    --view-fg-color: #f2f3f5;
-    --headerbar-bg-color: #141518;
-    --headerbar-fg-color: #f2f3f5;
-    --sidebar-bg-color: #141518;
-    --sidebar-fg-color: #f2f3f5;
-    --card-bg-color: #34373b;
-    --popover-bg-color: #141518;
-    --popover-fg-color: #f2f3f5;
-    --dialog-bg-color: #141518;
-    --dialog-fg-color: #f2f3f5;
+    --accent-color: #515157;
+    --accent-bg-color: #515157;
+    --accent-fg-color: #f5f5f7;
+    --window-bg-color: #ececec;
+    --window-fg-color: #1d1d1f;
+    --view-bg-color: #f5f5f5;
+    --view-fg-color: #1d1d1f;
+    --headerbar-bg-color: #e2e2e4;
+    --headerbar-fg-color: #1d1d1f;
+    --sidebar-bg-color: #f5f5f5;
+    --sidebar-fg-color: #1d1d1f;
+    --card-bg-color: #f5f5f5;
+    --popover-bg-color: #e2e2e4;
+    --popover-fg-color: #1d1d1f;
+    --dialog-bg-color: #e2e2e4;
+    --dialog-fg-color: #1d1d1f;
 }
 
-/* The same with the old names, for libadwaita < 1.6 */
-@define-color accent_color #e2d29a;
-@define-color accent_bg_color #a3a7ad;
-@define-color accent_fg_color #0f1012;
-@define-color window_bg_color #1a1c1f;
-@define-color window_fg_color #f2f3f5;
-@define-color view_bg_color #141518;
-@define-color view_fg_color #f2f3f5;
-@define-color headerbar_bg_color #141518;
-@define-color headerbar_fg_color #f2f3f5;
-@define-color sidebar_bg_color #141518;
-@define-color sidebar_fg_color #f2f3f5;
-@define-color card_bg_color #34373b;
-@define-color popover_bg_color #141518;
-@define-color popover_fg_color #f2f3f5;
-@define-color dialog_bg_color #141518;
-@define-color dialog_fg_color #f2f3f5;
+/* Lo mismo con nombres antiguos, para libadwaita < 1.6 */
+@define-color accent_color #515157;
+@define-color accent_bg_color #515157;
+@define-color accent_fg_color #f5f5f7;
+@define-color window_bg_color #ececec;
+@define-color window_fg_color #1d1d1f;
+@define-color view_bg_color #f5f5f5;
+@define-color view_fg_color #1d1d1f;
+@define-color headerbar_bg_color #e2e2e4;
+@define-color headerbar_fg_color #1d1d1f;
+@define-color sidebar_bg_color #f5f5f5;
+@define-color sidebar_fg_color #1d1d1f;
+@define-color card_bg_color #f5f5f5;
+@define-color popover_bg_color #e2e2e4;
+@define-color popover_fg_color #1d1d1f;
+@define-color dialog_bg_color #e2e2e4;
+@define-color dialog_fg_color #1d1d1f;

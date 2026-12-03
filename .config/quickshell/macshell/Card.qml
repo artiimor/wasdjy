@@ -18,9 +18,6 @@ Item {
     readonly property var actionList: notif ? notif.actions.filter(a => a.identifier !== "default") : []
     readonly property var defaultAction: notif ? notif.actions.find(a => a.identifier === "default") : null
 
-    // so the window blurs right behind the card (Theme.cardBlurs)
-    readonly property Region blur: Region { item: bg; radius: Theme.radius }
-
     implicitWidth: Theme.width
     implicitHeight: bg.height
 

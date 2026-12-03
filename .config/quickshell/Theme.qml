@@ -75,9 +75,11 @@ Singleton {
     property string startProfile: ""  // the profile at start-up ("" without file)
     readonly property bool mac: macshellFile.loaded && startProfile !== "default"
     readonly property bool macLight: mac && profile === "mac-light"
+    // Light look: mac-light, or a light theme in Normal Mode
+    readonly property bool light: macLight || (!mac && themeLight)
 
     // Increase contrast ("1" in ~/.local/state/increased-contrast; changed by
-    // wasdjy-contrast): opaque backgrounds, marked borders and lighter muted text.
+    // wasdjy-contrast): marked borders and lighter muted text.
     // The script writes the file with rename: FileView watches the folder
     FileView {
         id: contrastFile
@@ -127,16 +129,15 @@ Singleton {
         ?? Quickshell.screens[0]
 
     // mac / mac-light: macshell's colors (macshell/Theme.qml)
-    readonly property color bgSolid: macLight ? "#f5f5f7" : mac ? "#28282b" : ui.bg ?? "#0d0b12"
-    readonly property color bg: withAlpha(bgSolid, contrast ? 1 : mac ? 0.88 : 0.85) // translucent
-    readonly property color surface: macLight ? Qt.rgba(0, 0, 0, 0.07) : mac ? Qt.rgba(1, 1, 1, 0.10) : ui.surface ?? "#1c1826"
+    readonly property color bgSolid: macLight ? "#ececec" : mac ? "#28282b" : ui.bg ?? "#0d0b12"
+    readonly property color surface: macLight ? "#e0e0e2" : mac ? Qt.rgba(1, 1, 1, 0.10) : ui.surface ?? "#1c1826"
     readonly property color fg: macLight ? "#1d1d1f" : mac ? "#f5f5f7" : ui.fg ?? "#f0eff1"
     // Con contraste, a medio camino hacia fg
-    readonly property color muted: Qt.tint(macLight ? "#86868b" : mac ? "#98989d" : ui.muted ?? "#5d6088",
+    readonly property color muted: Qt.tint(macLight ? "#5c5c61" : mac ? "#98989d" : ui.muted ?? "#5d6088",
         withAlpha(fg, contrast ? 0.5 : 0))
-    readonly property color accent: macLight ? "#007aff" : mac ? "#0a84ff" : ui.accent ?? "#848bbd"
+    readonly property color accent: macLight ? "#515157" : mac ? "#0a84ff" : ui.accent ?? "#848bbd"
     readonly property color accent2: mac ? accent : ui.accent2 ?? "#36f9f6"
-    readonly property color accentDim: mac ? Qt.darker(accent, 1.35) : ui.accentDim ?? "#6b6789" // for borders and gradients
+    readonly property color accentDim: macLight ? "#aeaeb2" : mac ? Qt.darker(accent, 1.35) : ui.accentDim ?? "#6b6789" // for borders and gradients
     // Text and symbols on the selected row / primary button
     readonly property color onAccent: mac ? "white" : bgSolid
     // Border of standalone windows (OSD, polkit): thin and grey in mac
@@ -152,12 +153,13 @@ Singleton {
     readonly property color mint: ui.mint ?? "#9fdcc0"
 
     // Launcher background and its selected row
-    readonly property color launcherBg: mac ? bg : ui.launcherBg ?? "#1c2030"
+    readonly property color launcherBg: mac ? bgSolid : ui.launcherBg ?? "#1c2030"
     readonly property color launcherSel: mac ? accent : ui.launcherSel ?? "#2a3045"
 
     // Thin border of the islands
     readonly property color borderBase: ui.border ?? "#b893ce"
-    readonly property color border: contrast ? withAlpha(fg, 0.5) : macLight ? Qt.rgba(0, 0, 0, 0.12) : mac ? Qt.rgba(1, 1, 1, 0.12)
+    readonly property color border: macLight ? (contrast ? "#3a3a3f" : "#808085")
+        : contrast ? withAlpha(fg, 0.5) : mac ? Qt.rgba(1, 1, 1, 0.12)
         : withAlpha(borderBase, 0.25)
 
     readonly property string font: mac ? "Noto Sans" : "Inter"

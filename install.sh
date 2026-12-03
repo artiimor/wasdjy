@@ -32,9 +32,9 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WASDJY_DIR="$HOME/.local/share/wasdjy"
-# Color theme: the one you already have (not lost when re-running the install), otherwise grafito
+# Color theme: the one you already have (not lost when re-running the install), otherwise mac-claro-contraste
 THEME="$(basename "$(readlink "$HOME/.config/themes/current" 2>/dev/null)" 2>/dev/null)"
-[[ -f "$REPO/.config/themes/$THEME/theme.json" ]] || THEME="grafito"
+[[ -f "$REPO/.config/themes/$THEME/theme.json" ]] || THEME="mac-claro-contraste"
 YES=0 UPDATE=0
 case "${1:-}" in
 --yes | -y) YES=1 ;;

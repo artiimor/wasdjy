@@ -21,7 +21,7 @@ Rectangle {
         width: Math.min(implicitWidth, b.width - 12)
         elide: Text.ElideRight
         text: b.text
-        color: b.danger ? "#ff6961" : Theme.text
+        color: b.danger ? (Theme.light ? Theme.red : "#ff6961") : Theme.text
         font.pointSize: b.pointSize
     }
     // MouseArea and not TapHandler: this way the click doesn't also reach what's underneath

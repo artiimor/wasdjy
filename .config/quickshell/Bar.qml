@@ -25,11 +25,11 @@ PanelWindow {
 
     // Background: none by default, only the icons (light or dark depending on the
     // wallpaper, see TopBar). Double-clicking an empty spot of the bar
-    // "defines" it: a flat, almost opaque background and a thin line below. Saved in
+    // "defines" it: a flat, opaque background and a thin line below. Saved in
     // TopBar (survives restarts)
     Rectangle {
         anchors.fill: parent
-        color: Theme.withAlpha(Theme.bgSolid, 0.95)
+        color: Theme.bgSolid
         opacity: TopBar.solidBackground ? 1 : 0
         visible: opacity > 0
         Behavior on opacity { NumberAnimation { duration: Theme.anim } }

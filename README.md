@@ -2,7 +2,7 @@
 
 My **Hyprland** desktop for **CachyOS / Arch Linux**: Hyprland with a Lua config, and **Quickshell** for everything else
 (bar, launcher, menus, notifications, OSD, wallpaper, lock screen, polkit dialog and dock).
-Two looks, switchable live: a tiling **Normal mode** and a floating, macOS-style **Mac mode**, with 23 color themes on top.
+Two looks, switchable live: a tiling **Normal mode** and a floating, macOS-style **Mac mode**, with 24 color themes on top.
 
 ![Mac mode with floating windows, the macshell top bar and the dock](screenshots/mac.png)
 
@@ -38,7 +38,7 @@ git clone https://github.com/artiimor/wasdjy.git ~/.local/share/wasdjy && ~/.loc
 
 ![Normal mode: three tiled Ghostty windows with fastfetch, Neovim and a file tree](screenshots/tiling.png)
 
-Dwindle tiling with square corners and the Quickshell top bar; every workspace starts tiling.
+Dwindle tiling with the Quickshell top bar; every workspace starts tiling.
 **Super+Enter** opens a terminal, **Super+H/J/K/L** moves focus, **Super+B** hides or shows the bar.
 The bar has no background by default and its icons turn light or dark to match the wallpaper;
 double-click an empty spot on it to toggle a solid background (remembered across restarts).
@@ -119,10 +119,10 @@ profile menus and the cheatsheet are all the same Quickshell launcher in differe
 - **macOS-style titlebars** (close / minimize / maximize) on floating windows, using a patched `hyprbars` plugin
   (package `wasdjy-hyprbars`, rebuilt for every Hyprland release).
 - **Color theme switcher** (**Super+T**, `wasdjy-theme`): one `theme.json` per theme recolors Hyprland, Quickshell, hyprlock,
-  Ghostty, btop, fzf, GTK, Qt/KDE, fastfetch and running Neovim instances at once. 23 themes, 7 of them light.
+  Ghostty, btop, fzf, GTK, Qt/KDE, fastfetch and running Neovim instances at once. 24 themes, 8 of them light.
 - **Monospace font picker** (**Super+T**, "Font" tab, `wasdjy-font`) for Ghostty and the Normal mode titlebars.
 - **Window gaps** (none, small or large: `wasdjy-gaps`) and **terminal font size** (`wasdjy-font --size`).
-- **Increase contrast** (`wasdjy-contrast`, Control Center tile in Mac mode, bar button in Normal mode): opaque, thicker borders, no blur, purer text, GTK high contrast and stronger terminal/Neovim colors.
+- **Increase contrast** (`wasdjy-contrast`, Control Center tile in Mac mode, bar button in Normal mode): borders in the text color, purer text, GTK high contrast and stronger terminal/Neovim colors.
 - **Per-theme backgrounds** (**Super+Ctrl+B**, `wasdjy-background`), remembered per theme.
 - **[First-run welcome](docs/desktop.md#first-run-welcome)**: theme and mode, language and keyboard layout, network and basic shortcuts on the first login.
 - **[System menu](#system-menu)**, like Omarchy's (**Super+M**): *Update*, *Doctor*, *Style ›*, *Welcome* and *Power ›*. In
