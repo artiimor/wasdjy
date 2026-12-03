@@ -57,7 +57,10 @@ PanelWindow {
         Item {
             id: content
             anchors.fill: parent
-            anchors.topMargin: Theme.gap
+            // With the background defined the edges show: center vertically
+            anchors.topMargin: TopBar.solidBackground ? Theme.gap / 2 : Theme.gap
+            anchors.bottomMargin: Theme.gap - anchors.topMargin
+            Behavior on anchors.topMargin { NumberAnimation { duration: Theme.anim } }
             anchors.leftMargin: Theme.gap
             anchors.rightMargin: Theme.gap
 
