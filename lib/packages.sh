@@ -37,4 +37,4 @@ SYSTEM=(greetd greetd-regreet cage plymouth keyd)
 # (whitesur-icon-theme: base of the Mac Mode Sur icons; qview, swash: CachyOS only, not in Arch)
 WASDJY=(wasdjy-cursor wasdjy-plymouth wasdjy-hyprbars bzmenu whitesur-icon-theme qview swash)
 # Opcionales
-APPS=(firefox brave-bin spotify-launcher discord proton-pass proton-vpn-gtk-app claude-code github-cli)
+APPS=(firefox brave-bin spotify-launcher proton-pass proton-vpn-gtk-app claude-code github-cli)

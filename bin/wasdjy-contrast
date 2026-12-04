@@ -55,7 +55,7 @@ def apply(mode):
     if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
         run_quiet(["hyprctl", "reload"])
     notify(tr("Increase contrast"), tr("Increase contrast"),
-           tr({"on": "On", "ui": "Interface only", "off": "Off"}[mode]))
+           {"on": tr("On"), "ui": tr("Interface only"), "off": tr("Off")}[mode])
 
 
 def main():

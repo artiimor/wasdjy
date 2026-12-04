@@ -16,7 +16,7 @@
 #   1. Desktop packages: our signed pacman repo [wasdjy] and its wasdjy-desktop metapackage
 #      (if that fails, one by one with pacman and the AUR)
 #   1b. GPU: missing drivers and NVIDIA variables if it's the primary one (not on hybrids)
-#   2. Extra apps (Firefox, Brave, Spotify, Discord, Proton...)
+#   2. Extra apps (Firefox, Brave, Spotify, Proton...)
 #   3. Files: ~/.local/share/wasdjy, pending migrations (bin/wasdjy-migrate), .config (with macshell), .bashrc, webapps, Sur icons -> ~ (whatever gets replaced goes to ~/.local/state/wasdjy/backup/<date>) and bash as shell
 #   4. Color theme (wasdjy-theme) and Mac Mode / Normal Mode profile (wasdjy-config)
 #   5. Removes GTK/Brave's own window buttons (the title bars are hyprbars, package wasdjy-hyprbars)
