@@ -32,7 +32,7 @@ left **Alt** key ([below](#keyboard-remapping-keyd)).
 | Super+Ctrl+B | Background picker |
 | Super+Ctrl+Shift+B | Next background |
 | Super+/ | Keybinding cheatsheet |
-| Super+Shift+P | Screenshot of a region (hyprshot) |
+| Super+Shift+P | Screenshot of a region, saved in `Pictures/Screenshots` and copied (click the notification to open it) |
 | Super+Ctrl+L | Lock screen |
 
 The default apps are set in `~/.config/hypr/config/variables.lua`.

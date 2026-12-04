@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Screenshot of an area (Super+Shift+P): saved in <pictures>/Screenshots and copied to the
+# clipboard. Clicking the notification opens it and copies it again.
+dir="$(xdg-user-dir PICTURES)"
+# Without a pictures folder, xdg-user-dir gives the home itself
+[ "${dir%/}" = "$HOME" ] && dir="$HOME/Pictures"
+file="${dir%/}/Screenshots/$(date +%Y-%m-%d-%H%M%S).png"
+
+area=$(slurp) || exit 0
+mkdir -p "${file%/*}"
+grim -g "$area" "$file" || exit 1
+wl-copy --type image/png < "$file"
+
+. "${BASH_SOURCE[0]%/*}/../lib/wasdjy.sh"
+# -A waits for the click (or for the notification to be closed)
+action=$(notify-send -a Screenshot -i "$file" -A "default=$(t Open)" "$(t "Screenshot saved")" "$(t "Copied to the clipboard")")
+if [ "$action" = default ]; then
+	wl-copy --type image/png < "$file"
+	exec swash "$file"
+fi

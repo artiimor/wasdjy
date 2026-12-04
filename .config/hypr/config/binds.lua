@@ -194,7 +194,7 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("qs ipc call brightness down"),
 -------------------
 
 -- Screen Capture
-hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("hyprshot -m region"), { description = "Screenshot of an area" })
+hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.local/share/wasdjy/bin/wasdjy-screenshot"), { description = "Screenshot of an area" })
 -- Notifications
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(shellCmd("center toggle", "qs ipc call notifs toggle")), { description = "Notifications" })
 -- Show / hide the bar (like in Omarchy); in Mac Mode the bar belongs to macshell

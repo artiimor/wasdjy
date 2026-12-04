@@ -187,5 +187,8 @@
   "its dependencies nothing else uses: %1": "sus dependencias que ya no usa nada: %1",
   "could not uninstall %1": "no se pudo desinstalar %1",
   "NVIDIA older than RTX 20/GTX 16: staying on nouveau (the open driver doesn't support it)": "NVIDIA anterior a RTX 20/GTX 16: se queda con nouveau (el driver abierto no la soporta)",
-  "proprietary driver for it, from the AUR: %1": "su driver propietario, desde AUR: %1"
+  "proprietary driver for it, from the AUR: %1": "su driver propietario, desde AUR: %1",
+  "Open": "Abrir",
+  "Screenshot saved": "Captura guardada",
+  "Copied to the clipboard": "Copiada al portapapeles"
 }
