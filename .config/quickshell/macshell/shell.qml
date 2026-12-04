@@ -187,6 +187,12 @@ ShellRoot {
             MouseArea { anchors.fill: parent; onClicked: root.closeAll() }
         }
 
+        // bottom edge line: tells the bar apart from a wallpaper of a similar color
+        Divider {
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            color: Theme.border
+        }
+
         HyprLeft {
             screen: bar.screen
             anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
@@ -404,6 +410,7 @@ ShellRoot {
             anchors.fill: parent
             radius: height / 2
             color: Theme.panel
+            border.color: Theme.border
         }
 
         HyprLeft {
