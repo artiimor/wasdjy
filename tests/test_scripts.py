@@ -358,6 +358,7 @@ def test_background_set_light_pepes(home):
     # Light themes get the daytime meadow as "pepes"
     run(home, "wasdjy-theme", LIGHT[0])
     day = f"{home}/.config/backgrounds/wallpaper-desktop-day.jpg"
+    run(home, "wasdjy-background", "pepes")  # the theme ships its own default
     assert run(home, "wasdjy-background", "--path").stdout == day + "\n"
 
 

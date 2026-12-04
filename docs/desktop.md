@@ -191,7 +191,8 @@ Like in Omarchy, every theme can ship its own wallpapers in `~/.config/themes/<t
 (`jpg`, `jpeg`, `png`, `webp`, `bmp`, `gif`). The default "Pepes" meadow wallpaper is always appended at the end of the list.
 It comes in two versions: a night one (`wallpaper-desktop.jpg`) for dark themes and a day one
 (`wallpaper-desktop-day.jpg`) for light themes (`"light": true`).
-Dark themes ship the night meadow tinted with their own colors, which is their default; light themes get the Pepes.
+Every theme ships a Pepes wallpaper in its own colors, which is its default: the night meadow in dark themes,
+flat hills in light ones.
 
 | Keys | Action |
 |---|---|
