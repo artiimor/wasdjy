@@ -30,7 +30,7 @@ and KDE icon/style settings. Apps that are already open pick up new icons and Qt
 | Super+B | not bound (the bar belongs to macshell) | Show / hide the top bar |
 | Windows | 2 px borders, 4 px corners, opaque; no shadow | 2 px borders, 4 px corners, opaque; default shadow |
 | Titlebars (hyprbars) | macOS gray, Noto Sans, 32 px | Theme colors, the [chosen font](#font) (JetBrains Mono by default), 28 px, minimal buttons on the right |
-| Icons (GTK, Qt, Dolphin) | Sur-Transparente (Sur with a light theme) | Papirus-Dark (Papirus-Light with a light theme), folders in the theme's color |
+| Icons (GTK, Qt, Dolphin) | Sur-Transparente (Sur with a light theme), folders in the theme's color | Papirus-Dark (Papirus-Light with a light theme), folders in the theme's color |
 | Qt apps (qt6ct) | Breeze, `mac-dark` colors, Noto Sans | Fusion, colors from the active theme |
 | Workspaces | All floating (desktop mode) | The layout chosen in the menu (tiling by default) |
 
