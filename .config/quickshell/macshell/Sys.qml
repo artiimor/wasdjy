@@ -232,7 +232,7 @@ Singleton {
     }
     Component.onCompleted: { syncCaffeine(); refreshNight(); }
 
-    // ── memory and temperature (like the root config's services/SysStats.qml) ──
+    // ── memory and temperature ──
     property real memUsed: 0     // GiB
     property real memTotal: 0    // GiB
     property int temp: 0         // °C
