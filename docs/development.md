@@ -36,7 +36,7 @@ wasdjy/                           (~/.local/share/wasdjy)
 │   ├── backgrounds/              default wallpapers (Pepes) and the script that made them
 │   ├── uwsm/env                  session environment (Qt, cursor, Electron); install.sh adds env.d/gpu (NVIDIA)
 │   ├── ghostty/ nvim/ nvim-lazyvim/ btop/ fastfetch/ starship.toml micro/
-│   ├── gtk-3.0/ gtk-4.0/ qt6ct/ kdeglobals dolphinrc
+│   ├── gtk-3.0/ gtk-4.0/ fontconfig/ qt6ct/ kdeglobals dolphinrc
 │   └── networkmanager-dmenu/ mimeapps.list swash/ …
 ├── .local/share/applications/    web app launchers and their icons, Update / Check wasdjy
 ├── .local/share/icons/           Sur and Sur-Transparente (Mac mode icons)
