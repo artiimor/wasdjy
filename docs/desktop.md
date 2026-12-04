@@ -23,7 +23,7 @@ and KDE icon/style settings. Apps that are already open pick up new icons and Qt
 | | Mac mode (`mac`) | Normal mode (`default`) |
 |---|---|---|
 | Bar and notifications | macshell: macOS-style top bar, control center, notification center | Quickshell bar, notifications and notification center from this repo |
-| System menu | "System" popup in the bar: Software Update…, Doctor…, Appearance Settings…, Power… | Super+M: Update, Doctor, Style ›, Layout › (Tiling, Floating or Scrolling on every workspace), Welcome, Power › |
+| System menu | "System" popup in the bar: Software Update…, Doctor…, Install apps…, Appearance Settings…, Power… | Super+M: Update, Doctor, Install apps, Style ›, Layout › (Tiling, Floating or Scrolling on every workspace), Welcome, Power › |
 | Super+Space | Spotlight (macshell): apps, calculator and files | App launcher |
 | Super+M | macshell's Appearance window | System menu |
 | Super+Esc / Super+A | macshell power menu / control center | Power menu / notification center |

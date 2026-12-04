@@ -11,6 +11,11 @@ t() {
 	printf '%s' "$s"
 }
 
+# tl "Text" "Other"...: each one translated, one per line, with a single python3 (for menus)
+tl() {
+	python3 "${BASH_SOURCE[0]%/*}/themelib.py" trl "$@" 2>/dev/null || printf '%s\n' "$@"
+}
+
 bold=$'\e[1m' dim=$'\e[2m' accent=$'\e[35m' red=$'\e[31m' reset=$'\e[0m'
 
 step() { printf '\n%s==>%s %s%s%s\n' "$accent" "$reset" "$bold" "$*" "$reset"; }

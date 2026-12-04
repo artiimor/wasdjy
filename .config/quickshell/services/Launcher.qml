@@ -11,7 +11,7 @@
 //   backgrounds wallpaper of the current theme    (Super+Ctrl+B)
 //   configs     desktop profile: Mac Mode / Normal Mode  (Super+Shift+T)
 //   keys        Hyprland shortcut cheat sheet     (Super+?)
-//   menu        system menu: update, doctor, style, layout, welcome, power  (Super+M, ⏻ button)
+//   menu        system menu: update, doctor, install apps, style, layout, welcome, power  (Super+M, ⏻ button)
 //   style       style: theme, font, font size, gaps, background, config, contrast, Dock
 //               auto-hide and bar (from menu)
 //   themeTypes  dark or light themes (from style)
@@ -67,13 +67,14 @@ Singleton {
         keys: { width: 520, prompt: I18n.tr("Shortcuts"), proc: binds, showSub: true },
         // Main menu, style and theme types: each row opens the menu `data`
         // (with `openTab`, only that tab, without search box or tab bar)
-        // except Update and Doctor (the script `data`, in a terminal), Welcome (the wizard), Style in Mac Mode,
+        // except Update, Doctor and Install apps (the script `data`, in a terminal), Welcome (the wizard), Style in Mac Mode,
         // which opens macshell's Appearance window, contrast, which is changed with wasdjy-contrast,
         // the desktop mode Dock auto-hide (Theme.setDockAutohide) and hiding the bar (TopBar.shown).
         // Layout only in Normal Mode
         menu: { width: 260, prompt: I18n.tr("Menu"), noSearch: true, showSub: true, items: () => [
             { text: I18n.tr("Update"), glyph: String.fromCodePoint(0xF06B0), data: "wasdjy-update" },
             { text: I18n.tr("Doctor"), glyph: String.fromCodePoint(0xF04D9), data: "wasdjy-doctor" },
+            { text: I18n.tr("Install apps"), glyph: String.fromCodePoint(0xF003B), data: "wasdjy-apps" },
             { text: I18n.tr("Style"), glyph: String.fromCodePoint(0xF00E3), sub: "›", data: Theme.mac ? "appearance" : "style" },
             ...(Theme.mac ? [] : [{ text: I18n.tr("Layout"), glyph: String.fromCodePoint(0xF056E), sub: "›", data: "layouts" }]),
             { text: I18n.tr("Welcome"), glyph: String.fromCodePoint(0xF1821), data: "welcome" },
@@ -265,7 +266,9 @@ Singleton {
             Quickshell.execDetached(["qs", "-p", Quickshell.shellDir + "/macshell", "ipc", "call", "appearance", "open"]);
         } else if (m === "menu") {
             // Like wasdjy-update.desktop: the terminal stays open at the end to read the result
-            Quickshell.execDetached(["uwsm-app", "--", "ghostty", "--wait-after-command=true", "-e", root.binDir + "/" + item.data]);
+            // (not wasdjy-apps: it pauses by itself and Esc closes it)
+            const wait = item.data === "wasdjy-apps" ? [] : ["--wait-after-command=true"];
+            Quickshell.execDetached(["uwsm-app", "--", "ghostty", ...wait, "-e", root.binDir + "/" + item.data]);
         } else if (m === "style" && item.data === "barHidden") {
             // Like Super+B: the workspaces stay in a corner pill (WorkspacesPill)
             TopBar.shown = !TopBar.shown;

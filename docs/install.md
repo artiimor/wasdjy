@@ -54,6 +54,29 @@ and the `wasdjy-desktop` metapackage: `DESKTOP` (Hyprland, Quickshell and what t
 Plymouth, keyd), `WASDJY` (served by the wasdjy repo: our own packages and prebuilt AUR ones such as `bzmenu` and
 `whitesur-icon-theme`) and the optional `APPS` of step 2 (optional dependencies of the metapackage).
 
+### Optional apps
+
+None of these comes with the desktop (Discord is also one of the extra apps of step 2). *Install apps* in the system menu (in Mac mode, *Install apps…* in the System popup) or
+`wasdjy-apps` in a terminal: pick a section, then *All* or mark some with Space / Tab, and Enter installs them. Esc goes back.
+
+| Section | Apps |
+|---|---|
+| Office | OnlyOffice |
+| Photos | GIMP |
+| Video | Kdenlive |
+| Recording and streaming | OBS Studio |
+| Chat and video calls | Discord, Telegram, Zoom |
+| Games | Steam, Heroic, Lutris |
+| Wireless projection | GNOME Network Displays |
+
+Each package comes from pacman if your repos have it and from the AUR otherwise. Steam needs the `multilib` repo
+(it isn't enabled for you). If a download fails, update the system first (`wasdjy-update`).
+
+GNOME Network Displays needs a Wi-Fi card with P2P support for Miracast. With a firewall such as `ufw` blocking
+incoming connections, allow DHCP and its RTSP port (`sudo ufw allow 67/udp` and `sudo ufw allow 7236/tcp`).
+Chromecast fetches the video from your computer on a random port, so that firewall also has to let the TV in
+(`sudo ufw allow from <TV address>`).
+
 ### The wasdjy repo
 
 A signed pacman repo built by this repo's CI (sources in [`pkg/`](../pkg)) and served from its GitHub releases.

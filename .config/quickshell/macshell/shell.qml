@@ -503,7 +503,9 @@ ShellRoot {
                 onOpenPower: { root.closeAll(); spotlight.close(); powerMenu.show(); }
                 onOpenAppearance: root.openAppearance()
                 // like wasdjy-update.desktop: the terminal stays open at the end to read the result
-                onRunInTerminal: script => { root.closeAll(); Quickshell.execDetached(["uwsm-app", "--", "ghostty", "--wait-after-command=true", "-e",
+                // (not wasdjy-apps: it pauses by itself and Esc closes it)
+                onRunInTerminal: script => { root.closeAll(); Quickshell.execDetached(["uwsm-app", "--", "ghostty",
+                    ...(script === "wasdjy-apps" ? [] : ["--wait-after-command=true"]), "-e",
                     Quickshell.env("HOME") + "/.local/share/wasdjy/bin/" + script]); }
             }
         }

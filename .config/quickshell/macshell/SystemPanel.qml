@@ -4,13 +4,14 @@ import Quickshell
 import Quickshell.Services.UPower
 
 // Bar "System" popup: what the normal bar keeps in its drawer and system menu (memory,
-// temperature, power profile, update, doctor, welcome, appearance and shutdown), in a macOS-style menu.
+// temperature, power profile, update, doctor, install apps, welcome, appearance and shutdown),
+// in a macOS-style menu.
 ColumnLayout {
     id: sp
     signal openProfiles()
     signal openPower()
     signal openAppearance()
-    signal runInTerminal(string script)  // wasdjy-update / wasdjy-doctor
+    signal runInTerminal(string script)  // wasdjy-update / wasdjy-doctor / wasdjy-apps
 
     implicitWidth: 240
     spacing: 8
@@ -85,6 +86,11 @@ ColumnLayout {
             Layout.fillWidth: true
             text: I18n.tr("Doctor…")
             onTriggered: sp.runInTerminal("wasdjy-doctor")
+        }
+        MenuRow {
+            Layout.fillWidth: true
+            text: I18n.tr("Install apps…")
+            onTriggered: sp.runInTerminal("wasdjy-apps")
         }
         MenuRow {
             Layout.fillWidth: true

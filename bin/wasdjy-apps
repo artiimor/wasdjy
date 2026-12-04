@@ -1,0 +1,130 @@
+#!/usr/bin/env bash
+# Optional apps, none preinstalled: pick a section and then all of its apps or some of them.
+# From the system menu (Super+M, "Install apps"; in Mac Mode, the bar's System popup).
+#
+#   wasdjy-apps
+#
+# Missing packages come from pacman if the synced repos have them, otherwise from AUR
+# (some are only in the CachyOS repos). No pacman -Sy: that would be a partial upgrade.
+
+set -uo pipefail
+
+# By realpath: also works through a symlink
+REPO="$(dirname "$(dirname "$(realpath "${BASH_SOURCE[0]}")")")"
+# shellcheck source=lib/wasdjy.sh
+. "$REPO/lib/wasdjy.sh"
+
+if (($#)); then
+	echo "$(t "Usage: %1" "wasdjy-apps")" >&2
+	exit 2
+fi
+
+# Translated all at once (a t per string would delay the menu by seconds)
+mapfile -t SECTIONS < <(tl "Office" "Photos" "Video" "Recording and streaming" \
+	"Chat and video calls" "Games" "Wireless projection")
+mapfile -t TEXT < <(tl "Install apps" "Enter: open · Esc: quit" "All" "installed" \
+	"Space or Tab: mark several · Enter: install the marked ones (or the highlighted one) · Esc: back")
+# "section (index in SECTIONS)|package|name|what it is for"
+CATALOG=(
+	"0|onlyoffice-bin|OnlyOffice|documents, spreadsheets and slides"
+	"1|gimp|GIMP|photo and image editor"
+	"2|kdenlive|Kdenlive|video editor"
+	"3|obs-studio|OBS Studio|screen recording and live streaming"
+	"4|discord|Discord|voice, video and chat for communities"
+	"4|telegram-desktop|Telegram|messaging"
+	"4|zoom|Zoom|video meetings"
+	"5|steam|Steam|game store and library"
+	"5|heroic-games-launcher-bin|Heroic|Epic, GOG and Amazon games"
+	"5|lutris|Lutris|games from other stores and emulators"
+	"6|gnome-network-displays|GNOME Network Displays|send the screen to a TV (Miracast, Chromecast)"
+)
+
+mapfile -t WHAT < <(tl "${CATALOG[@]##*|}")
+
+# pick HEADER [fzf options]: rows "key<TAB>text" on stdin, only the text is shown.
+# No search box, so Space and j/k are free. Fails on Esc
+pick() {
+	fzf --delimiter='\t' --with-nth=2 --layout=reverse --no-input --no-info \
+		--bind=j:down,k:up --header="$1" --header-first "${@:2}"
+}
+
+# install INDEX...: installs what is missing of those CATALOG entries and says how each ended
+install() {
+	local i pkg name names=() repo=() aur=()
+	for i; do
+		IFS='|' read -r _ pkg name _ <<<"${CATALOG[i]}"
+		# -T: succeeds if installed (or provided by another package)
+		if pacman -T "$pkg" >/dev/null; then
+			info "$(t "%1 is already installed" "$name")"
+			continue
+		fi
+		names+=("$name")
+		if pacman -Si "$pkg" &>/dev/null; then
+			repo+=("$pkg")
+		elif [[ "$pkg" == steam ]]; then
+			# Only in multilib, not in AUR: pacman.conf is the user's call
+			warn "$(t "Steam needs the multilib repo: enable it in %1, update the system and try again" /etc/pacman.conf)"
+		else
+			aur+=("$pkg")
+		fi
+	done
+	((${#names[@]})) || return 0
+	((${#repo[@]} + ${#aur[@]})) && ask "$(t "Install %1?" "$(printf '%s, ' "${names[@]}" | sed 's/, $//')")" || return 0
+
+	if ((${#repo[@]})); then
+		step "pacman: ${repo[*]}"
+		sudo pacman -S --needed "${repo[@]}" ||
+			warn "$(t "pacman failed. If a download failed, update the system first: %1" "wasdjy-update")"
+	fi
+	if ((${#aur[@]})); then
+		step "AUR: ${aur[*]}"
+		aur_install "${aur[@]}"
+	fi
+
+	# aur_install only warns: check what is really there
+	step "$(t "Result")"
+	for i; do
+		IFS='|' read -r _ pkg name _ <<<"${CATALOG[i]}"
+		if pacman -T "$pkg" >/dev/null; then
+			info "✓ $name"
+		else
+			warn "$(t "%1 was not installed" "$name")"
+		fi
+	done
+}
+
+while true; do
+	section="$(for s in "${!SECTIONS[@]}"; do
+		names=""
+		for entry in "${CATALOG[@]}"; do
+			IFS='|' read -r in _ name _ <<<"$entry"
+			[[ "$in" == "$s" ]] && names+="${names:+, }$name"
+		done
+		printf '%s\t%s  %s%s%s\n' "$s" "${SECTIONS[s]}" "$dim" "$names" "$reset"
+	done | pick "${TEXT[0]}"$'\n'"${TEXT[1]}" --ansi)" || break
+	section="${section%%$'\t'*}"
+
+	chosen="$({
+		printf 'all\t%s\n' "${TEXT[2]}"
+		for i in "${!CATALOG[@]}"; do
+			IFS='|' read -r in pkg name _ <<<"${CATALOG[i]}"
+			[[ "$in" == "$section" ]] || continue
+			mark=""
+			pacman -T "$pkg" >/dev/null && mark="  $accent✓ ${TEXT[3]}$reset"
+			printf '%s\t%s — %s%s\n' "$i" "$name" "${WHAT[i]}" "$mark"
+		done
+	} | pick "${SECTIONS[section]}"$'\n'"${TEXT[4]}" \
+		--ansi --multi --marker='● ' --bind=space:toggle)" || continue
+
+	mapfile -t keys < <(cut -f1 <<<"$chosen")
+	if [[ " ${keys[*]} " == *" all "* ]]; then
+		keys=()
+		for i in "${!CATALOG[@]}"; do
+			[[ "${CATALOG[i]%%|*}" == "$section" ]] && keys+=("$i")
+		done
+	fi
+	clear
+	install "${keys[@]}"
+	echo
+	read -rp "    $(t "Press Enter to go back to the list")" _ || break
+done

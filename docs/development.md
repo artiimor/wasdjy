@@ -8,7 +8,7 @@ How the repo is laid out and how it's tested. Rules for working on it (and for A
 wasdjy/                           (~/.local/share/wasdjy)
 ├── install.sh                    installer (see docs/install.md)
 ├── bin/                          wasdjy-theme, wasdjy-config, wasdjy-background, wasdjy-font, wasdjy-contrast, wasdjy-gaps,
-│                                 wasdjy-update, wasdjy-migrate, wasdjy-doctor, wasdjy-refresh (in the PATH)
+│                                 wasdjy-update, wasdjy-migrate, wasdjy-doctor, wasdjy-refresh, wasdjy-apps (in the PATH)
 ├── lib/                          themelib.py (shared by bin/) and its i18n/; wasdjy.sh (shared by the bash scripts:
 │                                 messages, KEEP, copy_tree, fix_home, aur_install, repo_setup); packages.sh (package lists)
 ├── pkg/                          the wasdjy pacman repo: PKGBUILDs (built by CI) and its key wasdjy.gpg

@@ -82,13 +82,13 @@ One `theme.json` per theme recolors Hyprland, Quickshell, the terminals, Neovim,
 | ![Mac mode System popup with memory, CPU temperature, power mode, update, doctor, appearance and power](screenshots/mac-system.png) | ![Appearance window with mode, font and theme grid](screenshots/appearance.png) |
 
 Everything you maintain or restyle, in one place. **Super+M** opens
-*Update* ([`wasdjy-update`](#updating)), *Doctor* ([`wasdjy-doctor`](#troubleshooting)), *Style ›* (theme, font,
+*Update* ([`wasdjy-update`](#updating)), *Doctor* ([`wasdjy-doctor`](#troubleshooting)), *Install apps* ([optional apps](docs/install.md#optional-apps)), *Style ›* (theme, font,
 font size, window gaps, background, Mac / Normal mode and increase contrast, each showing its current value), *Welcome* (the
 [first-run wizard](docs/desktop.md#first-run-welcome) again) and *Power ›*.
 Arrows or hjkl to move: Right / l opens a submenu, Left / h goes back.
 
 In Mac mode the same lives where macOS puts it: the bar's **System** popup shows memory and CPU temperature, the
-power mode and *Software Update…*, *Doctor…*, *Appearance Settings…* and *Power…*; **Super+M** opens the
+power mode and *Software Update…*, *Doctor…*, *Install apps…*, *Appearance Settings…* and *Power…*; **Super+M** opens the
 **Appearance** window (mode, font and a grid of theme cards, dark or light).
 
 ### Launcher, backgrounds and cheatsheet
@@ -125,7 +125,7 @@ profile menus and the cheatsheet are all the same Quickshell launcher in differe
 - **Increase contrast** (`wasdjy-contrast`, Control Center tile in Mac mode, bar button in Normal mode): borders in the text color, purer text, GTK high contrast and stronger terminal/Neovim colors. Or *interface only*: floating window borders, titlebars and the shell.
 - **Per-theme backgrounds** (**Super+Ctrl+B**, `wasdjy-background`), remembered per theme.
 - **[First-run welcome](docs/desktop.md#first-run-welcome)**: theme and mode, language and keyboard layout, network and basic shortcuts on the first login.
-- **[System menu](#system-menu)**, like Omarchy's (**Super+M**): *Update*, *Doctor*, *Style ›*, *Welcome* and *Power ›*. In
+- **[System menu](#system-menu)**, like Omarchy's (**Super+M**): *Update*, *Doctor*, *Install apps*, *Style ›*, *Welcome* and *Power ›*. In
   Mac mode, the bar's System popup and the Appearance window.
 - **Maintenance commands**: [`wasdjy-update`](#updating), [`wasdjy-doctor`](#troubleshooting) and
   [`wasdjy-refresh`](#restoring-an-apps-config-wasdjy-refresh).

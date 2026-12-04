@@ -231,3 +231,5 @@ def notify(app, title, body):
 
 if __name__ == "__main__" and sys.argv[1:2] == ["tr"] and len(sys.argv) > 2:
     print(tr(*sys.argv[2:]), end="")
+elif __name__ == "__main__" and sys.argv[1:2] == ["trl"]:
+    print(*map(tr, sys.argv[2:]), sep="\n")
