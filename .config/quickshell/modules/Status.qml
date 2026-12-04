@@ -42,8 +42,8 @@ Item {
             cell: Theme.iconCell
             padding: 4
             color: Theme.contrast ? Theme.yellow : TopBar.muted
-            tooltip: Theme.contrast ? I18n.tr("Increase contrast: on") : I18n.tr("Increase contrast: off")
-            onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/share/wasdjy/bin/wasdjy-contrast", "toggle"])
+            tooltip: I18n.tr("Increase contrast") + ": " + Theme.contrastLabel
+            onClicked: Quickshell.execDetached([Quickshell.env("HOME") + "/.local/share/wasdjy/bin/wasdjy-contrast", "cycle"])
         }
 
         // ── Audio ─────────────────────────────────────────────

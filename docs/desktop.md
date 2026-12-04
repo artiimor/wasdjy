@@ -181,8 +181,10 @@ Like macOS's *Increase contrast*: window borders in the text color, pure black/w
 secondary text and bar borders in Quickshell (windows and panels are always opaque), GTK/libadwaita high contrast, and slightly stronger colors in the
 terminals and Neovim. It works with any theme and both profiles.
 Toggle it from the **Increase Contrast** tile of the Control Center (Mac mode), the contrast button in the bar's Status
-drawer, next to Keep awake (Normal mode; Night light is inside the brightness popup), the Style menu, or with `wasdjy-contrast on|off|toggle` (no argument prints
-`on`/`off`). It's saved in `~/.local/state/increased-contrast`. Details in
+drawer, next to Keep awake (Normal mode; Night light is inside the brightness popup), the Style menu, or with `wasdjy-contrast on|ui|off|toggle|cycle` (no argument prints
+`on`/`ui`/`off`). There are two modes: everything, or **interface only** (`ui`): floating window borders,
+titlebars and Quickshell, leaving GTK apps, terminals, Neovim and tiled borders as without it. The buttons cycle
+off → everything → interface only. It's saved in `~/.local/state/increased-contrast`. Details in
 [`.config/themes/README.md`](../.config/themes/README.md#increase-contrast).
 
 ## Backgrounds

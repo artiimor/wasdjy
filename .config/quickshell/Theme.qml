@@ -78,7 +78,7 @@ Singleton {
     // Light look: mac-light, or a light theme in Normal Mode
     readonly property bool light: macLight || (!mac && themeLight)
 
-    // Increase contrast ("1" in ~/.local/state/increased-contrast; changed by
+    // Increase contrast ("1" or "ui" in ~/.local/state/increased-contrast; changed by
     // wasdjy-contrast): marked borders and lighter muted text.
     // The script writes the file with rename: FileView watches the folder
     FileView {
@@ -89,7 +89,10 @@ Singleton {
         watchChanges: true
         onFileChanged: reload()
     }
-    readonly property bool contrast: contrastFile.loaded && contrastFile.text().trim() === "1"
+    readonly property string contrastMode: contrastFile.loaded ? contrastFile.text().trim() : "0"
+    readonly property bool contrast: contrastMode === "1" || contrastMode === "ui"
+    readonly property string contrastLabel: contrastMode === "1" ? I18n.tr("On")
+        : contrastMode === "ui" ? I18n.tr("Interface only") : I18n.tr("Off")
 
     // Desktop-mode dock: auto-hides ("auto", default if missing) or always shown
     // ("always", reserving its space). Same file as macshell's Theme

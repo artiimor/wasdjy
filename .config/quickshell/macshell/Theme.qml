@@ -18,7 +18,7 @@ Singleton {
     readonly property bool light: _profile.loaded && _profile.text().trim() === "mac-light"
 
     // "Increase contrast" (like macOS accessibility): wasdjy-contrast
-    // writes "1" or "0" to the state file (with an atomic rename; if missing, off).
+    // writes "1", "ui" (interface only) or "0" to the state file (with an atomic rename; if missing, off).
     // With it, borders, dim text and layers are more marked.
     property FileView _contrast: FileView {
         path: Quickshell.env("HOME") + "/.local/state/increased-contrast"
@@ -27,7 +27,8 @@ Singleton {
         printErrors: false
         onFileChanged: reload()
     }
-    readonly property bool contrast: _contrast.loaded && _contrast.text().trim() === "1"
+    readonly property string contrastMode: _contrast.loaded ? _contrast.text().trim() : "0"
+    readonly property bool contrast: contrastMode === "1" || contrastMode === "ui"
 
     // Top bar: auto-hides like the Dock ("auto", default if missing) or always shown
     // ("always", reserving its space). Chosen in Appearance Settings

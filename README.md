@@ -122,7 +122,7 @@ profile menus and the cheatsheet are all the same Quickshell launcher in differe
   Ghostty, btop, fzf, GTK, Qt/KDE, fastfetch and running Neovim instances at once. 24 themes, 8 of them light.
 - **Monospace font picker** (**Super+T**, "Font" tab, `wasdjy-font`) for Ghostty and the Normal mode titlebars.
 - **Window gaps** (none, small or large: `wasdjy-gaps`) and **terminal font size** (`wasdjy-font --size`).
-- **Increase contrast** (`wasdjy-contrast`, Control Center tile in Mac mode, bar button in Normal mode): borders in the text color, purer text, GTK high contrast and stronger terminal/Neovim colors.
+- **Increase contrast** (`wasdjy-contrast`, Control Center tile in Mac mode, bar button in Normal mode): borders in the text color, purer text, GTK high contrast and stronger terminal/Neovim colors. Or *interface only*: floating window borders, titlebars and the shell.
 - **Per-theme backgrounds** (**Super+Ctrl+B**, `wasdjy-background`), remembered per theme.
 - **[First-run welcome](docs/desktop.md#first-run-welcome)**: theme and mode, language and keyboard layout, network and basic shortcuts on the first login.
 - **[System menu](#system-menu)**, like Omarchy's (**Super+M**): *Update*, *Doctor*, *Style ›*, *Welcome* and *Power ›*. In

@@ -436,7 +436,12 @@ FloatingWindow {
             Group {
                 LabelRow {
                     label: I18n.tr("Increase Contrast")
-                    Switch { on: Theme.contrast; onToggled: Sys.toggleContrast() }
+                    Segmented {
+                        options: [{ key: "off", label: I18n.tr("Off") }, { key: "on", label: I18n.tr("Everything") },
+                                  { key: "ui", label: I18n.tr("Interface only") }]
+                        current: Theme.contrastMode === "ui" ? "ui" : Theme.contrast ? "on" : "off"
+                        onPicked: key => Sys.setContrast(key)
+                    }
                 }
             }
         }

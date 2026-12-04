@@ -191,9 +191,10 @@ Singleton {
     // ── increase contrast ──
     // wasdjy-contrast (theme scripts) saves the state in a file that Theme watches:
     // here it's only launched, the state is Theme.contrast
-    function toggleContrast() {
+    // mode: "on", "ui", "off" or "cycle" (off -> on -> ui)
+    function setContrast(mode) {
         if (!contrastAct.running)
-            contrastAct.exec([Quickshell.env("HOME") + "/.local/share/wasdjy/bin/wasdjy-contrast", "toggle"]);
+            contrastAct.exec([Quickshell.env("HOME") + "/.local/share/wasdjy/bin/wasdjy-contrast", mode]);
     }
     Process { id: contrastAct }
 

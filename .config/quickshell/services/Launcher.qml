@@ -88,7 +88,7 @@ Singleton {
             { text: I18n.tr("Mode"), glyph: String.fromCodePoint(Theme.mac ? 0xF0035 : 0xF0379),
               sub: (Theme.mac ? I18n.tr("Mac mode") : I18n.tr("Normal mode")) + "  ›", data: "configs" },
             { text: I18n.tr("Increase contrast"), glyph: String.fromCodePoint(0xF0197),
-              sub: Theme.contrast ? I18n.tr("On") : I18n.tr("Off"), data: "contrast" },
+              sub: Theme.contrastLabel, data: "contrast" },
             { text: I18n.tr("Dock auto-hide"), glyph: String.fromCodePoint(0xF10A9),
               sub: Theme.dockAutohide ? I18n.tr("On") : I18n.tr("Off"), data: "dockAutohide" },
             { text: I18n.tr("Hide bar"), glyph: String.fromCodePoint(0xF10AB),
@@ -272,7 +272,7 @@ Singleton {
         } else if (m === "style" && item.data === "dockAutohide") {
             Theme.setDockAutohide(!Theme.dockAutohide);
         } else if (m === "style") {
-            Quickshell.execDetached([root.binDir + "/wasdjy-contrast", "toggle"]);
+            Quickshell.execDetached([root.binDir + "/wasdjy-contrast", "cycle"]);
         }
     }
 

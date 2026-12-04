@@ -18,8 +18,9 @@
 -- without macshell installed behave like "default".
 -- Used by autostart.lua, binds.lua, decorations.lua and desktopmode.lua
 --
--- CONTRAST: "Increase contrast" (`wasdjy-contrast on|off|toggle`, which
--- saves it in ~/.local/state/increased-contrast as "1" or "0" and runs `hyprctl reload`).
+-- CONTRAST: "Increase contrast" (`wasdjy-contrast on|ui|off`, which
+-- saves it in ~/.local/state/increased-contrast as "1", "ui" or "0" and runs `hyprctl reload`).
+-- CONTRAST_UI: "ui" (interface only), marked borders just on floating windows.
 -- decorations.lua uses it for borders in the text color, and desktopmode.lua
 -- for the hyprbars text and buttons
 --
@@ -50,5 +51,6 @@ end
 PROFILE = profile
 PROFILE_MAC = (profile == "mac" or profile == "mac-light") and exists(MACSHELL)
 PROFILE_LIGHT = PROFILE_MAC and profile == "mac-light"
-CONTRAST = readState("increased-contrast") == "1"
+CONTRAST_UI = readState("increased-contrast") == "ui"
+CONTRAST = CONTRAST_UI or readState("increased-contrast") == "1"
 GAPS = readState("gaps")

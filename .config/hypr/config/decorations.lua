@@ -71,14 +71,19 @@ end
 -- Increase contrast (CONTRAST, see profile.lua and wasdjy-contrast): the active
 -- border in the theme's text color and the inactive one too, at 60 %, so
 -- window outlines are always visible (the theme's inactive grey gets lost
--- on light backgrounds)
+-- on light backgrounds). With CONTRAST_UI only floating windows get them
 if CONTRAST then
-    hl.config({
-        general = {
-            col = {
-                active_border = THEME_FG,
-                inactive_border = THEME_FG:gsub("%x%x%)$", "99)"),
+    local inactive = THEME_FG:gsub("%x%x%)$", "99)")
+    if CONTRAST_UI then
+        hl.window_rule({ match = { float = true }, border_color = THEME_FG .. " " .. inactive })
+    else
+        hl.config({
+            general = {
+                col = {
+                    active_border = THEME_FG,
+                    inactive_border = inactive,
+                },
             },
-        },
-    })
+        })
+    end
 end

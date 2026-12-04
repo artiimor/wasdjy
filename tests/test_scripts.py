@@ -305,6 +305,9 @@ def test_contrast_set(home):
     run(home, "wasdjy-contrast", "off")
     assert read(home, state) == "0\n"
     assert run(home, "wasdjy-contrast", "no-existe", check=False).returncode != 0
+    for mode, value in (("on", "1\n"), ("ui", "ui\n"), ("off", "0\n")):  # cycle
+        run(home, "wasdjy-contrast", "cycle")
+        assert read(home, state) == value and run(home, "wasdjy-contrast").stdout == mode + "\n"
     # Without the switch: GTK high contrast, terminals, Neovim, hyprctl reload and notice
     run(home, "wasdjy-contrast", "on", reload=True)
     assert calls(home) == {"gsettings", "pkill", "nvim", "hyprctl", "notify-send"}
@@ -323,6 +326,8 @@ def test_contrast_terminals(home, theme):
     assert boosted["term"]["background"] in read(home, term)
     run(home, "wasdjy-theme", "--reapply")  # changing theme with the mode on keeps it
     assert boosted["term"]["background"] in read(home, term)
+    run(home, "wasdjy-contrast", "ui")  # interface only: terminals without it
+    assert read(home, term) == before and not nv.exists()
     run(home, "wasdjy-contrast", "off")
     assert read(home, term) == before and not nv.exists()
 

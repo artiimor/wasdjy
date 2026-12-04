@@ -102,8 +102,8 @@ ColumnLayout {
             icon: "contrast"
             on: Theme.contrast
             title: I18n.tr("Increase Contrast")
-            subtitle: Theme.contrast ? I18n.tr("On") : I18n.tr("Off")
-            onToggled: Sys.toggleContrast()
+            subtitle: Theme.contrastMode === "ui" ? I18n.tr("Interface only") : Theme.contrast ? I18n.tr("On") : I18n.tr("Off")
+            onToggled: Sys.setContrast("cycle")
         }
     }
 
