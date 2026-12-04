@@ -21,6 +21,17 @@ local function parse(line)
 	if q ~= "'" then
 		v = v:gsub("%$({?)([%a_][%w_]*)}?", function(_, name) return os.getenv(name) or "" end)
 	end
+	-- Each reload expands $PATH over the previous result: drop the repeated entries
+	if k == "PATH" then
+		local dirs, seen = {}, {}
+		for dir in v:gmatch("[^:]+") do
+			if not seen[dir] then
+				seen[dir] = true
+				table.insert(dirs, dir)
+			end
+		end
+		v = table.concat(dirs, ":")
+	end
 	return k, v
 end
 
