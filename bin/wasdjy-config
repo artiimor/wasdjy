@@ -72,8 +72,8 @@ sys.dont_write_bytecode = True  # no __pycache__ in lib/
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "lib"))
 # notify as notify_send: restart_shell() and apply() have a notify parameter (bool)
 from folders import icon_theme
-from themelib import (CONF, NO_RELOAD, PROFILE_STATE, current_theme, load_script,
-                      load_theme, notify as notify_send, run_quiet, saved_profile,
+from themelib import (CONF, MAC_PROFILES, NO_RELOAD, PROFILE_STATE, contrast_on, current_theme,
+                      load_script, load_theme, notify as notify_send, run_quiet, saved_profile,
                       theme_light, tr, write_atomic)
 
 MACSHELL = f"{CONF}/quickshell/macshell"
@@ -110,8 +110,6 @@ PROFILES = {
         "light": False,  # with a light theme, True (see settings())
     },
 }
-
-MAC_PROFILES = ("mac", "mac-light")
 
 # What the menu shows (Super+Shift+T): "mac" covers mac and mac-light
 MENU = (("mac", tr("Mac mode")), ("default", tr("Normal mode")))
@@ -319,6 +317,8 @@ def apply(name, notify=True):
                  "bar (install wasdjy again: install.sh, step 3)", MACSHELL, name), file=sys.stderr)
     write_state(name)
     write_files(name)
+    if contrast_on():  # in Mac Mode with a light theme the terminals differ
+        load_script("wasdjy-theme").refresh_terminals()
     restart_shell(name, notify)
 
 

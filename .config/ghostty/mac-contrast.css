@@ -1,0 +1,23 @@
+/* Increase contrast in Mac light mode (wasdjy-theme adds it to themes/current):
+   the tabs as a segmented pill with a black line under them, like macOS Terminal */
+toolbarview > .top-bar.raised { box-shadow: none; }
+toolbarview > .top-bar tabbar .box {
+    background-color: #ececec;
+    box-shadow: inset 0 -1px #000000;
+    padding: 4px 8px 6px;
+}
+/* the pinned tabs have another tabbox, empty here: no padding or it shows as a stripe */
+tabbar tabbox { min-height: 0; padding: 0; }
+tabbar scrolledwindow:not(.pinned) tabbox {
+    background-color: #d4d4d4;
+    border-radius: 99px;
+    padding: 1px;
+}
+tabbar tabbox > separator { opacity: 0; }
+tabbar tabbox > tabboxchild, tabbar tab { border-radius: 99px; }
+tabbar tab { min-height: 20px; padding: 1px 4px; }
+tabbar tab:selected, tabbar tab:selected:hover, tabbar tab:selected:active {
+    background-color: #ffffff;
+    box-shadow: inset 0 0 0 1px #000000;
+}
+tabbar tab:selected label { font-weight: bold; }

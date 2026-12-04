@@ -25,7 +25,8 @@
 #   Neovim       nvim and lazyvim: "tema" colorscheme (nvim/colors/tema.lua, mini.hues
 #                with ui.bg/ui.fg and nvimColors.syn); open ones, through their socket
 #   Contrast     with wasdjy-contrast on, terminals and Neovim get the colors
-#                with more contrast (themelib.boost_contrast)
+#                with more contrast (themelib.boost_contrast); in mac-light Ghostty
+#                also gets ghostty/mac-contrast.css (tabs)
 #   Background   Quickshell asks wasdjy-background for it on reload  (instantly)
 #
 # Light themes: "light": true in theme.json (without it, dark). When the theme changes
@@ -49,8 +50,8 @@ sys.dont_write_bytecode = True  # no __pycache__ in lib/
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "lib"))
 from themelib import (BIN, CONF, CONTRAST_THEME, CURRENT, HOME, NO_RELOAD, QUIET, THEMES,
                       boost_contrast, contrast_on, current_theme, list_themes, load_script,
-                      load_theme, mix, notify, qs_theme_reload, reload_terminals, rgb,
-                      run_quiet, saved_profile, tr, write, write_atomic)
+                      load_theme, mac_light, mix, notify, qs_theme_reload, reload_terminals,
+                      rgb, run_quiet, saved_profile, tr, write, write_atomic)
 
 HEADER = "Generado por wasdjy-theme a partir de themes/{}/theme.json: no editar"
 
@@ -180,6 +181,7 @@ def write_gtk_css(head, pairs):
 def gen_ghostty(name, t):
     term = t["term"]
     pal = "\n".join(f"palette = {i}={c}" for i, c in enumerate(term["colors"]))
+    css = f"gtk-custom-css = {CONF}/ghostty/mac-contrast.css\n" if contrast_on() and mac_light(t) else ""
     write(f"{CONF}/ghostty/themes/current", f"""# {HEADER.format(name)}
 {pal}
 background = {term["background"]}
@@ -188,7 +190,7 @@ cursor-color = {term["cursor"]}
 cursor-text = {term["background"]}
 selection-background = {term["selection_background"]}
 selection-foreground = {term["selection_foreground"]}
-""")
+{css}""")
 
 
 def gen_qt(name, t):
@@ -289,6 +291,17 @@ def gen_terminals(name, t):
         os.remove(CONTRAST_THEME)
     for gen in TERMINAL_GENERATORS:
         gen(name, tt)
+
+
+def refresh_terminals():
+    # Regenerates only the terminal colors of the current theme and notifies the open ones:
+    # for what changes them without changing theme (wasdjy-contrast, wasdjy-config)
+    name = current_theme()
+    if name:
+        t = load_theme(name)
+        gen_terminals(name, t)
+        reload_terminals()
+        reload_nvim(t)
 
 
 # ── Notify the programs that are already open ─────────────

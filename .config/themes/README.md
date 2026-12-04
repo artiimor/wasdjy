@@ -77,6 +77,12 @@ against that background is nudged just enough to reach it (`boost_contrast()` in
 `themelib.py`). wasdjy-theme writes the boosted theme to
 `~/.local/state/increased-contrast.json`, which Neovim reads instead of the theme's
 `theme.json`. Ghostty and open Neovims change at once; btop and fzf when reopened.
+
+In **mac-light** (Mac mode with a light theme) it looks like macOS Terminal: pure white terminal
+background, the Ghostty tabs as a segmented pill with a black line under them
+(`ghostty/mac-contrast.css`, added to the generated Ghostty theme; only in the `on` mode), and the
+hyprbars of every floating window with a bold title next to the buttons, which turn dark grey
+(`on` and `ui`).
 Toggle it from the **Increase Contrast** tile of the Control Center (Mac mode), the
 contrast button of the bar next to Night light and Keep awake (Normal mode), or with
 `wasdjy-contrast on|off|toggle` (`wasdjy-contrast` alone prints `on` or `off`). It's saved in

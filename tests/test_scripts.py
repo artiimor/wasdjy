@@ -332,6 +332,27 @@ def test_contrast_terminals(home, theme):
     assert read(home, term) == before and not nv.exists()
 
 
+def test_contrast_mac_light(home):
+    # Only in Mac Mode with a light theme: white terminal background and the tabs css,
+    # following theme and profile changes
+    term = ".config/ghostty/themes/current"
+    mac_look = lambda: ("background = #ffffff\n" in read(home, term),
+                        "ghostty/mac-contrast.css" in read(home, term))
+    run(home, "wasdjy-config", "mac")
+    run(home, "wasdjy-theme", DARK[0])
+    run(home, "wasdjy-contrast", "on")
+    assert mac_look() == (False, False)
+    run(home, "wasdjy-theme", "terminal-clasico")  # dark to light, still saved as "mac"
+    assert mac_look() == (True, True)
+    run(home, "wasdjy-config", "default")  # Normal Mode: no css nor pure white
+    assert mac_look() == (False, False)
+    run(home, "wasdjy-config", "mac")
+    assert mac_look() == (True, True)
+    for mode in ("ui", "off"):
+        run(home, "wasdjy-contrast", mode)
+        assert not mac_look()[1]
+
+
 # ── wasdjy-background ───────────────────────────────────────────
 
 def test_background_set(home):

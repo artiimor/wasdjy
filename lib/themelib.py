@@ -21,6 +21,7 @@ CONF = f"{HOME}/.config"
 THEMES = f"{CONF}/themes"
 CURRENT = f"{THEMES}/current"
 PROFILE_STATE = f"{HOME}/.local/state/desktop-profile"  # written by wasdjy-config
+MAC_PROFILES = ("mac", "mac-light")
 
 QUIET = dict(stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
@@ -134,9 +135,15 @@ def _legible(c, bg, ink):
     return mix(c, ink, k)
 
 
+def mac_light(t):
+    # Mac Mode with a light theme. The theme decides the lightness: on a theme change
+    # wasdjy-config writes "mac" or "mac-light" after the terminal colors are generated
+    return bool(t.get("light")) and saved_profile() in MAC_PROFILES
+
+
 def boost_contrast(t):
     # Copy of the theme with a darker terminal background (lighter in light
-    # themes), stronger text and every ANSI, Neovim syntax and ui text
+    # themes, pure white in mac-light), stronger text and every ANSI, Neovim syntax and ui text
     # color with minimum contrast against that background. The ones already readable don't change.
     # colors[0], [7] and [15] aren't touched: each palette's ANSI black and whites
     # (in light ones, some are the background color on purpose).
@@ -144,7 +151,7 @@ def boost_contrast(t):
     light = bool(t.get("light"))
     edge, ink = ("#ffffff", "#000000") if light else ("#000000", "#ffffff")
     term = t["term"]
-    bg = term["background"] = mix(term["background"], edge, CONTRAST_BG)
+    bg = term["background"] = edge if mac_light(t) else mix(term["background"], edge, CONTRAST_BG)
     term["foreground"] = mix(term["foreground"], ink, CONTRAST_FG)
     term["colors"] = [c if i in (0, 7, 15) else _legible(c, bg, ink) for i, c in enumerate(term["colors"])]
     ui = t.get("ui", {})

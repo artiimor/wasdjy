@@ -21,7 +21,8 @@
 # Terminals (Ghostty, btop, fzf) and Neovim raise the contrast of their colors:
 # wasdjy-theme regenerates them with themelib.boost_contrast() and Neovim applies it on its own when
 # reading the theme (nvim/lua/tema/theme.lua). Ghostty and Neovim, instantly; btop and
-# fzf, when opened.
+# fzf, when opened. In mac-light the terminal background is pure white, the Ghostty tabs
+# get their own style and the hyprbars a bold title on the left and dark grey buttons.
 #
 # It also sets org.gnome.desktop.a11y.interface high-contrast, which the portal
 # (xdg-desktop-portal-gtk) publishes as org.freedesktop.appearance contrast:
@@ -32,8 +33,8 @@ import sys
 
 sys.dont_write_bytecode = True  # no __pycache__ in lib/
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "lib"))
-from themelib import (CONTRAST_STATE as STATE, current_theme, load_script, load_theme,
-                      notify, read_state, reload_terminals, run_quiet, tr, write_atomic)
+from themelib import (CONTRAST_STATE as STATE, load_script, notify, read_state, run_quiet,
+                      tr, write_atomic)
 
 
 VALUES = {"on": "1", "ui": "ui", "off": "0"}  # mode -> what is saved in STATE
@@ -50,13 +51,7 @@ def apply(mode):
     write_atomic(STATE, VALUES[mode] + "\n")
     run_quiet(["gsettings", "set", "org.gnome.desktop.a11y.interface", "high-contrast",
                "true" if on else "false"])
-    name = current_theme()
-    if name:
-        theme_set = load_script("wasdjy-theme")
-        t = load_theme(name)
-        theme_set.gen_terminals(name, t)
-        reload_terminals()
-        theme_set.reload_nvim(t)
+    load_script("wasdjy-theme").refresh_terminals()
     if os.environ.get("HYPRLAND_INSTANCE_SIGNATURE"):
         run_quiet(["hyprctl", "reload"])
     notify(tr("Increase contrast"), tr("Increase contrast"),

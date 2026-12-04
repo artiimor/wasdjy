@@ -180,6 +180,8 @@ It applies at once, to both profiles, and is saved in `~/.local/state/gaps`. Gap
 Like macOS's *Increase contrast*: window borders in the text color, pure black/white titlebar text, more marked
 secondary text and bar borders in Quickshell (windows and panels are always opaque), GTK/libadwaita high contrast, and slightly stronger colors in the
 terminals and Neovim. It works with any theme and both profiles.
+In Mac mode with a light theme it also gets a macOS Terminal look: pure white terminal, segmented
+Ghostty tabs, and bold left-aligned titles with dark grey buttons on every titlebar.
 Toggle it from the **Increase Contrast** tile of the Control Center (Mac mode), the contrast button in the bar's Status
 drawer, next to Keep awake (Normal mode; Night light is inside the brightness popup), the Style menu, or with `wasdjy-contrast on|ui|off|toggle|cycle` (no argument prints
 `on`/`ui`/`off`). There are two modes: everything, or **interface only** (`ui`): floating window borders,

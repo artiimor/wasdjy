@@ -453,6 +453,8 @@ end
 if hl.plugin.hyprbars then
 	local BAR_TEXT = CONTRAST and (PROFILE_LIGHT and "rgba(000000ff)" or PROFILE_MAC and "rgba(ffffffff)")
 		or PROFILE_LIGHT and "rgba(1d1d1fff)" or PROFILE_MAC and "rgba(e1e1e1ff)" or THEME_FG or "rgba(d9d6e6ff)"
+	-- Increase contrast in mac-light, like macOS Terminal: bold title next to dark grey buttons
+	local LIGHT_CONTRAST = CONTRAST and PROFILE_LIGHT
 	hl.config({
 		plugin = {
 			hyprbars = {
@@ -469,7 +471,8 @@ if hl.plugin.hyprbars then
 				},
 				bar_text_font = PROFILE_MAC and "Noto Sans" or barFont(),
 				bar_text_size = PROFILE_MAC and 10 or 11,
-				bar_text_align = "center",
+				bar_text_weight = LIGHT_CONTRAST and 700 or 400,
+				bar_text_align = LIGHT_CONTRAST and "left" or "center",
 				bar_padding = PROFILE_MAC and 16 or 10,
 				bar_button_padding = PROFILE_MAC and 10 or 8,
 				-- mac: buttons on the left, a dot that turns into its symbol on hover (hover_icon),
@@ -494,8 +497,8 @@ if hl.plugin.hyprbars then
 	local CLOSE = [[hyprctl dispatch 'hl.dsp.window.close()']]
 	local MINIMIZE = "hyprctl dispatch 'hl.dsp.window.move({ workspace = \"" .. MINIMIZED .. "\", follow = false })'"
 	if PROFILE_MAC then
-		local BUTTON_BG = PROFILE_LIGHT and "rgba(aeaeb2ff)" or "rgba(8e8e93ff)"
-		local BUTTON_FG = PROFILE_LIGHT and "rgba(3a3a3ccc)" or "rgba(2c2c2ecc)"
+		local BUTTON_BG = LIGHT_CONTRAST and "rgba(4d4d4fff)" or PROFILE_LIGHT and "rgba(aeaeb2ff)" or "rgba(8e8e93ff)"
+		local BUTTON_FG = LIGHT_CONTRAST and "rgba(ffffffee)" or PROFILE_LIGHT and "rgba(3a3a3ccc)" or "rgba(2c2c2ecc)"
 		-- Left-aligned buttons are added left to right: close, minimize, maximize
 		for _, button in ipairs({ { "×", CLOSE }, { "–", MINIMIZE }, { "+", MAXIMIZE } }) do
 			hl.plugin.hyprbars.add_button({ bg_color = BUTTON_BG, fg_color = BUTTON_FG, size = 12, icon = "·", hover_icon = button[1], action = button[2] })
