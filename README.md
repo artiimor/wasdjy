@@ -294,8 +294,8 @@ keeping the keys and the `%1`, `%2`… placeholders:
 - [apple_cursor](https://github.com/ful1e5/apple_cursor) (macOS cursor), packaged as `wasdjy-cursor`.
 - Papirus icons, Breeze and adw-gtk3 come from the distribution packages.
 - [mini.nvim](https://github.com/nvim-mini/mini.nvim) for the default Neovim setup and [LazyVim](https://www.lazyvim.org) for `lazyvim`.
-- Pepe the Frog is a character created by Matt Furie. The wallpapers in `.config/backgrounds/` and the ASCII art in
-  `.config/fastfetch/` are derived from Pepe images by the scripts in those folders.
+- Pepe the Frog is a character created by Matt Furie. The wallpapers in `.config/backgrounds/` and `.config/themes/*/backgrounds/` and the ASCII art in
+  `.config/fastfetch/` are derived from Pepe images.
 - The web app icons in `.local/share/applications/icons/` are trademarks of their respective owners (Proton, WhatsApp, YouTube).
 
 This repo doesn't currently include a license file. Third-party assets belong to their respective owners.

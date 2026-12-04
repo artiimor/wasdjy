@@ -333,6 +333,7 @@ def test_background_set(home):
     name = DARK[0]
     run(home, "wasdjy-theme", name)
     d = home / ".config/themes" / name / "backgrounds"
+    shutil.rmtree(d, ignore_errors=True)  # only the files of this test
     d.mkdir()
     for f in ("b.png", "a.jpg", "notas.txt"):
         (d / f).touch()
