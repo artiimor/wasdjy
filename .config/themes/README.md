@@ -92,7 +92,7 @@ script does it) and Quickshell watches the file.
 ## Light themes
 
 `catppuccin-latte`, `rose-pine-dawn`, `snow`, `terminal-clasico`, `flexoki-light`, `lupine`, `white` and `mac-claro-contraste` (the default on new installs) are light (`"light": true`), with the 16
-ANSI colors of their original palettes (`snow`, all grays; `terminal-clasico`, Terminal.app "Basic" with Vim's `default` syntax; `flexoki-light`, `lupine` and `white`, Omarchy's palettes, MIT; `mac-claro-contraste`, high contrast: every text and syntax color reads at 4.5:1 or more). In light themes wasdjy-theme doesn't use
+ANSI colors of their original palettes (`snow`, all grays; `terminal-clasico`, Terminal.app "Basic" with Vim's `default` syntax, darkened to read on its window-grey background; `flexoki-light`, `lupine` and `white`, Omarchy's palettes, MIT; `mac-claro-contraste`, high contrast: every text and syntax color reads at 4.5:1 or more). In light themes wasdjy-theme doesn't use
 `colors[0]`/`colors[15]` for the selected row of fzf and btop (it uses
 `term.selection_background` and `ui.fg`) nor for Qt's bevels (it computes them
 from the buttons); dark themes are unchanged. Open Neovims get

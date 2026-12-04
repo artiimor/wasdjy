@@ -2,10 +2,10 @@
   "name": "Snow",
   "light": true,
   "ui": {
-    "bg": "#d3d3d3",
-    "surface": "#e0e0e0",
+    "bg": "#e0e0e0",
+    "surface": "#d3d3d3",
     "fg": "#1e1e1e",
-    "muted": "#7a7a7a",
+    "muted": "#5b5b5b",
     "accent": "#2a2a2a",
     "accent2": "#555555",
     "accentDim": "#b0b0b0",
@@ -79,7 +79,7 @@
       "type": "#262626",
       "regex": "#4a4a4a",
       "punct": "#8a8a8a",
-      "comment": "#a0a0a0",
+      "comment": "#636363",
       "special1": "#4a4a4a",
       "special2": "#2a2a2a",
       "special3": "#7a7a7a"
