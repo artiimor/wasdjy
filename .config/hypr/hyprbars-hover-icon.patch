@@ -40,10 +40,10 @@ index 5faffe6..2ada119 100644
 +        ensureTex(button.icon, button.iconTex, button.m_fIconScale);
 +        ensureTex(button.hoverIcon, button.hoverIconTex, button.m_fHoverIconScale);
 +
-+        // with hover_icon: icon at rest, hover_icon while the cursor is over the buttons
++        // with hover_icon: icon at rest, hover_icon while the cursor is over that button
 +        const bool HASHOVERICON = !button.hoverIcon.empty();
 +        const bool GROUPHOVERED = m_iButtonHoverState > 0;
-+        const auto TEX          = HASHOVERICON && GROUPHOVERED ? button.hoverIconTex : button.iconTex;
++        const auto TEX          = HASHOVERICON && (m_iButtonHoverState & (1 << i)) ? button.hoverIconTex : button.iconTex;
 +        const bool SHOWICON     = HASHOVERICON || !ICONONHOVER || GROUPHOVERED;
 +
 +        if (!TEX || TEX->m_texID == 0) {
@@ -74,7 +74,7 @@ index 0a09a3b..bf2d706 100644
      std::string          icon    = "";
      SP<Render::ITexture> iconTex;
      std::optional<float> m_fIconScale;
-+    // optional: icon shown while the cursor is over the buttons (icon is shown otherwise)
++    // optional: icon shown while the cursor is over this button (icon is shown otherwise)
 +    std::string          hoverIcon = "";
 +    SP<Render::ITexture> hoverIconTex;
 +    std::optional<float> m_fHoverIconScale;
