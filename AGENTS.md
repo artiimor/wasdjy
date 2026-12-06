@@ -12,8 +12,8 @@ Piezas principales:
 |---|---|
 | `.config/hypr/` | Hyprland con config en **Lua** (`hyprland.lua` + `config/*.lua`) y parches locales de hyprbars (`hyprbars-*.patch`) |
 | `.config/quickshell/` | Barra, lanzador, notificaciones y bloqueo (QML). `Theme.qml` es el singleton de estilo. `macshell/`: barra y Spotlight del Modo Mac |
-| `bin/` | Scripts `wasdjy-theme`, `wasdjy-config`, `wasdjy-background`, `wasdjy-font` (fuente y tamaño de la terminal), `wasdjy-contrast`, `wasdjy-gaps` (huecos entre ventanas), `wasdjy-welcome` (backend del asistente de primer arranque) (Python) y `wasdjy-screenshot` (captura de una zona, Super+Shift+P), `wasdjy-update`, `wasdjy-migrate`, `wasdjy-doctor` (comprueba la instalación y ofrece arreglar paquetes, servicios, migraciones y Quickshell; `--yes` sin preguntar), `wasdjy-refresh` (restaura una app de `~/.config`) (bash), en el `PATH` |
-| `lib/` | `themelib.py` (librería común de `bin/`) y sus traducciones `i18n/`; `wasdjy.sh` (`t`, `ask`, `step`…, `KEEP`, `copy_tree`, `fix_home`, `aur_install`, `repo_setup` de los scripts bash); `packages.sh` (listas de paquetes de `install.sh`, `wasdjy-doctor` y el metapaquete) |
+| `bin/` | Scripts `wasdjy-theme`, `wasdjy-config`, `wasdjy-background`, `wasdjy-font` (fuente y tamaño de la terminal), `wasdjy-contrast`, `wasdjy-gaps` (huecos entre ventanas), `wasdjy-welcome` (backend del asistente de primer arranque) (Python) y `wasdjy-screenshot` (captura de una zona, Super+Shift+P), `wasdjy-update`, `wasdjy-migrate`, `wasdjy-doctor` (comprueba la instalación y ofrece arreglar paquetes, servicios, migraciones y Quickshell; `--yes` sin preguntar), `wasdjy-refresh` (restaura una app de `~/.config`), `wasdjy-apps` (instalador de apps opcionales con fzf; su lista, en el propio script) (bash), en el `PATH` |
+| `lib/` | `themelib.py` (librería común de `bin/`) y sus traducciones `i18n/`; `wasdjy.sh` (`t`, `tl`, `ask`, `step`…, `KEEP`, `copy_tree`, `fix_home`, `aur_install`, `repo_setup` de los scripts bash); `packages.sh` (listas de paquetes de `install.sh`, `wasdjy-doctor` y el metapaquete) |
 | `pkg/` | Repo pacman propio `[wasdjy]`: PKGBUILDs que compila la CI (`.github/workflows/packages.yml`) y su clave `wasdjy.gpg` |
 | `migrations/` | Migraciones: scripts que se ejecutan una vez por máquina (ver su `README.md`) |
 | `.config/themes/` | Temas de color (`<tema>/theme.json`, `current`): solo datos |
@@ -102,7 +102,7 @@ Piezas principales:
   si aparecen antes en Modo Mac, le roban el servidor de notificaciones a macshell.
 - Datos compartidos en `services/` (Audio, Player, Battery, Net…). Las órdenes a Hyprland van por
   `Hypr.dispatch("hl.dsp.…")`, no con `hyprctl` a mano.
-- Menú de sistema: modo `menu` de `services/Launcher.qml` (Update, Doctor, Style, Layout, Welcome, Power; Super+M y botón ⏻ de
+- Menú de sistema: modo `menu` de `services/Launcher.qml` (Update, Doctor, Install apps, Style, Layout, Welcome, Power; Super+M y botón ⏻ de
   `modules/Status.qml`). En Modo Mac, el popup "System" de la barra (`macshell/SystemPanel.qml`).
 - Asistente de primer arranque (`modules/WelcomeWindow.qml` + `services/Welcome.qml`; tema y modo, idioma y teclado, red, atajos; issue #11): sale mientras no exista `~/.local/state/wasdjy/welcome`
   (instalación nueva; la migración `20261129-welcome` lo crea en las existentes). Datos y escritura con `wasdjy-welcome`.
@@ -123,7 +123,7 @@ Piezas principales:
 - Los textos visibles se escriben en inglés y se traducen con `i18n/<idioma>.json` (JSON plano
   inglés → traducción, marcadores `%1`, `%2`…). Idioma: LC_ALL > LC_MESSAGES > LANG.
 - Quickshell: `I18n.tr()` en `I18n.qml` (raíz y macshell, dos copias idénticas, cada una con su `i18n/`).
-  Scripts: `tr()` de `themelib.py` y, en bash, `themelib.py tr "Text %1" arg` (`lib/i18n/`).
+  Scripts: `tr()` de `themelib.py` y, en bash, `themelib.py tr "Text %1" arg` (`lib/i18n/`; `t`, y `tl` para varios textos de una vez).
   Las descripciones de los binds van en inglés y las traduce el Launcher.
 - Fechas: nombres y formato de `Qt.locale()` (LC_TIME); `I18n.dateFormat()` saca el formato sin año del del locale.
 - No se traduce lo que lee otro programa (títulos de ventana de las reglas, claves de `--list`, `class` del JSON).
