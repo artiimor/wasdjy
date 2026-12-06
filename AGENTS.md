@@ -150,7 +150,11 @@ Piezas principales:
   Lo mismo con los de usuario, plantillas que se cargan al final: `hypr/config/user.lua`, `ghostty/user.ghostty` y `nvim/lua/user.lua`.
 - `hyprbars.so` está cargado por Hyprland: nunca sobrescribirlo en su sitio (pacman ya instala a un nombre temporal y renombra).
 - No cambiar el tema, el perfil ni las ventanas del usuario para probar. Usar un `HOME` temporal.
-- No hacer commit ni push sin que lo pida el usuario.
+- No hacer commit ni push sin que lo pida el usuario, salvo el caso de abajo.
+- **Cambios hechos a mano por el usuario**: si dice qué ha cambiado en `~/.config` (o `~/.local`) y que lo suba,
+  se copia ese archivo al repo con la misma ruta (`~/.config/x` → `.config/x`), se comprueba que no lleve datos
+  personales (paso de seguridad del revisor) y se hace commit + push, sin más preguntas. Solo se copia lo que el
+  usuario indica; no se busca qué más difiere entre `~` y el repo (casi todo son archivos generados).
 - **Pocos commits**: un cambio o funcionalidad entera va en un solo commit, con todo lo suyo
   (código, `install.sh`, README, docs, tests). Nada de trocearlo en commits pequeños por
   archivo, paso o arreglo; los retoques de algo aún sin subir se suman a su commit.
