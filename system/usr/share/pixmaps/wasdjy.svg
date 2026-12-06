@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1248" height="1248" viewBox="0 0 1248 1248">
+<rect x="155" y="156" width="938" height="920" rx="120" fill="none" stroke="#00EFEF" stroke-width="16"/>
+<g fill="#fff">
+<path id="arm" d="M270 352 H350 Q375 352 389 376 L496 575 L440 655 Z"/>
+<use href="#arm" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#arm" transform="translate(1248 0) scale(-1 1)"/>
+<path d="M448 667 L607 439 Q624 417 641 439 L800 667 H726 Q704 667 691 647 L637 570 Q624 552 611 570 L557 647 Q544 667 522 667 Z"/>
+</g>
+<g fill="#00EFEF">
+<path d="M470 310 H778 Q799 310 787 334 L709 454 Q697 474 682 455 L645 410 Q624 388 603 410 L566 455 Q551 474 539 454 L461 334 Q449 310 470 310 Z"/>
+<path id="tip" d="M454 683 H554 L515 754 Q504 774 493 754 Z"/>
+<use xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#tip" transform="translate(1248 0) scale(-1 1)"/>
+</g>
+<g fill="#fff" transform="translate(0 838)">
+<path d="M297 0 H321 L342 51 L365 0 H386 L409 51 L430 0 H454 L420 76 H398 L375 25 L352 76 H330 Z"/>
+<path fill-rule="evenodd" d="M445 76 L487 0 H512 L554 76 H530 L522 61 H477 L469 76 Z M486 45 H513 L499.5 19 Z"/>
+<path d="M642 0 H587 C551 0 551 46 587 46 H615 C630 46 630 60 615 60 H562 V76 H619 C656 76 656 30 619 30 H590 C577 30 577 16 590 16 H642 Z"/>
+<path fill-rule="evenodd" d="M663 0 H715 C775 0 775 76 715 76 H663 Z M685 18 V58 H714 C745 58 745 18 714 18 Z"/>
+<path d="M817 0 H839 V48 Q839 76 810 76 H768 V58 H804 Q817 58 817 45 Z"/>
+<path d="M851 0 H877 L902 30 L927 0 H953 L913 47 V76 H891 V47 Z"/>
+</g></svg>

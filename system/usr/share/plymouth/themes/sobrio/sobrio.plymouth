@@ -1,6 +1,6 @@
 [Plymouth Theme]
 Name=Sobrio
-Description=Gris neutro y sobrio: fondo liso, spinner gris, sin logos
+Description=Gris neutro y sobrio: fondo liso, spinner gris, con el logo de wasdjy como marca de agua
 ModuleName=two-step
 
 [two-step]

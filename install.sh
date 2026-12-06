@@ -510,6 +510,27 @@ if ask "$(t "Plymouth boot theme \"sobrio\" (neutral grey)?")"; then
 	fi
 fi
 
+# Limine: logo as wallpaper and own branding, in a block of limine.conf delimited by markers
+# (re-runnable). The entries are left alone: limine-entry-tool only touches those.
+if command -v limine &>/dev/null && ask "$(t "Limine boot menu with the wasdjy logo?")"; then
+	ESP="$(sed -n 's/^ESP_PATH="\(.*\)"/\1/p' /etc/default/limine 2>/dev/null | tail -1)"
+	ESP="${ESP:-/boot}"
+	if sudo test -f "$ESP/limine.conf"; then
+		backup_sys "$ESP/limine.conf"
+		sudo install -Dm644 "$S/usr/share/backgrounds/limine.png" "$ESP/wasdjy.png"
+		tmp="$(mktemp)"
+		sudo sed '/^# wasdjy begin$/,/^# wasdjy end$/d' "$ESP/limine.conf" >"$tmp"
+		{
+			printf '# wasdjy begin\nwallpaper: boot():/wasdjy.png\nwallpaper_style: centered\nbackdrop: 000000\n'
+			printf 'interface_branding: wasdjy\ninterface_branding_color: 6\n# wasdjy end\n'
+			cat "$tmp"
+		} | sudo tee "$ESP/limine.conf" >/dev/null
+		rm -f "$tmp"
+	else
+		warn "$(t "could not find %1" "$ESP/limine.conf")"
+	fi
+fi
+
 # keyd: thinkpad.conf is for the ThinkPad internal keyboard. Detected via DMI: on a
 # ThinkPad the default answer is yes; on other machines it's no (also with --yes).
 # hypr/config/keyd.lua only changes keyd if /etc/keyd/thinkpad.conf exists.

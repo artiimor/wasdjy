@@ -61,6 +61,8 @@
   "Normal mode": "Modo normal",
   "Off": "Desactivado",
   "On": "Activado",
+  "Limine boot menu with the wasdjy logo?": "¿Menú de arranque Limine con el logo de wasdjy?",
+  "could not find %1": "no se encontró %1",
   "Plymouth boot theme \"sobrio\" (neutral grey)?": "¿Tema de arranque Plymouth \"sobrio\" (gris neutro)?",
   "Power saver profile on battery and balanced when plugged in?": "¿Perfil de ahorro con batería y equilibrado al enchufar?",
   "Reduce RAM use (huge pages on request, smaller GPU page pool)?": "¿Reducir el uso de RAM (huge pages solo a petición, reserva de páginas de la GPU más pequeña)?",
