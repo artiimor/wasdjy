@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 # ASCII-art wasdjy logo for fastfetch (logo.txt), made from the SVG in system/usr/share/pixmaps.
-# Uses half blocks (▀▄█) in 24-bit color: white = the W, cyan = the accents.
-# Usage: python3 logo.py [px-per-column]   (needs rsvg-convert; default 14)
+# 24-bit color: white = the W, cyan = the accents. Two styles:
+#   ascii: density ramp  .:-=+*#%@  by coverage of each cell
+#   blocks (default): half blocks ▀▄█ (finer, but not really ASCII)
+# Usage: python3 logo.py [ascii|blocks] [px-per-column]   (needs rsvg-convert)
 import os, re, struct, subprocess, sys, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SVG = os.path.join(HERE, "../../system/usr/share/pixmaps/wasdjy.svg")
-CELL = int(sys.argv[1]) if len(sys.argv) > 1 else 14
+STYLE = sys.argv[1] if len(sys.argv) > 1 else "blocks"
+CELL = int(sys.argv[2]) if len(sys.argv) > 2 else (12 if STYLE == "ascii" else 14)
 SIZE = 1248
 
 
@@ -65,10 +68,32 @@ def block(x0, y0):
 # Without the frame or the name: just the emblem (y 340..790 of the 1248 canvas)
 X0, X1, Y0, Y1 = 250, 1000, 340, 790
 COL = {"w": "255;255;255", "c": "0;239;239"}
+RAMP = " .:-=+*#%@"
+
+
+def cell(x0, y0):
+    """(char, color) of a CELL x 2*CELL block: ramp by coverage, color by dominant."""
+    n = {"w": 0, "c": 0}
+    for y in range(y0, min(y0 + CELL * 2, h)):
+        for x in range(x0, min(x0 + CELL, w)):
+            r, g, b, a = px(x, y)
+            if a > 128:
+                n["w" if r > 128 else "c"] += 1
+    t = n["w"] + n["c"]
+    cov = t / (CELL * CELL * 2)
+    if cov < 0.08:
+        return " ", None
+    return RAMP[min(len(RAMP) - 1, 1 + int(cov * (len(RAMP) - 1)))], ("w" if n["w"] >= n["c"] else "c")
+
+
 lines = []
 for y in range(Y0, Y1, CELL * 2):
     out = ""
-    for x in range(X0, X1, CELL):
+    if STYLE == "ascii":
+        for x in range(X0, X1, CELL):
+            ch, col = cell(x, y)
+            out += ch if col is None else f"\x1b[38;2;{COL[col]}m{ch}"
+    for x in (range(X0, X1, CELL) if STYLE != "ascii" else ()):
         top, bot = block(x, y), block(x, y + CELL)
         if top is None and bot is None:
             out += " "
