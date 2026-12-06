@@ -1,0 +1,295 @@
+<!DOCTYPE html><meta charset=utf-8><title>Guía de hyprbars (wasdjy)</title><style>body{max-width:960px;margin:2em auto;padding:0 1em;font:16px/1.5 sans-serif;background:#1e1e2e;color:#cdd6f4}img{max-width:100%;border-radius:8px}table{border-collapse:collapse}td,th{border:1px solid #45475a;padding:4px 8px}code{background:#313244;padding:1px 4px;border-radius:4px}pre{background:#181825;padding:12px;overflow:auto;border-radius:8px}pre code{background:none}</style><h1>Guía de hyprbars (wasdjy)</h1>
+<p><strong>hyprbars</strong> es el plugin de Hyprland que dibuja la barra de título de cada ventana flotante (botones de cerrar, minimizar y maximizar, y el título). Es el de <code>hyprwm/hyprland-plugins</code> con <strong>4 parches locales</strong>, empaquetado como <code>wasdjy-hyprbars</code>.</p>
+<p>Guías relacionadas: <code>GUIA.md</code> (Hyprland), <code>../quickshell/GUIA.md</code> y <code>../quickshell/macshell/GUIA.md</code>.</p>
+<hr>
+<h2>1. Mapa rápido (¿dónde toco para…?)</h2>
+<table>
+<thead>
+<tr>
+<th>Quiero…</th>
+<th>Dónde</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cambiar colores, altura o fuente de la barra</td>
+<td><code>config/desktopmode.lua</code>, bloque <code>hl.config({ plugin = { hyprbars = {…} } })</code></td>
+</tr>
+<tr>
+<td>Cambiar o añadir botones</td>
+<td><code>config/desktopmode.lua</code>, llamadas a <code>hl.plugin.hyprbars.add_button</code></td>
+</tr>
+<tr>
+<td>Cambiar la fuente en Modo Normal</td>
+<td><code>wasdjy-font</code> (escribe <code>hypr/font.conf</code>)</td>
+</tr>
+<tr>
+<td>Quitar la barra a una ventana</td>
+<td><code>hl.window_rule({ match = {…}, [&quot;hyprbars:no_bar&quot;] = true })</code></td>
+</tr>
+<tr>
+<td>Modificar el plugin (C++)</td>
+<td>un <code>hyprbars-*.patch</code> de esta carpeta</td>
+</tr>
+<tr>
+<td>Reconstruir el plugin</td>
+<td><code>pkg/wasdjy-hyprbars/PKGBUILD</code> (lo hace la CI)</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2>2. Cómo se carga</h2>
+<p>En <code>config/desktopmode.lua</code>, al final:</p>
+<ol>
+<li>Busca <code>/usr/lib/wasdjy/hyprbars.so</code> (el paquete). Si no existe, <code>~/.local/lib/hyprland/hyprbars.so</code> (compilación manual antigua).</li>
+<li><code>hl.plugin.load(HYPRBARS)</code> si existe alguno.</li>
+<li><code>if hl.plugin.hyprbars then …</code> configura y añade botones. Sin el plugin no hay barras, pero no hay error.</li>
+<li>Regla final: <code>match = { float = false }</code> → <code>hyprbars:no_bar</code>. <strong>Solo las ventanas flotantes llevan barra</strong>, estén o no en un workspace de modo escritorio.</li>
+</ol>
+<p>Un plugin solo carga en la <strong>misma versión de Hyprland</strong> con la que se compiló. Si aparece <em>&quot;version mismatch&quot;</em>: <code>sudo pacman -Syu</code> (la CI publica el paquete nuevo con cada versión de Hyprland).</p>
+<hr>
+<h2>3. Opciones (<code>plugin:hyprbars:*</code>)</h2>
+<p>Se pasan en <code>hl.config({ plugin = { hyprbars = { … } } })</code>. Valores según el perfil:</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th><code>mac</code> / <code>mac-light</code></th>
+<th><code>default</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bar_height</code></td>
+<td>32</td>
+<td>28</td>
+</tr>
+<tr>
+<td><code>bar_color</code></td>
+<td><code>#2d2d2d</code> / <code>#ececec</code> (claro)</td>
+<td><code>THEME_BG</code> (fondo del tema)</td>
+</tr>
+<tr>
+<td><code>col.text</code></td>
+<td><code>#e1e1e1</code> / <code>#1d1d1f</code> (claro)</td>
+<td><code>THEME_FG</code> (texto del tema)</td>
+</tr>
+<tr>
+<td><code>bar_text_font</code></td>
+<td>Noto Sans</td>
+<td>la de <code>hypr/font.conf</code> (JetBrainsMono Nerd Font Propo por defecto)</td>
+</tr>
+<tr>
+<td><code>bar_text_size</code></td>
+<td>10</td>
+<td>11</td>
+</tr>
+<tr>
+<td><code>bar_padding</code></td>
+<td>16</td>
+<td>10</td>
+</tr>
+<tr>
+<td><code>bar_button_padding</code></td>
+<td>10</td>
+<td>8</td>
+</tr>
+<tr>
+<td><code>bar_buttons_alignment</code></td>
+<td><code>left</code></td>
+<td><code>right</code></td>
+</tr>
+<tr>
+<td><code>icon_on_hover</code></td>
+<td><code>true</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>inactive_button_color</code></td>
+<td>gris tenue</td>
+<td>transparente</td>
+</tr>
+</tbody>
+</table>
+<p>Iguales en todos los perfiles:</p>
+<table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Valor</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bar_part_of_window</code></td>
+<td><code>true</code></td>
+<td>La barra cuenta como parte de la ventana (redondeo y borde)</td>
+</tr>
+<tr>
+<td><code>bar_precedence_over_border</code></td>
+<td><code>true</code></td>
+<td>La barra se dibuja sobre el borde</td>
+</tr>
+<tr>
+<td><code>bar_resize_edge</code></td>
+<td>6</td>
+<td>Franja superior que redimensiona (parche, ver §5)</td>
+</tr>
+<tr>
+<td><code>on_double_click</code></td>
+<td>maximizar</td>
+<td>Doble clic en la barra</td>
+</tr>
+<tr>
+<td><code>on_drag_end</code></td>
+<td><code>hyprctl eval &#x27;DesktopSnap()&#x27;</code></td>
+<td>Snap al soltar (parche)</td>
+</tr>
+<tr>
+<td><code>on_drag_start_eval</code></td>
+<td><code>DesktopUnsnap()</code></td>
+<td>Recuperar tamaño al empezar a arrastrar (parche)</td>
+</tr>
+</tbody>
+</table>
+<h3>Con &quot;Aumentar contraste&quot; (<code>CONTRAST</code>)</h3>
+<ul>
+<li>Texto en negro puro (claro) o blanco puro (oscuro).</li>
+<li><code>col.separator</code>: una línea del color del texto al 45 % (<code>73</code> en hexadecimal) entre la barra y la ventana. Sin contraste es transparente (<code>00000000</code>).</li>
+<li>En <code>mac-light</code> con contraste (<code>LIGHT_CONTRAST</code>): título en <strong>negrita</strong> (<code>bar_text_weight = 700</code>) y <strong>alineado a la izquierda</strong>, con botones gris oscuro.</li>
+</ul>
+<hr>
+<h2>4. Botones</h2>
+<p><code>hl.plugin.hyprbars.add_button({ … })</code>. Orden: los botones alineados a la izquierda se añaden de izquierda a derecha, los de la derecha de derecha a izquierda.</p>
+<p>Acciones (<code>config/desktopmode.lua</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Botón</th>
+<th>Acción</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cerrar</td>
+<td><code>hyprctl dispatch &#x27;hl.dsp.window.close()&#x27;</code></td>
+</tr>
+<tr>
+<td>Minimizar</td>
+<td>mueve la ventana a <code>special:minimized</code> sin seguirla (se recupera desde el dock)</td>
+</tr>
+<tr>
+<td>Maximizar</td>
+<td><code>fullscreen({ mode = &quot;maximized&quot;, action = &quot;toggle&quot; })</code></td>
+</tr>
+</tbody>
+</table>
+<p>Iconos: glifos de Nerd Font (<code>󰅖</code> cerrar, <code>󰍴</code> minimizar, <code>󰝣</code> maximizar).</p>
+<h3>Modo Mac</h3>
+<p><img src="data:image/png;base64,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" alt="Barra de título en Modo Mac"></p>
+<p><img src="data:image/png;base64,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" alt="Calculadora con su barra"></p>
+<p>Tres círculos de 16 px a la izquierda, en este orden: cerrar, minimizar, maximizar. En reposo están <strong>vacíos</strong> (<code>icon = &quot; &quot;</code>); al pasar el ratón por el grupo aparece el símbolo (<code>hover_icon</code>). Todos del mismo gris (<code>bg_color</code>), más tenue en ventanas sin foco.</p>
+<h3>Modo Normal</h3>
+<p>Solo el glifo (sin círculo), 24 px, a la derecha: cerrar, maximizar, minimizar (de derecha a izquierda). Color del título. Al pasar por encima se dibuja un cuadrado translúcido detrás (<code>hover_bg_color</code>).</p>
+<hr>
+<h2>5. Los 4 parches locales (<code>hyprbars-*.patch</code>)</h2>
+<p>Se aplican en <strong>orden alfabético</strong> sobre <code>hyprwm/hyprland-plugins</code> (etiqueta <code>v&lt;versión de Hyprland&gt;</code>, o <code>v&lt;mayor.menor&gt;.0</code> si esa versión no tiene etiqueta). Tocan <code>hyprbars/barDeco.cpp</code>, <code>barDeco.hpp</code>, <code>globals.hpp</code> y <code>main.cpp</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Parche</th>
+<th>Qué añade</th>
+<th>Quién lo usa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>hyprbars-hover-icon.patch</code></td>
+<td><code>hover_icon</code> en <code>add_button</code>: icono distinto mientras el cursor está sobre el grupo de botones</td>
+<td>Modo Mac (círculos que muestran el símbolo al pasar)</td>
+</tr>
+<tr>
+<td><code>hyprbars-on-drag-end.patch</code></td>
+<td>Opciones <code>on_drag_end</code> (comando al soltar tras arrastrar por la barra) y <code>on_drag_start_eval</code> (Lua <strong>síncrono</strong> antes de coger la ventana)</td>
+<td>Snap tipo macOS de <code>desktopmode.lua</code></td>
+</tr>
+<tr>
+<td><code>hyprbars-resize-top-edge.patch</code></td>
+<td>Opción <code>bar_resize_edge</code>: la franja superior de la barra, lo que sobresale por encima (<code>border_size</code> + <code>extend_border_grab_area</code>) y los lados de la barra redimensionan como los demás bordes. Muestra el cursor de redimensionar, ignora otros botones del ratón mientras se redimensiona y limpia el estado si se suelta sobre una capa top/overlay</td>
+<td>Redimensionar desde arriba</td>
+</tr>
+<tr>
+<td><code>hyprbars-separator.patch</code></td>
+<td>Opción <code>col.separator</code>: línea entre la barra y la ventana (grosor 1 px, o la escala si es mayor); transparente = no se dibuja</td>
+<td>Modo contraste</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>A revisar:</strong> <code>desktopmode.lua</code> pasa también <code>hover_bg_color</code> a <code>add_button</code> (cuadrado detrás del glifo en Modo Normal), pero <strong>ninguno de los 4 parches define ese campo</strong>. O el plugin original ya lo trae, o se ignora sin avisar. Si en Modo Normal no se ve el cuadrado al pasar el ratón, es aquí donde hay que mirar.</p>
+</blockquote>
+<h3>Cómo cambiar el plugin</h3>
+<ol>
+<li>Edita (o añade) un <code>hyprbars-*.patch</code> en <code>~/.local/share/wasdjy/.config/hypr/</code>. Se generan con <code>git diff</code> sobre un clon de <code>hyprland-plugins</code> en la etiqueta correcta.</li>
+<li>Si añade una opción, registra su valor en <code>main.cpp</code> y declara el campo en <code>globals.hpp</code>.</li>
+<li>Commit: el <code>pkgrel</code> del paquete cuenta los commits que tocan los parches o <code>pkg/wasdjy-hyprbars/</code>, así que un cambio publica una versión nueva solo.</li>
+<li>La CI (<code>.github/workflows/packages.yml</code>) compila y publica en el repo pacman <code>[wasdjy]</code>.</li>
+<li>En el equipo: <code>wasdjy-update</code> o <code>sudo pacman -Syu</code>, y reiniciar sesión (un plugin cargado no se recarga en caliente de forma fiable).</li>
+</ol>
+<hr>
+<h2>6. Paquete (<code>pkg/wasdjy-hyprbars/PKGBUILD</code>)</h2>
+<ul>
+<li><code>pkgver</code> = versión instalada de Hyprland (sin época ni <code>pkgrel</code>); <code>pkgrel</code> = commits que tocaron los parches o el directorio.</li>
+<li><code>prepare()</code>: clona <code>hyprland-plugins</code>, hace checkout de la etiqueta y <code>git apply</code> de todos los parches.</li>
+<li><code>build()</code>: <code>make -C hyprland-plugins/hyprbars all</code>.</li>
+<li><code>package()</code>: instala <code>/usr/lib/wasdjy/hyprbars.so</code> y la licencia BSD-3-Clause.</li>
+<li>Dependencia: <code>hyprland</code>. Compilar uno nuevo con <code>pkg/build.sh</code> (ver <code>pkg/README.md</code>).</li>
+</ul>
+<p>Instalado ahora: <code>wasdjy-hyprbars 0.57.2-7</code> sobre <code>hyprland 0.57.2-2.1</code>.</p>
+<hr>
+<h2>7. Cómo encaja con el resto</h2>
+<pre><code>Perfil (profile.lua) ──► tamaños, colores y botones (desktopmode.lua)
+                                     │
+Arrastrar por la barra ──► on_drag_start_eval ──► DesktopUnsnap()
+                       └─► on_drag_end ────────► DesktopSnap()  ──► mitad / maximizar
+Minimizar ──► special:minimized ──► dock de Quickshell
+macshell: las capas macshell-* sin animación, para que la barra no parpadee (windowrules.lua)
+</code></pre>
+<p>La altura de la barra (<code>TITLEBAR</code>: 32 en Mac, 28 en Normal) se usa también para calcular el área útil de las ventanas flotantes, así que si la cambias, cámbiala en un solo sitio: la constante <code>TITLEBAR</code> de <code>desktopmode.lua</code> (alimenta <code>bar_height</code> y <code>usableArea()</code>).</p>
+<hr>
+<h2>8. Si algo falla</h2>
+<table>
+<thead>
+<tr>
+<th>Síntoma</th>
+<th>Causa probable</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No hay barras de título</td>
+<td>Plugin no cargado: ¿existe <code>/usr/lib/wasdjy/hyprbars.so</code>? <code>hyprctl configerrors</code>; <code>pacman -Q wasdjy-hyprbars</code></td>
+</tr>
+<tr>
+<td>&quot;version mismatch&quot;</td>
+<td>Hyprland se actualizó y el paquete aún no: <code>sudo pacman -Syu</code></td>
+</tr>
+<tr>
+<td>Botones sin icono</td>
+<td>Falta la fuente Nerd Font (<code>bar_text_font</code> también se usa para los iconos)</td>
+</tr>
+<tr>
+<td>El snap no funciona al arrastrar por la barra</td>
+<td><code>on_drag_end</code>/<code>on_drag_start_eval</code> ausentes: falta el parche <code>on-drag-end</code>; revisa que el paquete se construyó con los 4</td>
+</tr>
+<tr>
+<td>No se puede redimensionar desde arriba</td>
+<td>Parche <code>resize-top-edge</code> ausente o <code>bar_resize_edge = 0</code></td>
+</tr>
+<tr>
+<td>Ventanas de tiling con barra</td>
+<td>La regla <code>float = false → no_bar</code> no se aplicó: revisa el final de <code>desktopmode.lua</code></td>
+</tr>
+</tbody>
+</table>
