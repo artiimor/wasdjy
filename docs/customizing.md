@@ -1,6 +1,6 @@
 # Customizing
 
-`~/.config` is a **copy** of the repo's `.config`, not a symlink. Every [`wasdjy-update`](../README.md#updating)
+`~/.config` is a **copy** of the repo's `.config`, not a symlink. Every [`wasdjy-update`](maintenance.md#updating)
 copies it again, so where you make a change decides whether it survives.
 
 ## What an update keeps and what it overwrites
@@ -28,7 +28,7 @@ copies it again, so where you make a change decides whether it survives.
   (e.g. `.../backup/20261119-120000/.config/hypr/hyprland.lua`), so you can get it back from there.
 
 `wasdjy-doctor` warns about every app in `~/.config` that differs from the repo (it never overwrites them itself), and
-`wasdjy-refresh <app>` puts the repo's version back ([Updating](../README.md#updating)).
+`wasdjy-refresh <app>` puts the repo's version back ([Maintenance](maintenance.md#restoring-an-apps-config-wasdjy-refresh)).
 
 ## Your own files: `user.*`
 
@@ -62,7 +62,7 @@ vim.o.wrap = true
 
 Don't edit the generated color files (they start with `Generado por wasdjy-theme`) or a shipped theme's
 `theme.json`: both are overwritten. Make your own theme in a new folder instead, which updates leave alone
-([Creating a theme](desktop.md#color-themes)).
+([Creating a theme](themes.md#create-your-own-theme)).
 
 ## Other files
 

@@ -1,10 +1,14 @@
 # Keybindings
 
-**Super+/** shows the cheatsheet on screen (its labels follow your [language](../README.md#languages)).
+**Super+/** shows the cheatsheet on screen (its labels follow your [language](welcome-languages.md)).
 Everything here comes from [`binds.lua`](../.config/hypr/config/binds.lua) and
 [`desktopmode.lua`](../.config/hypr/config/desktopmode.lua); gestures from
 [`inputs.lua`](../.config/hypr/config/inputs.lua). Add your own in `~/.config/hypr/config/user.lua`
 ([Customizing](customizing.md)).
+
+**Open it**: Super+/ (or "Keybinding cheatsheet" in the launcher). Sections:
+[Apps and menus](#apps-and-menus) · [Windows](#windows) · [Workspaces and monitors](#workspaces-and-monitors) ·
+[Hardware keys, gestures and mouse](#hardware-keys-gestures-and-mouse) · [Keyboard remapping (keyd)](#keyboard-remapping-keyd)
 
 "Super" is whatever key Hyprland receives as Super. With the bundled keyd config it's the physical
 left **Alt** key ([below](#keyboard-remapping-keyd)).
@@ -53,7 +57,7 @@ submenu, ← / h goes back. In menus with tabs (Super+T), ←/→ and Tab switch
 | Super+D | Toggle floating / tiling |
 | Super+Shift+M | Maximize (toggle) |
 | Super+Ctrl+J | Toggle split direction |
-| Super+Alt+D | Cycle this workspace's layout: tiling → [floating](desktop.md#desktop-mode-floating-workspaces) → scrolling |
+| Super+Alt+D | Cycle this workspace's layout: tiling → [floating](modes.md#desktop-mode-titlebars-minimize-snapping-dock) → scrolling |
 | Alt+Tab | Next window (brings it to the front) |
 | Super+Left drag | Move window |
 | Super+Right drag | Resize window |
@@ -90,7 +94,7 @@ on another monitor is brought to the current one. Number keys are bound by keyco
 | 3-finger swipe left | Toggle floating |
 
 In desktop mode, clicking a window raises it, dragging it to a screen edge snaps it, and double-clicking the
-titlebar toggles maximize ([details](desktop.md#desktop-mode-floating-workspaces)).
+titlebar toggles maximize ([details](modes.md#desktop-mode-titlebars-minimize-snapping-dock)).
 
 Mouse in the bar: clicking the volume icon opens pavucontrol (right click mutes, wheel changes volume), the network icon
 opens the Wi-Fi menu, the Bluetooth icon opens `bzmenu`, the battery percentage opens the power profile menu, and the

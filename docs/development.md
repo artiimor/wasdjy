@@ -49,10 +49,20 @@ wasdjy/                           (~/.local/share/wasdjy)
 │   ├── etc/tmpfiles.d/           less RAM: huge pages on request
 │   ├── etc/udev/rules.d/         power saver profile on battery, balanced on AC
 │   └── usr/share/                greeter background, Plymouth "sobrio" theme (packaged as wasdjy-plymouth)
-├── docs/                         the manuals linked from the README
+├── docs/                         the manuals linked from the README: install, keybindings, customizing, modes, themes,
+│                                 launcher, terminal, welcome-languages, maintenance, development
 ├── tests/                        pytest tests + run.sh (linters); CI in .github/workflows/ci.yml
 └── screenshots/                  the images in the README
 ```
+
+## Developer guides (Spanish)
+
+Longer notes on how each part works, written in Spanish:
+
+- [`.config/hypr/GUIA.md`](../.config/hypr/GUIA.md): the Hyprland config modules.
+- [`.config/hypr/GUIA-HYPRBARS.md`](../.config/hypr/GUIA-HYPRBARS.md): the hyprbars plugin and its local patches.
+- [`.config/quickshell/GUIA.md`](../.config/quickshell/GUIA.md): the Quickshell shell (Normal mode).
+- [`.config/quickshell/macshell/GUIA.md`](../.config/quickshell/macshell/GUIA.md): macshell (Mac mode).
 
 ## Runtime state
 

@@ -1,7 +1,27 @@
 # Installation in detail
 
-Quick install and requirements are in the [README](../README.md#installation). This page covers what
-[`install.sh`](../install.sh) does step by step, a manual install and how to revert it.
+This page covers the requirements, what [`install.sh`](../install.sh) does step by step, a manual install and how
+to revert it. The short version is in the [README](../README.md#install).
+
+## Requirements
+
+- **CachyOS or Arch Linux** (the installer needs `pacman`; it refuses to run without it). On plain Arch, the optional apps
+  CachyOS ships prebuilt (`brave-bin`, `proton-pass`, `claude-code`) come from the AUR (with `makepkg` if there's no
+  `paru`/`yay`), so the first install takes longer. Plymouth also needs the `plymouth` hook and `splash` on the kernel
+  command line (the installer warns if they're missing).
+- **Hyprland 0.57 or newer** (the config is Lua, which older versions don't support).
+- A normal user with `sudo`. Don't run the installer as root (it refuses).
+- Internet access for the packages. The installer adds the **wasdjy pacman repo** to `/etc/pacman.conf` (signed with
+  [`pkg/wasdjy.gpg`](../pkg/wasdjy.gpg), served from this repo's GitHub releases) and installs the `wasdjy-desktop`
+  metapackage, which pulls in the whole desktop plus our own packages (`wasdjy-hyprbars`, `wasdjy-cursor`,
+  `wasdjy-plymouth`) and prebuilt AUR ones (`bzmenu`, `whitesur-icon-theme`…). Nothing is downloaded or built by hand.
+
+When it finishes, reboot and pick the **Hyprland (uwsm-managed)** session. The repo stays in `~/.local/share/wasdjy`
+(like Omarchy): its `bin/` holds the `wasdjy-*` commands and is added to the `PATH` by `~/.config/uwsm/env` (Hyprland
+session) and `~/.profile` (TTY/ssh). Cloned somewhere else, the installer links `~/.local/share/wasdjy` to your clone.
+
+After installing, log in: the first-run wizard ([Welcome and languages](welcome-languages.md)) opens by itself,
+Super+/ shows the [keybindings](keybindings.md) and [`wasdjy-update`](maintenance.md#updating) keeps it up to date.
 
 ```sh
 ~/.local/share/wasdjy/install.sh            # asks before each step (Enter = yes)
@@ -17,7 +37,7 @@ Quick install and requirements are in the [README](../README.md#installation). T
 | **1. Desktop packages** | Adds the [wasdjy repo](#the-wasdjy-repo) to `/etc/pacman.conf` and runs `pacman -Syu --needed wasdjy-desktop`, the metapackage that pulls in the desktop, terminal, font and login/boot groups plus the wasdjy ones ([packages](#packages)). If that fails (e.g. the repo is unreachable), it falls back to `pacman -Syu` and the lists one by one: packages missing from your repos (e.g. CachyOS-only ones on plain Arch) are reported and tried from the AUR (`paru`/`yay` if present, otherwise `makepkg`); if a batch conflicts, it retries one by one. Our own `wasdjy-*` packages only exist in the repo, so that fallback has no title bars, macOS cursor or Plymouth theme. |
 | **1b. GPU** | Detects the graphics cards from PCI (`/sys/bus/pci/devices`). Intel: offers `intel-media-driver` (VA-API). NVIDIA: if `nvidia-utils` is already installed (CachyOS does it with `chwd`) nothing is installed; on CachyOS without drivers it offers `chwd -a`; on plain Arch it decides by the card's generation (PCI device ID): Turing/RTX 20/GTX 16 or newer (ID `0x1e00` and up) gets `nvidia-open-dkms nvidia-utils egl-wayland libva-nvidia-driver` plus the headers of each installed kernel that are in your repos (asked, yes with `--yes`); older cards (Pascal, Volta, Maxwell…) aren't supported by the open module and `nvidia-utils` would blacklist nouveau, leaving no graphics, so they stay on nouveau with a warning (their proprietary branch, `nvidia-580xx-dkms`, is only in the AUR). If NVIDIA is the primary GPU (the only one, or the boot GPU) and `nvidia-utils` is installed, it writes `LIBVA_DRIVER_NAME`, `__GLX_VENDOR_LIBRARY_NAME` and `NVD_BACKEND` to `~/.config/uwsm/env.d/gpu`; on hybrid laptops (Intel/AMD iGPU + NVIDIA) it doesn't, since forcing them breaks the session. The file is regenerated on every full run. |
 | **2. Extra apps** (optional) | The `APPS` list in [`lib/packages.sh`](../lib/packages.sh) (Firefox, Brave, Spotify, Proton Pass, Proton VPN, Claude Code, GitHub CLI), installed the same way as step 1. |
-| **3. Configuration files** | Links `~/.local/share/wasdjy` to the repo if it was cloned elsewhere, runs the pending [migrations](../README.md#updating) (`wasdjy-migrate`; on a fresh install they're only marked as applied), replaces the old `~/.config/themes/*-set` copies with symlinks to `bin/wasdjy-*`, copies `.config/` → `~/.config/`, `.local/share/applications/` (web apps) → `~/.local/share/applications/`, `.local/share/icons/` (Sur icons) → `~/.local/share/icons/` (and builds their `icon-theme.cache` with `gtk-update-icon-cache`), and `.bashrc`, `.bash_profile`, `.profile` → `~`. [Details below](#step-3-in-detail). |
+| **3. Configuration files** | Links `~/.local/share/wasdjy` to the repo if it was cloned elsewhere, runs the pending [migrations](maintenance.md#migrations) (`wasdjy-migrate`; on a fresh install they're only marked as applied), replaces the old `~/.config/themes/*-set` copies with symlinks to `bin/wasdjy-*`, copies `.config/` → `~/.config/`, `.local/share/applications/` (web apps) → `~/.local/share/applications/`, `.local/share/icons/` (Sur icons) → `~/.local/share/icons/` (and builds their `icon-theme.cache` with `gtk-update-icon-cache`), and `.bashrc`, `.bash_profile`, `.profile` → `~`. [Details below](#step-3-in-detail). |
 | **3b. Shell** | If your login shell isn't bash (CachyOS defaults to fish), offers `chsh -s /bin/bash`. |
 | **4. Theme and profile** | Runs `wasdjy-theme <theme>` (your current theme if you already had one, otherwise **mac-claro-contraste**) and `wasdjy-config --reapply` (keeps your profile; Mac mode on a fresh install). |
 | **5. Window buttons** | The title bars are `hyprbars` from the `wasdjy-hyprbars` package (step 1). Offers to remove the apps' own window buttons (GTK `button-layout`, and Brave's "use system title bar", only if Brave is closed). |
@@ -26,7 +46,7 @@ Quick install and requirements are in the [README](../README.md#installation). T
 The script is safe to re-run: `pacman` uses `--needed`, overwritten files are backed up, and the machine and user
 files are kept ([Customizing](customizing.md)). It asks for `sudo` once at the start and keeps it alive (not with
 `--update`). A failed package or AUR build is only a warning. Its prompts follow your
-[language](../README.md#languages) (`[Y/n]`: `y`/`s` or Enter means yes).
+[language](welcome-languages.md) (`[Y/n]`: `y`/`s` or Enter means yes).
 
 ### Step 3 in detail
 
