@@ -120,8 +120,8 @@ def test_theme_set(home, theme):
     assert "[Colors:Window]" in read(home, ".config/kdeglobals")
     pepes = sorted(p.name for p in (home / ".config/fastfetch").glob("pepe-*.txt"))
     assert pepes and sorted(p.name for p in (home / ".config/fastfetch/themed").iterdir()) == pepes
-    # fastfetch uses the tinted logo
-    assert '"source": "~/.config/fastfetch/themed/pepe-' in read(home, ".config/fastfetch/config.jsonc")
+    # fastfetch shows the wasdjy ASCII logo (a fixed file: the tinted pepe-*.txt are no longer used)
+    assert '"source": "~/.config/fastfetch/logo.txt"' in read(home, ".config/fastfetch/config.jsonc")
 
 
 def test_theme_set_list(home):
