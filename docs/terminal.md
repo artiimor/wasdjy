@@ -110,8 +110,8 @@ To try a theme without applying it: `TEMA_THEME_JSON=~/.config/themes/<theme>/th
 The logo is ASCII art of the wasdjy emblem in `~/.config/fastfetch/logo.txt` (white and cyan, 24-bit color). It is generated from the SVG by `~/.config/fastfetch/logo.py`:
 
 ```sh
-python3 ~/.config/fastfetch/logo.py          # half blocks (default)
-python3 ~/.config/fastfetch/logo.py ascii    # density ramp  .:-=+*#%@
+python3 ~/.config/fastfetch/logo.py          # density ramp  .:-=+*#%@  (default)
+python3 ~/.config/fastfetch/logo.py blocks   # half blocks
 ```
 
 It needs `rsvg-convert`. The labels and separators in the output use the terminal's ANSI colors, so they follow the theme.

@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # ASCII-art wasdjy logo for fastfetch (logo.txt), made from the SVG in system/usr/share/pixmaps.
 # 24-bit color: white = the W, cyan = the accents. Two styles:
-#   ascii: density ramp  .:-=+*#%@  by coverage of each cell
-#   blocks (default): half blocks ▀▄█ (finer, but not really ASCII)
+#   ascii (default): density ramp  .:-=+*#%@  by coverage of each cell
+#   blocks: half blocks ▀▄█ (finer, but not really ASCII)
 # Usage: python3 logo.py [ascii|blocks] [px-per-column]   (needs rsvg-convert)
 import os, re, struct, subprocess, sys, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SVG = os.path.join(HERE, "../../system/usr/share/pixmaps/wasdjy.svg")
-STYLE = sys.argv[1] if len(sys.argv) > 1 else "blocks"
-CELL = int(sys.argv[2]) if len(sys.argv) > 2 else (12 if STYLE == "ascii" else 14)
+SVG = os.path.expanduser("~/.local/share/wasdjy/system/usr/share/pixmaps/wasdjy.svg")  # also from the ~/.config copy
+STYLE = sys.argv[1] if len(sys.argv) > 1 else "ascii"
+CELL = int(sys.argv[2]) if len(sys.argv) > 2 else (20 if STYLE == "ascii" else 14)
 SIZE = 1248
 
 
