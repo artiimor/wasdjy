@@ -7,7 +7,7 @@ Singleton {
   property bool active: Bluetooth.defaultAdapter?.enabled ?? false
   property var paired_devices: Bluetooth.defaultAdapter?.devices.values.filter(d => d.paired) ?? []
 
-  function on_off_bluetooth() {
+  function onOffBluetooth() {
     const adapter = Bluetooth.defaultAdapter
     if (adapter) adapter.enabled = !adapter.enabled
   }

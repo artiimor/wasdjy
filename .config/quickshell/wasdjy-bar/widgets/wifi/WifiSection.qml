@@ -13,7 +13,8 @@ Item {
   RowLayout {
     id: row
     BarSection {
-      section_color: Theme.ui.butter ?? ""
+      section_color: "#6CFC6A"
+      text: Wifi.wifi_connected_network.name
       icon: getIcon()
     }
   }

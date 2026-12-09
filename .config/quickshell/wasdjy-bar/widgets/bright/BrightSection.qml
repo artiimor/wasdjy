@@ -12,7 +12,7 @@ Item {
   RowLayout {
     id: row
     BarSection {
-      section_color: Theme.ui.fg ?? ""
+      section_color: "#FCEB6A"
       icon: Bright.getIcon()
       text: Math.round(Bright.getActualBright() * 100) + "%"
     }

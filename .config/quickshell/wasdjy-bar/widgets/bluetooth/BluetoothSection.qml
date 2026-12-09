@@ -12,7 +12,7 @@ Item {
   RowLayout {
     id: row
     BarSection {
-      section_color: Theme.ui.cyan ?? ""
+      section_color:  "#2780F5"
       icon: getIcon(BluetoothService.active)
     }
   }
