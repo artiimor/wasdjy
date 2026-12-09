@@ -1,4 +1,6 @@
 import Quickshell
+import QtQuick
+import Quickshell.Hyprland 
 import qs.components
 import qs.widgets
 import qs.widgets.audio
@@ -6,37 +8,75 @@ import qs.widgets.bluetooth
 import qs.widgets.wifi
 import qs.widgets.bright
 import qs.widgets.power
+import qs.services
 
 PanelWindow {
-  id: toplevel
+  id: topLevel
 
   anchors { top: true; left: true; right: true }
-  implicitHeight: 30
+  implicitHeight: 300
   color: "transparent"
   margins.top: 10
+  exclusiveZone: 30
+  mask: Region {
+    Region { item: workspacesPill }
+    Region { item: centerPill }
+  }
 
   Pill {
+    id: workspacesPill
     anchors.top: parent.top
-    anchors.bottom: parent.bottom
     anchors.leftMargin: 5
     anchors.left: parent.left
     Workspaces {}
   }
 
   Pill {
-    anchors.centerIn: parent
+    id: centerPill
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
 
-    PowerSection {}
-    BrightSection {}
-    AudioSection {}
-    Clock {}
-    BluetoothSection {}
-    WifiSection {}
+    PowerSection {
+      visible_name: "shell"
+    }
+    BrightSection {
+      visible_name: "shell"
+    }
+    AudioSection {
+      visible_name: "shell"
+    }
+    Clock {
+      visible_name: "shell"
+    }
+    BluetoothSection {
+      visible_name: "shell"
+    }
+    WifiSection {
+      visible_name: "shell"
+    }
+
+    AudioPanel {
+      id: audio_panel
+      visible_name: "audio"
+    }
+    BluetoothPanel {
+      id: bluetooth_panel
+      visible_name: "bluetooth"
+    }
+    WifiPanel {
+      id: wifi_panel
+      visible_name: "wifi"
+    }
+    BrightPanel {
+      id: bright_panel
+      visible_name: "bright"
+    }
   }
 
-  // Workspaces {
-  //   anchors.left: parent.left
-  //   anchors.verticalCenter: parent.verticalCenter
-  //   anchors.leftMargin: 20
-  // }
+  HyprlandFocusGrab {
+    id: grab
+    active: Panel.active_section !== "shell"
+    windows: [ topLevel ]
+    onCleared: Panel.active_section = "shell"
+  }
 }

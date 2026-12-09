@@ -3,10 +3,11 @@ import QtQuick.Layouts
 import qs.config
 import qs.services
 import qs.widgets
+import qs.components
 
-Item {
+Section {
   id: root
-  visible: Power.hasBatery
+  visible: Power.hasBattery && getVisibility()
   implicitWidth: row.implicitWidth
   implicitHeight: row.implicitHeight
 

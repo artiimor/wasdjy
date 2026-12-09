@@ -3,14 +3,10 @@ import QtQuick
 import qs.config
 import qs.services
 
-PopupWindow {
+Item {
   default property alias content: background.data
   property var visible_name: ""
 
-  color: "transparent"
-  anchor.margins.bottom: -15
-  anchor.edges: Edges.Bottom
-  anchor.gravity: Edges.Bottom
   implicitWidth: 300
   implicitHeight: 120
   visible: getVisibility()
