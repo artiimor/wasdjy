@@ -3,6 +3,8 @@ import QtQuick.Layouts
 import qs.services
 import qs.widgets
 import qs.config
+import qs.components
+import QtQuick.Controls
 
 PopUpPanel {
   visible_name: "wifi"
@@ -17,90 +19,26 @@ PopUpPanel {
     anchors.topMargin: 16
     spacing: 8
 
+    SwitchButton {
+      enabledCheck: Wifi.wifi_enabled
+      changingFunction: function() { Wifi.onOffWifi() }
+    }
+
     // TODO extract
-    Rectangle {
-      Layout.fillWidth: true
-      implicitHeight: row.implicitHeight + 21
-
-      color: mouse.hovered? Theme.ui.surface : Theme.ui.launcherBg
-
-      HoverHandler {
-        id: mouse
-        acceptedDevices: PointerDevice.mouse | PointerDevice.TouchPad
-      }
-
-      MouseArea {
-        anchors.fill: parent
-        cursorShape: Qt.PointingHandCursor
-        onClicked: Wifi.change_scanning_state();
-      }
-
-      RowLayout {
-        id: row
-        anchors.fill: parent
-        anchors.leftMargin: 10
-        anchors.rightMargin: 10
-        spacing: 8
-
-        Text {
-          text: row.getScannerText();
-          color: Theme.ui.fg ?? ""
-        }
-
-        function getScannerText() {
-          return Wifi.scannerEnabled? "Stop scanner" : "Start scanner";
-        }
-      }
+    SelectableRectangle {
+      text1: Wifi.scannerEnabled ? "Stop scanner" : "Start scanner"
+      clickFunction: function() { Wifi.change_scanning_state() }
     }
 
     Repeater {
       model: Wifi.wifi_device?.networks
 
-      Rectangle {
+      SelectableRectangle {
         required property var modelData
-        Layout.fillWidth: true
-        implicitHeight: row.implicitHeight + 21
-
-        color: mouse.hovered? Theme.ui.surface : Theme.ui.launcherBg
-
-        HoverHandler {
-          id: mouse
-          acceptedDevices: PointerDevice.mouse | PointerDevice.TouchPad
-        }
-
-        MouseArea {
-          anchors.fill: parent
-          cursorShape: Qt.PointingHandCursor
-          onClicked: Wifi.connectToNetwork(modelData, "");
-        }
-
-        RowLayout {
-          id: row
-          anchors.fill: parent
-          anchors.leftMargin: 10
-          anchors.rightMargin: 10
-          spacing: 8
-
-          Text {
-            visible: modelData.connected
-            Layout.fillWidth: true
-            text: "\uf0c1"
-            color: Theme.ui.fg
-          }
-
-          Text {
-            Layout.fillWidth: true
-            text: modelData.name
-            color: Theme.ui.fg
-          }
-
-          Text {
-            Layout.fillWidth: true
-            text: Wifi.getNetworkSecurityType(modelData);
-            color: Theme.ui.fg
-          }
-
-        }
+        text1: modelData.connected? "\uf0c1" : ""
+        text2: modelData.name
+        text3: Wifi.getNetworkSecurityType(modelData);
+        clickFunction: function() { Wifi.connectToNetwork(modelData, "") }
       }
     }
   }
