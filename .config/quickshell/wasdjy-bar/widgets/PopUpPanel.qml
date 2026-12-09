@@ -15,9 +15,6 @@ Item {
     id: background
     anchors.fill: parent
     color: Theme.ui.launcherBg ?? ""
-    border.color: Theme.ui.fg ?? ""
-    border.width: 1
-    radius: 5
   }
 
   function getVisibility() {
