@@ -36,14 +36,6 @@ ShellRoot {
     // Same with Battery, which is what warns about low battery
     readonly property bool batteryPresent: Battery.present
 
-    // One bar per connected screen. When hidden (Super+B) they are removed
-    // completely, and with them their menus and their reserved space
-    Variants {
-        model: root.ownBar && TopBar.shown ? Quickshell.screens : []
-
-        Bar {}
-    }
-
     // With the bar hidden, its workspaces stay visible in a corner pill
     WorkspacesPill { active: root.ownBar }
 

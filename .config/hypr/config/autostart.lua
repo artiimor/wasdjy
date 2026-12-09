@@ -13,6 +13,7 @@ hl.on("hyprland.start", function()
 	-- launcher, lock screen and polkit. Replaces waybar, hyprpaper,
 	-- swaync, swayosd-server, wofi, hyprlock and hyprpolkitagent
 	hl.exec_cmd("qs & hypridle")
+	hl.exec_cmd("qs -p " .. os.getenv("HOME") .. "/.config/quickshell/wasdjy-bar")
 	-- "mac" profile: top bar + macOS-style Spotlight (macshell, in quickshell/macshell).
 	-- In "default" the bar comes from qs itself (shell.qml reads the same profile)
 	if PROFILE_MAC then
