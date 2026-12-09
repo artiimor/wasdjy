@@ -3,8 +3,7 @@
 //
 // Structure:
 //   Theme.qml     colors and sizes (the first thing to touch)
-//   Bar.qml       the bar: which modules go on the left, center and right
-//   modules/      each bar island (workspaces, clock, audio...)
+//   modules/      windows and islands (notifications, launcher, OSD, lock...)
 //   components/   reusable pieces (island, icon with tooltip, drawer)
 //   services/     shared data (memory, brightness, night light...)
 //   scripts/      shell scripts used by the modules

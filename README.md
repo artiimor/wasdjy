@@ -53,6 +53,23 @@ More: **[Customizing](docs/customizing.md)** (what an update keeps and what it o
   config for a ThinkPad keyboard, automatic time zone, faillock, power saver on battery and lower RAM use.
 - **Web apps**: Proton Mail, Calendar and Drive, WhatsApp and YouTube as Brave app windows, plus "Create webapp" in the launcher.
 
+## The bar is a git subtree
+
+`.config/quickshell/wasdjy-bar/` is the [wasdjy-bar](https://github.com/artiimor/wasdjy-bar) repo, squashed into this one with `git subtree`.
+It is a plain folder for anyone cloning: no submodules. Run these from the repo root (add the remote once with
+`git remote add wasdjy-bar https://github.com/artiimor/wasdjy-bar.git`):
+
+```bash
+# Pull changes made in wasdjy-bar
+git subtree pull --prefix=.config/quickshell/wasdjy-bar wasdjy-bar master --squash
+
+# Push changes made here back to wasdjy-bar
+git subtree push --prefix=.config/quickshell/wasdjy-bar wasdjy-bar master
+```
+
+Keep commits that touch the bar separate from the rest, since `push` sends a whole commit. Pick one place to edit
+the bar: editing it in both causes conflicts on `pull`.
+
 ## Credits and third-party assets
 
 - [Hyprland](https://hypr.land), [hyprland-plugins / hyprbars](https://github.com/hyprwm/hyprland-plugins) (built with local patches into `wasdjy-hyprbars`),
