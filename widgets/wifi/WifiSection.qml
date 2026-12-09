@@ -4,8 +4,9 @@ import qs.config
 import qs.services
 import qs.widgets
 import Quickshell.Networking
+import qs.components
 
-Item {
+Section {
   id: root
   implicitWidth: row.implicitWidth
   implicitHeight: row.implicitHeight
@@ -57,7 +58,6 @@ Item {
 
   WifiPanel {
     id: wifi
-    anchor.item: root
   }
 
   function activatePanel(visible_name) {

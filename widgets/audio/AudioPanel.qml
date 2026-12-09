@@ -53,7 +53,6 @@ PopUpPanel {
         y: slider.topPadding + (slider.availableHeight - height) / 2
         width: 14
         height: 14
-        radius: 5
         color: "white"
       }
     }

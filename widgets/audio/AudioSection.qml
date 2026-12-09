@@ -3,8 +3,9 @@ import QtQuick.Layouts
 import qs.config
 import qs.services
 import qs.widgets
+import qs.components
 
-Item {
+Section {
   id: root
   implicitWidth: row.implicitWidth
   implicitHeight: row.implicitHeight
@@ -19,12 +20,8 @@ Item {
   }
   
   MouseArea {
-    onClicked: Panel.activatePanel(audio_panel.visible_name)
+    onClicked: Panel.activatePanel("audio")
     anchors.fill: parent
   }
 
-  AudioPanel {
-    id: audio_panel
-    anchor.item: root
-  }
 }

@@ -3,8 +3,9 @@ import QtQuick.Layouts
 import qs.config
 import qs.services
 import qs.widgets
+import qs.components
 
-Item {
+Section {
   id: root
   implicitWidth: row.implicitWidth
   implicitHeight: row.implicitHeight
@@ -25,6 +26,5 @@ Item {
 
   BrightPanel {
     id: bright_panel
-    anchor.item: root
   }
 }
