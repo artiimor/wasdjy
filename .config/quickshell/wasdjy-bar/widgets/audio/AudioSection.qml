@@ -15,7 +15,7 @@ Section {
     BarSection {
       section_color: Theme.ui.fg ?? ""
       icon: Audio.getIcon()
-      text: Math.round(Audio.volume * 100) + "%"
+      // text: Math.round(Audio.volume * 100) + "%"
     }
   }
   
