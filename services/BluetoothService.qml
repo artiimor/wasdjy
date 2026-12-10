@@ -10,14 +10,14 @@ Singleton {
   property var discovered_devices: Bluetooth.defaultAdapter?.devices.values.filter(d => !d.paired) ?? []
 
   function onOffBluetooth() {
-    const on = !Bluetooth.defaultAdapter.discovering
-    Bluetooth.defaultAdapter.discovering = on
-    Bluetooth.defaultAdapter.pairable = on
+    Bluetooth.defaultAdapter.enabled = !Bluetooth.defaultAdapter.enabled
   }
 
   function changeDiscoverState() {
-    Bluetooth.defaultAdapter.discovering = !Bluetooth.defaultAdapter.discovering
-    Bluetooth.defaultAdapter.pairable = !Bluetooth.defaultAdapter.discovering
+
+    const on = !Bluetooth.defaultAdapter.discovering
+    Bluetooth.defaultAdapter.discovering = on
+    Bluetooth.defaultAdapter.pairable = on
   }
 
   function toggleDevice(device) {
