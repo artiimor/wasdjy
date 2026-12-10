@@ -20,5 +20,7 @@ hl.on("hyprland.start", function()
 		hl.exec_cmd("qs -p " .. util.MACSHELL_DIR)
 	end
 	hl.exec_cmd("hyprsunset")
+	-- Bluetooth pairing agent: without one BlueZ rejects pair() from the bar ("No agent available")
+	hl.exec_cmd("bt-agent -c NoInputNoOutput")
 	hl.exec_cmd("wl-paste --type text --watch cliphist store & wl-paste --type image --watch cliphist store")
 end)

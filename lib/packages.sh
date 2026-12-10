@@ -10,7 +10,7 @@ DESKTOP=(
 	hypridle hyprlock hyprsunset hyprshot hyprpicker grim slurp
 	cliphist wl-clipboard brightnessctl playerctl ddcutil
 	pipewire-pulse wireplumber pavucontrol power-profiles-daemon upower
-	networkmanager networkmanager-dmenu bluez bluez-utils
+	networkmanager networkmanager-dmenu bluez bluez-utils bluez-tools
 	gnome-keyring seahorse libnotify xdg-user-dirs unicode-emoji
 	dolphin kde-cli-tools ffmpegthumbs ffmpegthumbnailer gnome-calculator gnome-text-editor
 	qt6ct breeze nwg-look adw-gtk-theme papirus-icon-theme
