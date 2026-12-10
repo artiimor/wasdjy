@@ -37,14 +37,44 @@ PopUpPanel {
       clip: true
       spacing: 8
       model: Wifi.wifi_device?.networks
+      ScrollBar.vertical: ScrollBar {
+        policy: ScrollBar.AsNeeded   // AlwaysOn para que se vea siempre
+      }
 
-      delegate: SelectableRectangle {
+      delegate: ColumnLayout {
+        id: entry
         required property var modelData
         width: ListView.view.width
-        text1: modelData.connected? "\uf0c1" : ""
-        text2: modelData.name
-        text3: Wifi.getNetworkSecurityType(modelData);
-        clickFunction: function() { Wifi.connectToNetwork(modelData, "") }
+        spacing: 4
+        property bool showPassword: false
+
+        SelectableRectangle {
+          text1: modelData.connected? "\uf0c1" : ""
+          text2: modelData.name
+          text3: Wifi.getNetworkSecurityType(modelData);
+          clickFunction: function() {
+            if (Wifi.requirePsk(entry.modelData)) {
+              entry.showPassword = !entry.showPassword
+              if (entry.showPassword) {
+                passwordField.forceActiveFocus()
+              }
+            } else {
+              Wifi.connectToNetwork(entry.modelData, "")
+            }
+          }
+        }
+
+        TextField {
+          id: passwordField
+          Layout.fillWidth: true
+          visible: entry.showPassword
+          placeholderText: qsTr("Enter password")
+          echoMode: TextInput.Password
+          onAccepted: {
+            Wifi.connectToNetwork(entry.modelData, text)
+            entry.showPassword = false
+          }
+        }
       }
     }
   }

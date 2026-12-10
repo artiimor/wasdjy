@@ -14,7 +14,7 @@ Section {
   RowLayout {
     id: row
     BarSection {
-      section_color: "#6CFC6A"
+      section_color: Theme.ui.mint
       // text: Wifi.wifi_connected_network.name
       icon: getIcon()
     }
