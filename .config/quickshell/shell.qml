@@ -35,9 +35,6 @@ ShellRoot {
     // Same with Battery, which is what warns about low battery
     readonly property bool batteryPresent: Battery.present
 
-    // With the bar hidden, its workspaces stay visible in a corner pill
-    WorkspacesPill { active: root.ownBar }
-
     // Desktop-mode dock (only on floating workspaces)
     Dock {}
 

@@ -270,7 +270,7 @@ Singleton {
             const wait = item.data === "wasdjy-apps" ? [] : ["--wait-after-command=true"];
             Quickshell.execDetached(["uwsm-app", "--", "ghostty", ...wait, "-e", root.binDir + "/" + item.data]);
         } else if (m === "style" && item.data === "barHidden") {
-            // Like Super+B: the workspaces stay in a corner pill (WorkspacesPill)
+            // Like Super+B
             TopBar.shown = !TopBar.shown;
         } else if (m === "style" && item.data === "dockAutohide") {
             Theme.setDockAutohide(!Theme.dockAutohide);
