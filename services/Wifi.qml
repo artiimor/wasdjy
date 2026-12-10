@@ -30,7 +30,32 @@ Singleton {
     Wifi.wifi_device.scannerEnabled = !Wifi.wifi_device.scannerEnabled;
   }
 
+  function requirePsk(network) {
+    if (network.known || network.connected) {
+      return false;
+    }
+
+    switch(network.security) {
+      case (WifiSecurityType.Open):
+        return true;
+      case (WifiSecurityType.WpaPsk):
+        return true;
+      case (WifiSecurityType.Wpa2Psk):
+        return true;
+      case (WifiSecurityType.Sae):
+        return true;
+    }
+    return false;
+  }
+
   function connectToNetwork(network, psk) {
+    // TODO separate in two functions
+    if (requirePsk(network)) {
+      // TODO if it fails dont store password!
+      network.connectWithPsk(psk);
+      return;
+    }
+
     if (network.connected) {
       network.disconnect();
       return;
@@ -40,25 +65,6 @@ Singleton {
       network.connect();
       return;
     }
-
-    switch(network.security) {
-      case (WifiSecurityType.Open):
-        network.connect();
-        return;
-      case (WifiSecurityType.Open):
-        network.connect();
-        return;
-      case (WifiSecurityType.Open):
-        network.connectWithPsk(psk);
-        return;
-      case (WifiSecurityType.Open):
-        network.connectWithPsk(psk);
-        return;
-      case (WifiSecurityType.Open):
-        network.connectWithPsk(psk);
-        return;
-    }
-    // El resto no soportado!
   }
 
   function getNetworkSecurityType(network) {

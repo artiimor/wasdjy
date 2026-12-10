@@ -49,7 +49,6 @@ Rectangle {
       text: text3 ?? ""
       color: Theme.ui.fg
     }
-
   }
 }
 
