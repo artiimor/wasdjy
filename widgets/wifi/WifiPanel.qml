@@ -30,11 +30,17 @@ PopUpPanel {
       clickFunction: function() { Wifi.change_scanning_state() }
     }
 
-    Repeater {
+    ListView {
+      id: networkList
+      Layout.fillWidth: true
+      Layout.preferredHeight: Math.min(contentHeight, 300) 
+      clip: true
+      spacing: 8
       model: Wifi.wifi_device?.networks
 
-      SelectableRectangle {
+      delegate: SelectableRectangle {
         required property var modelData
+        width: ListView.view.width
         text1: modelData.connected? "\uf0c1" : ""
         text2: modelData.name
         text3: Wifi.getNetworkSecurityType(modelData);

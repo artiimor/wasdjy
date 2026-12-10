@@ -15,10 +15,10 @@ Section {
     BarSection {
       section_color: "#FCEB6A"
       icon: Bright.getIcon()
-      text: Math.round(Bright.getActualBright() * 100) + "%"
+      // text: Math.round(Bright.getActualBright() * 100) + "%"
     }
   }
-  
+
   MouseArea {
     onClicked: Panel.activatePanel(bright_panel.visible_name)
     anchors.fill: parent

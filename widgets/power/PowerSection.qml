@@ -16,7 +16,7 @@ Section {
     BarSection {
       section_color: Power.getColor()
       icon: Power.getIcon()
-      text: Math.round(Power.powerPercentage * 100) + "%"
+      // text: Math.round(Power.powerPercentage * 100) + "%"
     }
   }
 }
