@@ -18,12 +18,12 @@ Singleton {
 
   function runApp(app) {
     if (app.runInTerminal) {
-     Quickshell.execDetached({
-       command: ["ghostty", "-e"].concat(app.command),
-       workingDirectory: app.workingDirectory
-     })
-   } else {
-     app.execute();
-   }
- }
+      Quickshell.execDetached({
+        command: ["ghostty", "-e"].concat(app.command),
+        workingDirectory: app.workingDirectory
+      })
+    } else {
+      app.execute();
+    }
+  }
 }
