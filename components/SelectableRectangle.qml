@@ -7,23 +7,26 @@ Rectangle {
   required property string text1;
   property string text2;
   property string text3;
+  property bool selected: false;
 
   required property var clickFunction;
+  property var hoverFunction;
 
   Layout.fillWidth: true
   implicitHeight: row.implicitHeight + 21
 
-  color: mouse.hovered? Theme.ui.surface : Theme.ui.launcherBg
+  color: (mouse.hovered || selected)? Theme.ui.surface : Theme.ui.launcherBg
 
   HoverHandler {
     id: mouse
     acceptedDevices: PointerDevice.mouse | PointerDevice.TouchPad
+    onHoveredChanged: hoverFunction()
   }
 
   MouseArea {
     anchors.fill: parent
     cursorShape: Qt.PointingHandCursor
-    onClicked: clickFunction();
+    onClicked: clickFunction()
   }
 
   RowLayout {

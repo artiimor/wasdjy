@@ -1,7 +1,7 @@
 import Quickshell
 import QtQuick
 import Quickshell.Wayland
-import Quickshell.Hyprland 
+import Quickshell.Hyprland
 import qs.components
 import qs.widgets
 import qs.widgets.audio
@@ -10,6 +10,7 @@ import qs.widgets.wifi
 import qs.widgets.bright
 import qs.widgets.power
 import qs.services
+import qs.modules
 
 PanelWindow {
   id: topLevel
@@ -38,6 +39,12 @@ PanelWindow {
     id: centerPill
     anchors.top: parent.top
     anchors.horizontalCenter: parent.horizontalCenter
+
+
+    Launcher {
+      id: launcher
+      visible_name: "launcher"
+    }
 
     PowerSection {
       visible_name: "shell"
