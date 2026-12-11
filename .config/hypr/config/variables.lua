@@ -5,7 +5,7 @@
 UWSM = os.getenv("UWSM_FINALIZE_VARNAMES") ~= nil
 
 TERMINAL = "ghostty"
-FILE_MANAGER = "dolphin"
+FILE_MANAGER = TERMINAL .. " -e yazi"
 EDITOR = "gnome-text-editor --new-window"
 CALCULATOR = "gnome-calculator"
 
