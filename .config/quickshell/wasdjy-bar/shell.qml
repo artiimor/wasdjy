@@ -11,10 +11,11 @@ import qs.widgets.bright
 import qs.widgets.power
 import qs.services
 import qs.modules
+import qs.widgets.controllers
 
 PanelWindow {
   id: topLevel
-  WlrLayershell.keyboardFocus: Panel.active_section !== "shell"
+  WlrLayershell.keyboardFocus: !Panel.panelActiveSectionIsInIdleMode()
     ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
   implicitHeight: screen.height
@@ -44,6 +45,11 @@ PanelWindow {
     Launcher {
       id: launcher
       visible_name: "launcher"
+    }
+
+    Music {
+      id: music
+      visible_name: "music"
     }
 
     PowerSection {
@@ -81,12 +87,17 @@ PanelWindow {
       id: bright_panel
       visible_name: "bright"
     }
+
+    AvController {
+      id: avController
+      controlSection: true
+    }
   }
 
   HyprlandFocusGrab {
     id: grab
-    active: Panel.active_section !== "shell"
+    active: !Panel.panelActiveSectionIsInIdleMode()
     windows: [ topLevel ]
-    onCleared: Panel.active_section = "shell"
+    onCleared: Panel.active_section = Panel.activeMode
   }
 }
