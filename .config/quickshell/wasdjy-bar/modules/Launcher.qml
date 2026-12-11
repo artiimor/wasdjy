@@ -17,8 +17,12 @@ PopUpPanel {
     anchors.margins: 16
     spacing: 8
     onVisibleChanged: if (visible) searchField.forceActiveFocus()
+    function closeLauncher(){
+        currentIndex: 0
+        searchField.text = ""
+        Panel.activatePanel("shell")
+    }
 
-    // Control it with the keys!
     Keys.onPressed: (event) => {
       // this one for debug
       // if (event.key == Qt.Key_Left) {
@@ -38,15 +42,10 @@ PopUpPanel {
       }
       if (event.key == Qt.Key_Return) {
         Desktop.runApp(appList.currentItem.modelData)
-        // if i use it again extract to function!
-        currentIndex: 0
-        searchField.text = ""
-        Panel.activatePanel("shell")
+        closeLauncher()
       }
       if (event.key == Qt.Key_Escape) {
-        currentIndex: 0
-        searchField.text = ""
-        Panel.activatePanel("shell")
+        closeLauncher()
       }
     }
 
@@ -82,7 +81,9 @@ PopUpPanel {
           text1: ""
           text2: modelData.name
           selected: entry.ListView.isCurrentItem
-          clickFunction: function() { Desktop.runApp(modelData) }
+          clickFunction: function() { Desktop.runApp(modelData)
+          closeLauncher()
+        }
           hoverFunction: function() { appList.currentIndex = entry.index }
         }
       }
