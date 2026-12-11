@@ -38,6 +38,10 @@ PopUpPanel {
       }
       if (event.key == Qt.Key_Return) {
         Desktop.runApp(appList.currentItem.modelData)
+        // if i use it again extract to function!
+        currentIndex: 0
+        searchField.text = ""
+        Panel.activatePanel("shell")
       }
       if (event.key == Qt.Key_Escape) {
         currentIndex: 0
