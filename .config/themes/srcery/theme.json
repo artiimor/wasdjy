@@ -1,0 +1,88 @@
+{
+  "name": "Srcery",
+  "ui": {
+    "bg": "#1c1b19",
+    "surface": "#262626",
+    "fg": "#fce8c3",
+    "muted": "#918175",
+    "accent": "#68a8e4",
+    "accent2": "#98bc37",
+    "accentDim": "#1e3a55",
+    "ok": "#98bc37",
+    "red": "#ef2f27",
+    "yellow": "#fbb829",
+    "pink": "#ff5c8f",
+    "cyan": "#2be4d0",
+    "peach": "#ff5f00",
+    "butter": "#fed06e",
+    "mint": "#519f50",
+    "border": "#918175",
+    "launcherBg": "#121212",
+    "launcherSel": "#303030"
+  },
+  "hypr": {
+    "border": [
+      "#68a8e4",
+      "#98bc37"
+    ],
+    "inactive": "#30303088",
+    "group": "#918175"
+  },
+  "term": {
+    "background": "#1c1b19",
+    "foreground": "#fce8c3",
+    "cursor": "#fbb829",
+    "selection_background": "#303030",
+    "selection_foreground": "#fce8c3",
+    "colors": [
+      "#1c1b19",
+      "#ef2f27",
+      "#519f50",
+      "#fbb829",
+      "#2c78bf",
+      "#e02c6d",
+      "#0aaeb3",
+      "#baa67f",
+      "#918175",
+      "#f75341",
+      "#98bc37",
+      "#fed06e",
+      "#68a8e4",
+      "#ff5c8f",
+      "#2be4d0",
+      "#fce8c3"
+    ]
+  },
+  "gtk": {
+    "accent": "#68a8e4",
+    "accentBg": "#2c78bf",
+    "accentFg": "#fce8c3",
+    "window": "#1c1b19",
+    "fg": "#fce8c3",
+    "view": "#121212",
+    "headerbar": "#121212",
+    "card": "#262626"
+  },
+  "nvim": "gruvbox",
+  "nvimColors": {
+    "syn": {
+      "string": "#98bc37",
+      "number": "#fbb829",
+      "constant": "#fbb829",
+      "identifier": "#fce8c3",
+      "parameter": "#baa67f",
+      "fun": "#68a8e4",
+      "statement": "#ef2f27",
+      "keyword": "#ef2f27",
+      "operator": "#baa67f",
+      "preproc": "#0aaeb3",
+      "type": "#2be4d0",
+      "regex": "#ff5f00",
+      "punct": "#918175",
+      "comment": "#918175",
+      "special1": "#ff5f00",
+      "special2": "#e02c6d",
+      "special3": "#2c78bf"
+    }
+  }
+}
