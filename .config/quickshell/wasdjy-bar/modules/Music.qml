@@ -13,29 +13,52 @@ Section {
 
   RowLayout {
     id: row
+    spacing: 12
 
     BarSection {
       icon: "\u{F04AE}"
       section_color: Theme.ui.accent2 ?? ""
-      visible: MprisService.playingPlayers[0]?.canGoPrevious
+      visible: MprisService.activePlayer != null && MprisService.activePlayer?.canGoPrevious
 
       TapHandler {
-        onTapped: MprisService.playingPlayers[0]?.previous()
+        onTapped: MprisService.activePlayer?.previous()
+      }
+
+      HoverHandler {
+        cursorShape: Qt.PointingHandCursor
       }
     }
 
     BarSection {
-      text: MprisService.displayName(MprisService.playingPlayers[0]) || "No track reproducing"
+      text: MprisService.activePlayer != null? MprisService.displayName(MprisService.activePlayer) : "No track reproducing"
       section_color: Theme.ui.fg ?? ""
+    }
+
+    BarSection {
+      icon: MprisService.activePlayer?.isPlaying? "\u{F03E4}" : "\u{F040A}"
+      section_color: Theme.ui.accent2 ?? ""
+      visible: MprisService.activePlayer != null && MprisService.activePlayer?.canTogglePlaying
+
+      TapHandler {
+        onTapped: MprisService.activePlayer?.togglePlaying()
+      }
+
+      HoverHandler {
+        cursorShape: Qt.PointingHandCursor
+      }
     }
 
     BarSection {
       icon: "\u{F04AD}"
       section_color: Theme.ui.accent2 ?? ""
-      visible: MprisService.playingPlayers[0]?.canGoNext
+      visible: MprisService.activePlayer != null && MprisService.activePlayer?.canGoNext
 
       TapHandler {
-        onTapped: MprisService.playingPlayers[0]?.next()
+        onTapped: MprisService.activePlayer?.next()
+      }
+
+      HoverHandler {
+        cursorShape: Qt.PointingHandCursor
       }
     }
   }

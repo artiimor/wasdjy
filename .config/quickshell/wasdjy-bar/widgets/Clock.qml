@@ -11,7 +11,6 @@ Text {
   MouseArea {
     onClicked: Panel.activatePanel("launcher")
 
-
     anchors.fill: parent
   }
 
