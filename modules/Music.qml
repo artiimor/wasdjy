@@ -13,11 +13,30 @@ Section {
 
   RowLayout {
     id: row
-    BarSection {
-      text: MprisService.playingPlayers[0].trackTitle
-      section_color: Theme.ui.fg ?? ""
 
-      // icon: getIcon()
+    BarSection {
+      icon: "\u{F04AE}"
+      section_color: Theme.ui.accent2 ?? ""
+      visible: MprisService.playingPlayers[0]?.canGoPrevious
+
+      TapHandler {
+        onTapped: MprisService.playingPlayers[0]?.previous()
+      }
+    }
+
+    BarSection {
+      text: MprisService.displayName(MprisService.playingPlayers[0]) || "No track reproducing"
+      section_color: Theme.ui.fg ?? ""
+    }
+
+    BarSection {
+      icon: "\u{F04AD}"
+      section_color: Theme.ui.accent2 ?? ""
+      visible: MprisService.playingPlayers[0]?.canGoNext
+
+      TapHandler {
+        onTapped: MprisService.playingPlayers[0]?.next()
+      }
     }
   }
 }

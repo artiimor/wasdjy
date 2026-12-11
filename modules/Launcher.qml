@@ -26,9 +26,8 @@ PopUpPanel {
     Keys.onPressed: (event) => {
       // this one for debug
       // if (event.key == Qt.Key_Left) {
-      //   console.log("move left");
-      //   console.log(appList.currentItem.modelData.name);
-      //   event.accepted = true;
+      //   console.log("DEBUGING:: ");
+      //  console.log(MprisService.playingPlayers[0].trackTitle);
       // }
 
       if (event.key == Qt.Key_Up) {

@@ -9,12 +9,14 @@ RowLayout {
 
   Text {
     text: root.icon
+    visible: root.icon !== ""
     color: root.section_color
     font.family: "JetBrainsMono Nerd Font"
   }
 
   Text {
     text: root.text
+    visible: root.text !== ""
     color: root.section_color
     font.family: "JetBrainsMono Nerd Font"
   }
