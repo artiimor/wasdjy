@@ -8,6 +8,14 @@ Text {
   property var visible_name: ""
   visible: getVisibility()
 
+  MouseArea {
+    onClicked: Panel.activatePanel("launcher")
+
+
+    anchors.fill: parent
+  }
+
+
   function getVisibility() {
     return Panel.active_section === visible_name;
   }
