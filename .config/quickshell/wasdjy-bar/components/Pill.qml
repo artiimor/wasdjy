@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.config
-import qs.services
 
 Rectangle {
   default property alias content: holder.data

@@ -1,8 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 import qs.services
-import qs.widgets
-import qs.config
 import qs.components
 import QtQuick.Controls
 

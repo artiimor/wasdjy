@@ -1,10 +1,6 @@
-import Quickshell
 import QtQuick
 import QtQuick.Layouts
-import Quickshell.Widgets
-import qs.config
 import qs.services
-import qs.widgets
 import QtQuick.Controls
 import qs.components
 

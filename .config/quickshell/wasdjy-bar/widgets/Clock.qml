@@ -1,7 +1,6 @@
 import QtQuick
 import qs.config
 import qs.services
-import qs.components
 
 Text {
   // TODO remove repeated code
@@ -16,7 +15,7 @@ Text {
 
 
   function getVisibility() {
-    return Panel.active_section === visible_name;
+    return Panel.activeSection === visible_name;
   }
 
   text: Time.time

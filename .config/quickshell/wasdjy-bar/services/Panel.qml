@@ -4,22 +4,23 @@ import Quickshell
 import Quickshell.Io
 
 Singleton {
-  property var active_section: "shell"
+  property var activeSection: "shell"
   property var idleIndex: 0
   property var idleModes: ["shell", "music"]
   property var activeMode: idleModes[idleIndex]
+  property var temporalBackupMode: ""
 
 
   function activatePanel(visible_name) {
-    if (active_section == visible_name) {
-      active_section = activeMode;
+    if (activeSection == visible_name) {
+      activeSection = activeMode;
     } else {
-      active_section = visible_name
+      activeSection = visible_name
     }
   }
 
   function panelActiveSectionIsInIdleMode() {
-    return idleModes.includes(active_section)
+    return idleModes.includes(activeSection)
   }
 
   function nextActiveMode() {

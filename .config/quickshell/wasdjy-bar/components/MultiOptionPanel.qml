@@ -1,7 +1,5 @@
-import Quickshell;
 import QtQuick;
 import QtQuick.Layouts
-import QtQuick.Controls
 import qs.widgets
 
 PopUpPanel {
