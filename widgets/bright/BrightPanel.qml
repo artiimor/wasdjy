@@ -37,13 +37,13 @@ PopUpPanel {
         y: slider.topPadding + (slider.availableHeight - height) / 2
         width: slider.availableWidth
         height: 14
-        radius: 5
+        radius: Panel.globalRadius
         color: Theme.ui.bg ?? ""
   
         Rectangle {
           width: slider.visualPosition * parent.width
           height: parent.height
-          radius: 5
+          radius: Panel.globalRadius
           color: Theme.ui.accent ?? ""
         }
       }
@@ -53,7 +53,7 @@ PopUpPanel {
         y: slider.topPadding + (slider.availableHeight - height) / 2
         width: 14
         height: 14
-        radius: 5
+        radius: Panel.globalRadius
         color: "white" ?? ""
       }
     }

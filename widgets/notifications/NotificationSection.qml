@@ -23,8 +23,6 @@ Section {
   MouseArea {
     onClicked: function() {
       activatePanel(notification.visible_name)
-      console.log("pito")
-      console.log(Notification.trackedNotifications.values)
     }
     anchors.fill: parent
   }

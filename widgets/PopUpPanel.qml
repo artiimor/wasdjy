@@ -5,8 +5,9 @@ import qs.services
 Item {
   default property alias content: background.data
   property var visible_name: ""
+  property int customWidth: 300
 
-  implicitWidth: 300
+  implicitWidth: customWidth
   implicitHeight: 120
   visible: getVisibility()
 
@@ -14,6 +15,7 @@ Item {
     id: background
     anchors.fill: parent
     color: Theme.ui.launcherBg ?? ""
+    radius: Panel.globalRadius
   }
 
   function getVisibility() {
