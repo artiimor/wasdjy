@@ -13,6 +13,7 @@ import qs.services
 import qs.modules
 import qs.widgets.controllers
 import qs.modules.notifications
+import qs.widgets.notifications
 
 PanelWindow {
   id: topLevel
@@ -76,6 +77,9 @@ PanelWindow {
     WifiSection {
       visible_name: "shell"
     }
+    NotificationSection{
+      visible_name: "shell"
+    }
 
     AudioPanel {
       id: audio_panel
@@ -92,6 +96,10 @@ PanelWindow {
     BrightPanel {
       id: bright_panel
       visible_name: "bright"
+    }
+    NotificationPanel{
+      id: notification_panel
+      visible_name: "notification"
     }
 
     AvController {
