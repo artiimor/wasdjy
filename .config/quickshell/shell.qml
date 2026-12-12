@@ -33,7 +33,6 @@ ShellRoot {
 
     // These only go on the focused screen
     Osd {}
-    LauncherWindow {}
     PolkitDialog {}
 
     // First-start wizard (and from the system menu): nothing loaded while closed

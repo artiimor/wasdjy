@@ -139,27 +139,24 @@ hl.bind(mainMod .. " + C", hl.dsp.send_shortcut({ mods = "CTRL", key = "Insert" 
 hl.bind(mainMod .. " + V", hl.dsp.send_shortcut({ mods = "SHIFT", key = "Insert" }), { description = "Paste" })
 hl.bind(mainMod .. " + X", hl.dsp.send_shortcut({ mods = "CTRL", key = "X" }), { description = "Cut" })
 
--- Quickshell launcher and menus (pressing again closes them)
+-- App launcher (wasdjy-bar) and, in Mac Mode, macshell's Spotlight / power menu / Appearance
+-- (the old Quickshell launcher and its menus were removed: see docs/BINDS-PERDIDOS.md)
 -- "mac" profile: macshell's Spotlight, power menu and notifications (falling back to the usual ones).
--- "default" profile: Quickshell's launcher, power menu and notifications
+-- "default" profile: only the app launcher (wasdjy-bar)
 local macshell = "qs -p " .. util.MACSHELL_DIR .. " ipc call "
 local function shellCmd(mac, own)
 	return PROFILE_MAC and (macshell .. mac .. " || " .. own) or own
 end
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(shellCmd("spotlight toggle", "qs -p " .. os.getenv("HOME") .. "/.config/quickshell/wasdjy-bar ipc call panel toggle launcher")), { description = PROFILE_MAC and "Search" or "App launcher" })
-hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.exec_cmd("qs ipc call launcher apps"), { description = "App launcher" })
-hl.bind(mainMod .. " + ALT + Space", hl.dsp.exec_cmd("qs ipc call launcher appsFloat"), { description = "App launcher (opens floating)" })
-hl.bind(mainMod .. " + CTRL + V", hl.dsp.exec_cmd("qs ipc call launcher clipboard"), { description = "Clipboard" })
-hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(shellCmd("power toggle", "qs ipc call launcher power")), { description = "Power menu" })
-hl.bind(mainMod .. " + period", hl.dsp.exec_cmd("qs ipc call launcher emoji"), { description = "Emojis" })
-hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("qs ipc call launcher themes"), { description = "Color theme" })
-hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("qs ipc call launcher configs"), { description = "Config (Mac mode / Normal mode)" })
-hl.bind(mainMod .. " + CTRL + B", hl.dsp.exec_cmd("qs ipc call launcher backgrounds"), { description = "Wallpaper" })
+if PROFILE_MAC then
+	hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(macshell .. "power toggle"), { description = "Power menu" })
+end
 hl.bind(mainMod .. " + CTRL + SHIFT + B", hl.dsp.exec_cmd("~/.local/share/wasdjy/bin/wasdjy-background --next"), { description = "Next wallpaper" })
-hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("qs ipc call launcher keys"), { description = "Shortcut cheat sheet" })
 -- System menu (update, doctor, Style → theme, font, background..., power); in Mac Mode it
 -- opens macshell's Appearance window directly (the rest is in the bar's System popup)
-hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(shellCmd("appearance open", "qs ipc call launcher menu")), { description = PROFILE_MAC and "Appearance" or "System menu" })
+if PROFILE_MAC then
+	hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(macshell .. "appearance open"), { description = "Appearance" })
+end
 
 ---------------------------
 ---- HARDWARE CONTROLS ----
@@ -198,10 +195,6 @@ hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.local/share/wasdjy/bin/wa
 -- Notifications
 if PROFILE_MAC then
 	hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(macshell .. "center toggle"), { description = "Notifications" })
-end
--- Show / hide the bar (like in Omarchy); in Mac Mode the bar belongs to macshell
-if not PROFILE_MAC then
-	hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("qs ipc call bar toggle"), { description = "Show / hide the bar" })
 end
 
 -- Lock
