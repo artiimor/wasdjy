@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Controls
 import qs.config
-import qs.services
 
 Switch {
   required property bool enabledCheck;

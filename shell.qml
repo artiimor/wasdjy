@@ -12,6 +12,7 @@ import qs.widgets.power
 import qs.services
 import qs.modules
 import qs.widgets.controllers
+import qs.modules.notifications
 
 PanelWindow {
   id: topLevel
@@ -50,6 +51,11 @@ PanelWindow {
     Music {
       id: music
       visible_name: "music"
+    }
+
+    SingleNotificationMessage {
+      id: singleNotification
+      visible_name: "singleNotification"
     }
 
     PowerSection {
@@ -98,6 +104,6 @@ PanelWindow {
     id: grab
     active: !Panel.panelActiveSectionIsInIdleMode()
     windows: [ topLevel ]
-    onCleared: Panel.active_section = Panel.activeMode
+    onCleared: Panel.activeSection = Panel.activeMode
   }
 }

@@ -61,10 +61,10 @@ Section {
   }
 
   function activatePanel(visible_name) {
-    if (Panel.active_section == visible_name) {
-      Panel.active_section = "";
+    if (Panel.activeSection == visible_name) {
+      Panel.activeSection = "";
     } else {
-      Panel.active_section = visible_name
+      Panel.activeSection = visible_name
     }
   }
 }

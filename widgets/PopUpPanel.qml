@@ -1,4 +1,3 @@
-import Quickshell
 import QtQuick
 import qs.config
 import qs.services
@@ -18,7 +17,7 @@ Item {
   }
 
   function getVisibility() {
-    return Panel.active_section === visible_name;
+    return Panel.activeSection === visible_name;
   }
 }
 
