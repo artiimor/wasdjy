@@ -25,6 +25,10 @@ ShellRoot {
     // Same with Battery, which is what warns about low battery
     readonly property bool batteryPresent: Battery.present
 
+    // The bar (wasdjy-bar, its own repo merged here by bin/wasdjy-bar-sync as Bar.qml).
+    // LazyLoader so a missing Bar.qml (sync failed) doesn't stop the rest of the shell
+    LazyLoader { active: true; source: "Bar.qml" }
+
     // Desktop-mode dock (only on floating workspaces)
     Dock {}
 

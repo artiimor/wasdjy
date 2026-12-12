@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# wasdjy-bar is a separate repo (https://github.com/artiimor/wasdjy-bar), not part of this one.
+# This clones/updates it in ~/.local/share/wasdjy-bar and merges its files into
+# ~/.config/quickshell, so the single `qs` loads them (its shell.qml becomes Bar.qml).
+# Files from an earlier sync that the bar no longer has are removed.
+#
+#   wasdjy-bar-sync              clone or git pull --ff-only, then copy
+#   wasdjy-bar-sync --no-pull    only copy (after editing the bar in its clone)
+set -euo pipefail
+
+SRC="$HOME/.local/share/wasdjy-bar"
+DST="$HOME/.config/quickshell"
+URL="https://github.com/artiimor/wasdjy-bar.git"
+LIST="$HOME/.local/state/wasdjy/bar-files"
+
+if [[ "${1:-}" != --no-pull ]]; then
+	if [[ -d "$SRC/.git" ]]; then
+		git -C "$SRC" pull --ff-only || echo "wasdjy-bar-sync: git pull failed, using what is there" >&2
+	else
+		git clone --quiet "$URL" "$SRC" || { echo "wasdjy-bar-sync: could not clone $URL" >&2; exit 1; }
+	fi
+fi
+[[ -f "$SRC/shell.qml" ]] || { echo "wasdjy-bar-sync: $SRC has no bar" >&2; exit 1; }
+
+mkdir -p "$DST" "${LIST%/*}"
+new="$(mktemp)"
+(cd "$SRC" && git ls-files | grep -vx -e Makefile -e README.md -e LICENSE | sed 's|^shell\.qml$|Bar.qml|') | sort >"$new"
+
+# Remove what a previous sync installed and the bar no longer has
+if [[ -f "$LIST" ]]; then
+	comm -23 <(sort "$LIST") "$new" | while read -r f; do rm -f "$DST/$f"; done
+fi
+
+while read -r f; do
+	src="$f"
+	[[ "$f" == Bar.qml ]] && src=shell.qml
+	mkdir -p "$DST/$(dirname "$f")"
+	cp -f "$SRC/$src" "$DST/$f"
+done <"$new"
+mv "$new" "$LIST"

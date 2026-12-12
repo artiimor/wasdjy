@@ -60,17 +60,17 @@ PanelWindow {
     }
 
     // ── What triggers it ────────────────────────────────────
-    // The mic (the output is already tracked by Audio)
+    // The mic (the output is already tracked by SinkAudio)
     readonly property PwNode source: Pipewire.defaultAudioSource
     PwObjectTracker { objects: [osd.source] }
 
     function showVolume() {
-        show(Audio.icon, Audio.volume, Audio.muted);
+        show(SinkAudio.icon, SinkAudio.volume, SinkAudio.muted);
     }
 
     // Only changes of the current output, not a change of output
     Connections {
-        target: Audio.sink?.audio ?? null
+        target: SinkAudio.sink?.audio ?? null
         function onVolumeChanged() { osd.showVolume(); }
         function onMutedChanged() { osd.showVolume(); }
     }

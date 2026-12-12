@@ -184,7 +184,7 @@ Variants {
                              `hl.dsp.focus({ ${win} })`, `hl.dsp.window.bring_to_top()`);
             } else if (it.wins.length === 0) {
                 if (it.entry)
-                    Launcher.launch(it.entry, false);
+                    AppLaunch.launch(it.entry, false);
             } else {
                 const i = it.wins.findIndex(t => t.activated);
                 if (i >= 0 && it.wins.length === 1)

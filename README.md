@@ -53,22 +53,15 @@ More: **[Customizing](docs/customizing.md)** (what an update keeps and what it o
   config for a ThinkPad keyboard, automatic time zone, faillock, power saver on battery and lower RAM use.
 - **Web apps**: Proton Mail, Calendar and Drive, WhatsApp and YouTube as Brave app windows, plus "Create webapp" in the launcher.
 
-## The bar is a git subtree
+## The bar is a separate repo
 
-`.config/quickshell/wasdjy-bar/` is the [wasdjy-bar](https://github.com/artiimor/wasdjy-bar) repo, squashed into this one with `git subtree`.
-It is a plain folder for anyone cloning: no submodules. Run these from the repo root (add the remote once with
-`git remote add wasdjy-bar https://github.com/artiimor/wasdjy-bar.git`):
+The bar is [wasdjy-bar](https://github.com/artiimor/wasdjy-bar), not part of this repo. `install.sh` and
+`wasdjy-update` run `bin/wasdjy-bar-sync`, which clones/pulls it in `~/.local/share/wasdjy-bar` and merges its files
+into `~/.config/quickshell` (its `shell.qml` becomes `Bar.qml`), so a single `qs` runs the bar with everything else.
 
-```bash
-# Pull changes made in wasdjy-bar
-git subtree pull --prefix=.config/quickshell/wasdjy-bar wasdjy-bar master --squash
-
-# Push changes made here back to wasdjy-bar
-git subtree push --prefix=.config/quickshell/wasdjy-bar wasdjy-bar master
-```
-
-Keep commits that touch the bar separate from the rest, since `push` sends a whole commit. Pick one place to edit
-the bar: editing it in both causes conflicts on `pull`.
+To work on the bar: edit `~/.local/share/wasdjy-bar`, run `wasdjy-bar-sync --no-pull` (Quickshell reloads on save),
+and commit and push in that repo. Keep names in `components/`, `services/` and `modules/` from clashing with the ones
+in `.config/quickshell`.
 
 ## Credits and third-party assets
 

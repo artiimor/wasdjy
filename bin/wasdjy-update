@@ -55,6 +55,9 @@ main() {
 	# install.sh stopped before copying the files
 	if [[ "$old" != "$new" ]] || "$REPO/bin/wasdjy-migrate" --pending; then
 		"$REPO/install.sh" --update
+	else
+		# install.sh already syncs the bar; without it, do it here
+		"$REPO/bin/wasdjy-bar-sync" || warn "$(t "could not update wasdjy-bar")"
 	fi
 	step "$(t "Done")"
 }

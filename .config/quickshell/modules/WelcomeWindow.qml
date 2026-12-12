@@ -33,7 +33,7 @@ PanelWindow {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     color: Qt.rgba(0, 0, 0, 0.45)
 
-    readonly property string bin: Launcher.binDir
+    readonly property string bin: AppLaunch.binDir
     property int page: 0
     readonly property var titles: [I18n.tr("Welcome to wasdjy"), I18n.tr("Language and keyboard"),
         I18n.tr("Network"), I18n.tr("Basic shortcuts")]
@@ -63,7 +63,7 @@ PanelWindow {
         command: [win.bin + "/wasdjy-theme", "--list"]
         running: true
         stdout: StdioCollector {
-            onStreamFinished: win.themes = Launcher.lines(text).map(l => JSON.parse(l))
+            onStreamFinished: win.themes = AppLaunch.lines(text).map(l => JSON.parse(l))
         }
     }
     Process {
@@ -71,7 +71,7 @@ PanelWindow {
         running: true
         stdout: StdioCollector {
             onStreamFinished: {
-                win.modes = Launcher.rows(text, ["id", "name", "cur"]);
+                win.modes = AppLaunch.rows(text, ["id", "name", "cur"]);
                 win.mode = win.modes.find(m => m.cur)?.id ?? "";
             }
         }
@@ -80,14 +80,14 @@ PanelWindow {
         command: [win.bin + "/wasdjy-welcome", "langs"]
         running: true
         stdout: StdioCollector {
-            onStreamFinished: win.langs = Launcher.rows(text, ["id", "name", "cur"])
+            onStreamFinished: win.langs = AppLaunch.rows(text, ["id", "name", "cur"])
         }
     }
     Process {
         command: [win.bin + "/wasdjy-welcome", "layouts"]
         running: true
         stdout: StdioCollector {
-            onStreamFinished: win.layouts = Launcher.rows(text, ["id", "variant", "name", "cur"])
+            onStreamFinished: win.layouts = AppLaunch.rows(text, ["id", "variant", "name", "cur"])
         }
     }
 

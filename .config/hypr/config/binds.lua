@@ -147,7 +147,7 @@ local macshell = "qs -p " .. util.MACSHELL_DIR .. " ipc call "
 local function shellCmd(mac, own)
 	return PROFILE_MAC and (macshell .. mac .. " || " .. own) or own
 end
-hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(shellCmd("spotlight toggle", "qs -p " .. os.getenv("HOME") .. "/.config/quickshell/wasdjy-bar ipc call panel toggle launcher")), { description = PROFILE_MAC and "Search" or "App launcher" })
+hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(shellCmd("spotlight toggle", "qs ipc call panel toggle launcher")), { description = PROFILE_MAC and "Search" or "App launcher" })
 if PROFILE_MAC then
 	hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(macshell .. "power toggle"), { description = "Power menu" })
 end

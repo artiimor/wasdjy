@@ -374,6 +374,8 @@ if ask "$(t "Copy them?")"; then
 		exit 1
 	fi
 	copy_tree "$REPO/.config" "$HOME/.config"
+	# The bar is its own repo: cloned/updated and merged into ~/.config/quickshell
+	"$REPO/bin/wasdjy-bar-sync" || warn "$(t "could not get wasdjy-bar (no network?): the bar will be missing")"
 	[[ -z "$mon" ]] || gen_monitors "$mon"
 	copy_tree "$REPO/.local/share/applications" "$HOME/.local/share/applications"
 	copy_tree "$REPO/.local/share/icons" "$HOME/.local/share/icons"

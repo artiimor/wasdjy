@@ -1,5 +1,5 @@
-// What is left of the Quickshell launcher after removing it (the launcher and its menus now
-// live only in wasdjy-bar): just the helpers that the Dock and the Welcome wizard still use.
+// What is left of the old Quickshell launcher (the launcher itself now lives in wasdjy-bar):
+// just the helpers that the Dock and the Welcome wizard still use.
 pragma Singleton
 
 import QtQuick
