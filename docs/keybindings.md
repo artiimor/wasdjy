@@ -27,7 +27,7 @@ left **Alt** key ([below](#keyboard-remapping-keyd)).
 | Ctrl+Shift+Esc | System monitor (btop in a terminal) |
 | Super+M | System menu: Update, Doctor, Install apps, Style ›, Layout ›, Welcome, Power › (Normal mode); Appearance window (Mac mode) |
 | Super+Esc | Power menu (macshell's in Mac mode) |
-| Super+A | Notification center (macshell's control center in Mac mode) |
+| Super+A | Notification center (Mac mode only) |
 | Super+B | Show / hide the top bar (Normal mode only) |
 | Super+Ctrl+V | Clipboard history |
 | Super+. | Emoji picker |

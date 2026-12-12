@@ -3,7 +3,7 @@
 //
 // Structure:
 //   Theme.qml     colors and sizes (the first thing to touch)
-//   modules/      windows and islands (notifications, launcher, OSD, lock...)
+//   modules/      windows and islands (launcher, OSD, lock...)
 //   components/   reusable pieces (island, icon with tooltip, drawer)
 //   services/     shared data (memory, brightness, night light...)
 //   scripts/      shell scripts used by the modules
@@ -16,18 +16,8 @@ import qs.services
 ShellRoot {
     id: root
 
-    // Desktop profile (~/.local/state/desktop-profile, written by
-    // wasdjy-config; chosen with Super+Shift+T):
-    //   "mac"      the top bar, notifications and Spotlight come from
-    //              macshell (./macshell; started by autostart.lua / wasdjy-config)
-    //   "default"  the bar and notifications from here
-    // No file: "mac" if macshell is present. "mac" without macshell = "default".
-    // wasdjy-config restarts qs when going from Mac Mode to normal or back: Theme.mac is the
-    // start-up one (from mac to mac-light only the colors change, without restarting).
-    // Read by Theme (Theme.profile, Theme.mac). Until the check finishes
-    // (Theme.profileReady) the bar and notifications from here aren't created
-    // (otherwise they would grab the notification server)
-    readonly property bool ownBar: Theme.profileReady && !Theme.mac
+    // Notifications come from wasdjy-bar (default profile) or macshell (Mac Mode):
+    // nothing here may start a notification server.
 
     // Create the Idle singleton now (caffeine): without its own bar (Mac Mode) nothing else would
     // use it and its IPC (`qs ipc call idle toggle`, the macshell button) wouldn't exist
@@ -42,8 +32,6 @@ ShellRoot {
     Wallpaper {}
 
     // These only go on the focused screen
-    LazyLoader { active: root.ownBar; NotificationPopups {} }
-    LazyLoader { active: root.ownBar; NotificationCenter {} }
     Osd {}
     LauncherWindow {}
     PolkitDialog {}

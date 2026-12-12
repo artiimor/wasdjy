@@ -146,7 +146,7 @@ local macshell = "qs -p " .. util.MACSHELL_DIR .. " ipc call "
 local function shellCmd(mac, own)
 	return PROFILE_MAC and (macshell .. mac .. " || " .. own) or own
 end
-hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(shellCmd("spotlight toggle", "qs ipc call launcher apps")), { description = PROFILE_MAC and "Search" or "App launcher" })
+hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(shellCmd("spotlight toggle", "qs -p " .. os.getenv("HOME") .. "/.config/quickshell/wasdjy-bar ipc call panel toggle launcher")), { description = PROFILE_MAC and "Search" or "App launcher" })
 hl.bind(mainMod .. " + SHIFT + Space", hl.dsp.exec_cmd("qs ipc call launcher apps"), { description = "App launcher" })
 hl.bind(mainMod .. " + ALT + Space", hl.dsp.exec_cmd("qs ipc call launcher appsFloat"), { description = "App launcher (opens floating)" })
 hl.bind(mainMod .. " + CTRL + V", hl.dsp.exec_cmd("qs ipc call launcher clipboard"), { description = "Clipboard" })
@@ -196,7 +196,9 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("qs ipc call brightness down"),
 -- Screen Capture
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.local/share/wasdjy/bin/wasdjy-screenshot"), { description = "Screenshot of an area" })
 -- Notifications
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(shellCmd("center toggle", "qs ipc call notifs toggle")), { description = "Notifications" })
+if PROFILE_MAC then
+	hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(macshell .. "center toggle"), { description = "Notifications" })
+end
 -- Show / hide the bar (like in Omarchy); in Mac Mode the bar belongs to macshell
 if not PROFILE_MAC then
 	hl.bind(mainMod .. " + B", hl.dsp.exec_cmd("qs ipc call bar toggle"), { description = "Show / hide the bar" })

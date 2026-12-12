@@ -151,17 +151,10 @@ still opens the regular launcher, and **Super+Esc** opens the Mac power menu (Lo
 
 ![A notification toast at the top right](../screenshots/notification.png)
 
-Quickshell is the notification server. Toasts appear top right below the bar for 4 s (low urgency), 6 s (normal) or until
+wasdjy-bar is the notification server. Toasts appear top right below the bar for 4 s (low urgency), 6 s (normal) or until
 you close them (critical); hovering pauses the timer.
 
-![The notification center panel with history grouped by app](../screenshots/notification-panel.png)
-
-**Super+A** (or a click on the bell in the bar) opens the notification center: history grouped by app, *Clear*, *Do not
-disturb*, plus volume, brightness and music controls. **Esc** or a click outside closes it. **Right-click the bell** toggles
-Do not disturb, which only lets critical notifications through. In Mac mode the same keys open macshell's own notification
-center (*Clear All*, *No Notifications*).
-
-From a script: `qs ipc call notifs toggle|dnd|clear`.
+In Mac mode, **Super+A** opens macshell's own notification center (*Clear All*, *No Notifications*).
 
 ## Volume and brightness OSD, night light
 

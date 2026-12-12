@@ -218,7 +218,9 @@ def run_quiet(cmd):
 
 def qs_theme_reload():
     cfg = f"{CONF}/quickshell/wasdjy-bar"
-    # Quickshell re-reads theme.json and asks wasdjy-background for the background
+    # Quickshell re-reads theme.json and asks wasdjy-background for the background:
+    # the main one (wallpaper, launcher, lock) and the new bar
+    run_quiet(["qs", "ipc", "call", "theme", "reload"])
     run_quiet(["qs", "-p", cfg, "ipc", "call", "theme", "reload"])
 
 
