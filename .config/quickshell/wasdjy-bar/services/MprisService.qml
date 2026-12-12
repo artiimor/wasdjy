@@ -19,11 +19,11 @@ Singleton {
   }
 
   function getFirstUsablePlayer() {
-    if (playingPlayers.length === 0 && stoppedPlayers.length === 0) {
+    if (playingPlayers.length === 0 && pausedPlayers.length === 0) {
       return null;
     }
     if (playingPlayers.length === 0) {
-      return stoppedPlayers[0];
+      return pausedPlayers[0];
     }
     return playingPlayers[0]
   }

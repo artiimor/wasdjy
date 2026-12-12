@@ -29,9 +29,49 @@ Section {
       }
     }
 
-    BarSection {
-      text: MprisService.activePlayer != null? MprisService.displayName(MprisService.activePlayer) : "No track reproducing"
-      section_color: Theme.ui.fg ?? ""
+    Item {
+      id: container
+      Layout.preferredWidth: 400
+      Layout.fillHeight: true
+
+      Text {
+        text: MprisService.activePlayer != null? MprisService.displayName(MprisService.activePlayer) : "No track reproducing"
+        color: Theme.ui.fg
+        font.family: "JetBrainsMono Nerd Font"
+        anchors.fill: parent
+        horizontalAlignment: Text.AlignHCenter
+        elide: Text.ElideRight
+      }
+
+      RowLayout {
+        // needed crap for bars
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.bottom: parent.bottom
+
+        Repeater {
+          model: 20
+
+          Rectangle {
+            Layout.preferredHeight: Math.min((Cava.values ? Cava.values[index] : 0) / 100 * container.height, container.height)
+            width: 15
+
+            Layout.alignment: Qt.AlignBottom // grow from the bottom
+            opacity: 0.1
+            z: -1
+            color: Theme.ui.fg
+          }
+        }
+      }
+
+      // Text {
+      //   text: Cava.values
+      //   color: Theme.ui.fg
+      //   anchors.fill: parent
+      //   horizontalAlignment: Text.AlignHCenter
+      //   opacity: 0.5
+      //   z: -1
+      // }
+
     }
 
     BarSection {
