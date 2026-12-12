@@ -23,14 +23,7 @@ PopUpPanel {
     }
 
     Keys.onPressed: (event) => {
-      // this one for debug
-      // if (event.key == Qt.Key_Left) {
-      //   console.log("DEBUGING:: ");
-      //  console.log(MprisService.playingPlayers[0].trackTitle);
-      // }
-
       if (event.key == Qt.Key_Up) {
-        console.log(appList.count)
         appList.currentIndex = Math.max(0, appList.currentIndex - 1)
         event.accepted = true;
       }

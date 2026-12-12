@@ -23,7 +23,10 @@ Switch {
     border.color: Theme.ui.border
     Behavior on color { ColorAnimation { duration: 120 } }
     Rectangle {
-      width: 18; height: 18; radius: 9; y: 2
+      width: 18
+      height: 18
+      radius: 9
+      y: 2
       x: sw.checked ? parent.width - width - 2 : 2
       color: Theme.ui.fg
       Behavior on x { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }

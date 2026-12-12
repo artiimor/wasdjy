@@ -9,6 +9,7 @@ MultiOptionPanel {
   visible_name: "notification"
   enabledCheck: Notification.showNotifications
   changingFunction: function() { Notification.onOffShowNotifications() }
+  customWidth: 500
 
   ListView {
     id: notificationList
@@ -28,7 +29,7 @@ MultiOptionPanel {
       spacing: 4
 
       SelectableRectangle {
-        text1: modelData.appName
+        text1: modelData.appName + " | "
         text2: modelData.summary
         // text3:
         clickFunction: function() {
