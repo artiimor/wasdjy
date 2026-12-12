@@ -8,7 +8,7 @@
 DESKTOP=(
 	hyprland quickshell uwsm xdg-desktop-portal-hyprland
 	hypridle hyprlock hyprsunset hyprshot hyprpicker grim slurp
-	cliphist wl-clipboard brightnessctl playerctl ddcutil
+	cliphist wl-clipboard brightnessctl playerctl cava ddcutil
 	pipewire-pulse wireplumber pavucontrol power-profiles-daemon upower
 	networkmanager networkmanager-dmenu bluez bluez-utils bluez-tools
 	gnome-keyring seahorse libnotify xdg-user-dirs unicode-emoji
