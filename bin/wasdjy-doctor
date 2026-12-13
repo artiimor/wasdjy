@@ -9,8 +9,7 @@
 # Also from the launcher ("Check wasdjy", .local/share/applications/wasdjy-doctor.desktop).
 #
 #   Packages     our pacman repo [wasdjy] in /etc/pacman.conf, and the install.sh lists
-#                (lib/packages.sh, without the optional APPS) with pacman -T; one in INSTALLED_AT
-#                also counts if its path exists (copied by hand)
+#                (lib/packages.sh, without the optional APPS) with pacman -T
 #   Services     the ones install.sh enables: NetworkManager, bluetooth, power-profiles-daemon,
 #                and greetd, keyd and NetworkManager-dispatcher only if their step was done
 #                (its file in /etc). Not enabled fails; enabled but not running is a warning
@@ -60,10 +59,6 @@ note() {
 	info "  $2"
 }
 
-# Packages that also count as installed if this path exists (copied by hand, not with pacman)
-declare -A INSTALLED_AT=([whitesur-icon-theme]="$HOME/.local/share/icons/WhiteSur")
-MACSHELL="$HOME/.config/quickshell/macshell"
-
 # Runs every check: sets failed and the fix_* ones (what it knows how to fix)
 check() {
 	failed=0 fix_repo=0 fix_pkgs=() fix_aur=() fix_services=() fix_migrate=0 fix_qs=0
@@ -78,7 +73,6 @@ check() {
 	# -T: the ones not installed (nor provided by another package)
 	local p
 	while read -r p; do
-		[[ -e "${INSTALLED_AT[$p]:-}" ]] && continue
 		# The repo serves the WASDJY ones; without it, AUR (except our own wasdjy-*, only in the repo)
 		if ((fix_repo)) && [[ " ${WASDJY[*]} " == *" $p "* && "$p" != wasdjy-* ]]; then fix_aur+=("$p"); else fix_pkgs+=("$p"); fi
 	done < <(pacman -T "${pkgs[@]}")
@@ -202,10 +196,8 @@ if ((${#fixes[@]})); then
 		((${#fix_services[@]})) && sudo systemctl enable --now "${fix_services[@]}"
 		((fix_migrate)) && "$REPO/bin/wasdjy-migrate"
 		if ((fix_qs)); then
-			# Started from Hyprland, like autostart.lua (and macshell in Mac Mode)
+			# Started from Hyprland, like autostart.lua
 			hyprctl dispatch "hl.dsp.exec_cmd('qs')" >/dev/null
-			[[ "$(cat "$HOME/.local/state/desktop-profile" 2>/dev/null)" == mac* && -f "$MACSHELL/shell.qml" ]] &&
-				hyprctl dispatch "hl.dsp.exec_cmd('qs -p $MACSHELL')" >/dev/null
 			sleep 1
 		fi
 		step "$(t "Checking again")"

@@ -4,17 +4,13 @@
 -- loads it with dofile by absolute path. read() always returns a table ({} on failure).
 -- TEMA_THEME_JSON (optional) points to another theme.json: useful to test a theme without
 -- changing the active one, e.g. TEMA_THEME_JSON=~/.config/themes/snow/theme.json nvim
--- With "Increase contrast" (wasdjy-contrast), wasdjy-theme leaves the higher-contrast theme in
--- ~/.local/state/increased-contrast.json and that one is read (except with TEMA_THEME_JSON).
 local M = {}
-
-local contrast = vim.fn.expand("~/.local/state/increased-contrast.json")
 
 local function path()
   if vim.env.TEMA_THEME_JSON then
     return vim.fn.expand(vim.env.TEMA_THEME_JSON)
   end
-  return vim.uv.fs_stat(contrast) and contrast or vim.fn.expand("~/.config/themes/current/theme.json")
+  return vim.fn.expand("~/.config/themes/current/theme.json")
 end
 
 function M.read()

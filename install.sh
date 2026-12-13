@@ -17,8 +17,8 @@
 #      (if that fails, one by one with pacman and the AUR)
 #   1b. GPU: missing drivers and NVIDIA variables if it's the primary one (not on hybrids)
 #   2. Extra apps (Firefox, Brave, Spotify, Proton...)
-#   3. Files: ~/.local/share/wasdjy, pending migrations (bin/wasdjy-migrate), .config (with macshell), .bashrc, webapps, Sur icons -> ~ (whatever gets replaced goes to ~/.local/state/wasdjy/backup/<date>) and bash as shell
-#   4. Color theme (wasdjy-theme) and Mac Mode / Normal Mode profile (wasdjy-config)
+#   3. Files: ~/.local/share/wasdjy, pending migrations (bin/wasdjy-migrate), .config, .bashrc, webapps -> ~ (whatever gets replaced goes to ~/.local/state/wasdjy/backup/<date>) and bash as shell
+#   4. Color theme (wasdjy-theme) and its light or dark GTK/Qt look (wasdjy-config)
 #   5. Removes GTK/Brave's own window buttons (the title bars are hyprbars, package wasdjy-hyprbars)
 #   6. System (sudo): wasdjy name (os-release), greetd + ReGreet, Plymouth "sobrio", keyd (ThinkPad), automatic
 #      time zone, more password attempts before lockout (faillock), power profile
@@ -32,9 +32,9 @@ set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 WASDJY_DIR="$HOME/.local/share/wasdjy"
-# Color theme: the one you already have (not lost when re-running the install), otherwise mac-claro-contraste
+# Color theme: the one you already have (not lost when re-running the install), otherwise srcery
 THEME="$(basename "$(readlink "$HOME/.config/themes/current" 2>/dev/null)" 2>/dev/null)"
-[[ -f "$REPO/.config/themes/$THEME/theme.json" ]] || THEME="mac-claro-contraste"
+[[ -f "$REPO/.config/themes/$THEME/theme.json" ]] || THEME="srcery"
 YES=0 UPDATE=0
 case "${1:-}" in
 --yes | -y) YES=1 ;;
@@ -144,7 +144,7 @@ link_repo() {
 # Old names (~/.config/themes/theme-set...), still used by binds or scripts of your own:
 # symlinks to bin/wasdjy-*. The old copies (and their themelib.py and i18n/) go to $BACKUP.
 # Temporary, while migrating: they will be removed in a future version
-OLD_SCRIPTS=(theme config background font contrast)
+OLD_SCRIPTS=(theme config background font)
 compat_links() {
 	local d="$HOME/.config/themes" n f
 	mkdir -p "$d"
@@ -354,7 +354,7 @@ fi
 # ---------------------------------------------------------------- 3. files
 
 step "$(t "3. Configuration files")"
-info "$(t "%1 -> ~/.config, .bashrc, .bash_profile, .profile, webapps, Sur icons" "$REPO/.config")"
+info "$(t "%1 -> ~/.config, .bashrc, .bash_profile, .profile, webapps" "$REPO/.config")"
 info "$(t "%1 -> %2 (wasdjy-* commands)" "$REPO" "~/.local/share/wasdjy")"
 info "$(t "whatever gets overwritten is saved in %1" "$BACKUP")"
 if ask "$(t "Copy them?")"; then
@@ -378,13 +378,6 @@ if ask "$(t "Copy them?")"; then
 	"$REPO/bin/wasdjy-bar-sync" || warn "$(t "could not get wasdjy-bar (no network?): the bar will be missing")"
 	[[ -z "$mon" ]] || gen_monitors "$mon"
 	copy_tree "$REPO/.local/share/applications" "$HOME/.local/share/applications"
-	copy_tree "$REPO/.local/share/icons" "$HOME/.local/share/icons"
-	# Icon cache: without it, every GTK app walks all its directories at start-up
-	if command -v gtk-update-icon-cache >/dev/null; then
-		for d in "$REPO"/.local/share/icons/*/; do
-			gtk-update-icon-cache -q -f -t "$HOME/.local/share/icons/$(basename "$d")" || true
-		done
-	fi
 	# -c: like copy_tree, but a backup is only kept if the content changes (not the date)
 	rsync -ac --backup --backup-dir="$BACKUP" "$REPO"/{.bashrc,.bash_profile,.profile} "$HOME/"
 	fix_home
@@ -421,10 +414,9 @@ step "$(t "4. Color theme")"
 if [[ -d "$HOME/.config/themes" ]] && ask "$(t "Apply the %1 theme?" "$THEME")"; then
 	"$REPO/bin/wasdjy-theme" "$THEME" || warn "$(t "%1 failed; run it again inside Hyprland" wasdjy-theme)"
 fi
-# Desktop profile (Super+Shift+T): the one you already had; on a fresh install, "mac".
-# Adjusts GTK/Qt icons and qt6ct to that profile (the repo ships them as in "mac")
+# Light or dark GTK/Qt look and icons for the theme (the repo ships the files for another)
 if [[ -d "$HOME/.config/themes" ]]; then
-	"$REPO/bin/wasdjy-config" --reapply || warn "$(t "%1 failed; run it again inside Hyprland" wasdjy-config)"
+	"$REPO/bin/wasdjy-config" || warn "$(t "%1 failed; run it again inside Hyprland" wasdjy-config)"
 fi
 
 # --update ends here: the window buttons and the system parts aren't touched

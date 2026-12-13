@@ -1,10 +1,8 @@
 # Guía de Hyprland (wasdjy)
 
-Hyprland (0.57.x) es el compositor. Su configuración está escrita en **Lua**, no en `hyprland.conf`. Al guardar un `.lua`, recarga con `hyprctl reload` (o Super+Shift+T, que lo hace al cambiar de modo).
+Hyprland (0.57.x) es el compositor. Su configuración está escrita en **Lua**, no en `hyprland.conf`. Al guardar un `.lua`, recarga con `hyprctl reload`.
 
-Las otras dos guías: `GUIA-HYPRBARS.md` (barra de título de las ventanas) y `../quickshell/macshell/GUIA.md` (barra del Modo Mac). La de Quickshell está en `../quickshell/GUIA.md`.
-
-![Modo Mac](capturas/modo-mac.png)
+Las otras dos guías: `GUIA-HYPRBARS.md` (barra de título de las ventanas) y `../quickshell/GUIA.md` (Quickshell).
 
 ---
 
@@ -54,54 +52,33 @@ Es solo una lista de `require`. **El orden importa**:
 
 | Orden | Módulo | Qué hace |
 |---|---|---|
-| 1 | `profile` | Lee el perfil y deja variables globales (ver §4) |
-| 2 | `animations` | Curvas y animaciones |
-| 3 | `autostart` | Programas al iniciar |
-| 4 | `keyd` | Reasigna Alt/Super con keyd al arrancar |
-| 5 | `theme` | Colores `THEME_*` (generado) |
-| 6 | `decorations` | Bordes, huecos, redondeo; usa `THEME_*` y `GAPS` |
-| 7 | `variables` | Apps por defecto y monitores |
-| 8 | `environment` | Variables de entorno |
-| 9 | `inputs` | Teclado, ratón, gestos |
-| 10 | `binds` | Atajos |
-| 11 | `misc` | Swallow, VRR, fondo plano |
-| 12 | `monitors` | Pantallas |
-| 13 | `windowrules` | Reglas de ventana y de capa |
-| 14 | `workspaces` | Reglas de workspace |
-| 15 | `desktopmode` | Layout por workspace, snap, y **carga hyprbars** |
-| 16 | `user` | Tus cambios, al final para poder pisar lo anterior |
+| 1 | `animations` | Curvas y animaciones |
+| 2 | `autostart` | Programas al iniciar |
+| 3 | `keyd` | Reasigna Alt/Super con keyd al arrancar |
+| 4 | `theme` | Colores `THEME_*` (generado) |
+| 5 | `decorations` | Bordes, huecos, redondeo; usa `THEME_*` |
+| 6 | `variables` | Apps por defecto y monitores |
+| 7 | `environment` | Variables de entorno |
+| 8 | `inputs` | Teclado, ratón, gestos |
+| 9 | `binds` | Atajos |
+| 10 | `misc` | Swallow, VRR, fondo plano |
+| 11 | `monitors` | Pantallas |
+| 12 | `windowrules` | Reglas de ventana y de capa |
+| 13 | `workspaces` | Reglas de workspace |
+| 14 | `desktopmode` | Layout por workspace, snap, y **carga hyprbars** |
+| 15 | `user` | Tus cambios, al final para poder pisar lo anterior |
 
-`config/util.lua` no está en la lista: lo importan los demás (`HOME`, `exists()`, `MACSHELL_DIR`, `TERMINAL_CLASSES`).
+`config/util.lua` no está en la lista: lo importan los demás (`HOME`, `exists()`, `TERMINAL_CLASSES`).
 
 ---
 
-## 4. Perfiles (`config/profile.lua`)
+## 4. Huecos y ficheros de estado
 
-Hay tres perfiles. Se guardan en `~/.local/state/desktop-profile` (lo escribe `wasdjy-config`, atajo Super+Shift+T, y recarga).
+Los huecos entre ventanas (`none`, `small` o `large`) los guarda `wasdjy-gaps` en `~/.local/state/gaps` y `decorations.lua` los lee al recargar (`small` por defecto).
 
-| Perfil | Qué es |
-|---|---|
-| `mac` | Modo Mac oscuro: barra macshell, hyprbars grises de 32 px con botones circulares a la izquierda, todos los workspaces flotantes |
-| `mac-light` | Lo mismo en claro (se activa solo con un tema claro) |
-| `default` | Modo Normal: barra Quickshell, hyprbars con el color del tema (28 px) con botones a la derecha, layout elegido en el menú |
+Ventanas en tiling (no llevan barra de título):
 
-Modo Normal con ventanas en tiling (las ventanas en tiling no llevan barra de título):
-
-![Modo Normal en tiling](capturas/tiling.png)
-
-Sin fichero de estado: `mac` si existe `quickshell/macshell/shell.qml`, si no `default`. Con `mac` sin macshell instalado se comporta como `default`.
-
-`profile.lua` define **variables globales** que usan el resto de módulos:
-
-| Global | Valor |
-|---|---|
-| `PROFILE` | `"mac"`, `"mac-light"` o `"default"` |
-| `PROFILE_MAC` | `true` en `mac` y `mac-light` (si macshell existe) |
-| `PROFILE_LIGHT` | `true` solo en `mac-light` |
-| `CONTRAST` / `CONTRAST_UI` | "Aumentar contraste" activo (`1`/`ui` en `~/.local/state/increased-contrast`; `ui` = solo interfaz, bordes marcados solo en ventanas flotantes) |
-| `GAPS` | `none`, `small` o `large` (`~/.local/state/gaps`, lo escribe `wasdjy-gaps`) |
-
-Para que un perfil o ajuste cambie algo en `.lua`, el patrón es siempre `if PROFILE_MAC then … end`.
+![Ventanas en tiling](capturas/tiling.png)
 
 Los ficheros de estado de `~/.local/state/` son el canal entre scripts (`wasdjy-*`), Hyprland y Quickshell: los scripts escriben y hacen `hyprctl reload`.
 
@@ -125,7 +102,6 @@ Modificador principal: **Super**. Se enumeran con descripción (`{ description =
 - **Workspaces por monitor:** `wsFor(i)` calcula `monitor.id * 10 + i`. Monitor 0 → 1..10, monitor 1 → 11..20…
 - **`focusHere(id)`** trae el workspace al monitor actual aunque viva en otro.
 - **`bindDigits(mods, fn, desc)`** crea un atajo por cada tecla 1–0; solo el primero lleva descripción.
-- **`shellCmd(mac, own)`**: en Modo Mac llama a macshell (`qs -p …/macshell ipc call <mac>`) y, si falla, al comando normal.
 - **`focusDir()`** y **Alt+Tab** suben la ventana (`bring_to_top`) si es flotante.
 - **`moveSide()`** en un workspace scrolling intercambia columnas en vez de fusionar ventanas.
 
@@ -134,7 +110,7 @@ Modificador principal: **Super**. Se enumeran con descripción (`{ description =
 | Atajo | Acción |
 |---|---|
 | Super+Return | Terminal |
-| Super+Space | Buscar (Spotlight en Mac) / lanzador |
+| Super+Space | Lanzador |
 | Super+W | Cerrar ventana |
 | Super+D | Flotante / tiling |
 | Super+Alt+D | Ciclo de layout del workspace: tiling → flotante → scrolling |
@@ -143,13 +119,11 @@ Modificador principal: **Super**. Se enumeran con descripción (`{ description =
 | Super+Tab | Cambiar de monitor |
 | Super+S / Shift+S | Scratchpad / enviar a él |
 | Super+Shift+M | Maximizar |
-| Super+M | Menú del sistema (Apariencia en Mac) |
-| Super+T / Shift+T | Tema / Modo Mac-Normal |
-| Super+A | Notificaciones |
+| Super+T / Shift+T | Tema / Configuración |
 | Super+Esc | Menú de apagado |
 | Super+Ctrl+L | Bloquear |
 | Super+Shift+P | Captura de zona |
-| Super+B | Mostrar/ocultar barra (solo Modo Normal) |
+| Super+B | Mostrar/ocultar barra  |
 | Super+C / V / X | Copiar / pegar / cortar universal (envía Ctrl+Insert, Shift+Insert, Ctrl+X) |
 
 Teclas multimedia, volumen (`wpctl`) y brillo (`qs ipc call brightness`) usan `locked = true` (funcionan con pantalla bloqueada).
@@ -160,16 +134,15 @@ Teclas multimedia, volumen (`wpctl`) y brillo (`qs ipc call brightness`) usan `l
 
 ## 7. Modo escritorio (`config/desktopmode.lua`)
 
-El fichero más largo (518 líneas) y el que más cosas hace.
+El fichero más largo y el que más cosas hace.
 
 ### 7.1 Layout por workspace
 
 Cada workspace es `tiling` (dwindle), `floating` o `scrolling`.
 
-- Perfil `mac`: todos los numerados son flotantes. Los que tienen nombre (p. ej. `gaming`) son tiling.
-- Perfil `default`: el layout base elegido en el menú (`DesktopSetDefaultLayout(nombre)`; por defecto tiling).
-- Solo se guardan **las excepciones** a la base, una por línea `"<workspace> <layout>"`, en `desktop-exceptions-mac` o `desktop-workspaces-default`.
-- Salida pública que leen Quickshell y macshell (dock, números, icono del layout): `desktop-workspaces` (flotantes) y `desktop-scrolling`.
+- Los numerados usan el layout base elegido en el menú (`DesktopSetDefaultLayout(nombre)`; por defecto tiling). Los que tienen nombre (p. ej. `gaming`) son tiling.
+- Solo se guardan **las excepciones** a la base, una por línea `"<workspace> <layout>"`, en `desktop-workspaces-default`.
+- Salida pública que lee Quickshell (dock, números, icono del layout): `desktop-workspaces` (flotantes) y `desktop-scrolling`.
 
 ### 7.2 Etiqueta `desktop`
 
@@ -199,7 +172,7 @@ Funciones globales (llamables con `hyprctl eval`):
 |---|---|
 | `DesktopSnap()` | Aplica el snap al soltar |
 | `DesktopUnsnap()` | Al empezar a arrastrar una ventana en mitad de pantalla, recupera su tamaño anterior |
-| `DesktopSetDefaultLayout(name)` | Cambia el layout base (menú de Quickshell, solo Modo Normal) |
+| `DesktopSetDefaultLayout(name)` | Cambia el layout base (menú de Quickshell) |
 
 Mientras se arrastra, un temporizador (cada 16 ms, máximo 30 s) impide que el cursor suba a la barra superior.
 
@@ -217,7 +190,7 @@ Mueve la ventana al workspace especial `special:minimized` sin seguirla; se recu
 
 ### 7.8 Carga de hyprbars
 
-Al final del fichero: se carga el plugin y se configuran barra y botones por perfil. Todo eso está explicado en `GUIA-HYPRBARS.md`.
+Al final del fichero: se carga el plugin y se configuran barra y botones. Todo eso está explicado en `GUIA-HYPRBARS.md`.
 
 ---
 
@@ -233,21 +206,17 @@ API: `hl.window_rule({ match = {…}, <efecto> = … })`. Los criterios `class`,
 | Apps | Calculadora, Dolphin (flota a 50×55 % cerca del cursor), lanzadores… |
 | Opacidad | Firefox, terminales y reproductores en `1.0 override` |
 | Utilidades flotantes | pavucontrol, blueman, nm-connection-editor, winetricks… |
-| Ventanas de Quickshell | `Network` (560×660) y `Appearance` (720×560) centradas; coinciden por **título**, por eso no se traduce |
 | Modales | Diálogos de abrir/guardar, portales, autenticación |
 | `suppress-maximize-events` | Ignora las peticiones de maximizar de las apps |
 | `fix-xwayland-drags` | Evita ventanas fantasma de XWayland |
-| Regla de capa | Los menús macshell (`macshell-popup/center/spotlight/power`) sin animación de fade, porque parpadeaba la barra de título de hyprbars |
 
 ---
 
 ## 9. Aspecto (`config/decorations.lua`, `misc.lua`, `animations.lua`)
 
 - **Borde:** 2 px, 4 px de redondeo (`rounding_power = 2`), degradado a 45° con `THEME_BORDER`, `resize_on_border` con 10 px extra de agarre.
-- **Huecos** (`GAPS`): `none` 0/0, `small` 8/9 (por defecto), `large` 14/18.
+- **Huecos**: `none` 0/0, `small` 8/9 (por defecto), `large` 14/18.
 - **Siempre:** ventanas opacas (opacidad 1), la inactiva se distingue oscureciéndola un 10 % (`dim_inactive`), **sin blur** (cuesta GPU y batería).
-- **Modo Mac:** sin sombra ni dim de inactiva.
-- **Contraste:** con `CONTRAST`, el borde pasa al color de texto del tema (activo) y al 60 % (inactivo). Con `CONTRAST_UI`, solo en ventanas flotantes.
 - **Animaciones:** ventanas con *popin 90 %*, workspace especial deslizando arriba/abajo, **workspaces sin animación**, giro de borde desactivado.
 - **`misc.lua`:** `enable_swallow` (el terminal se esconde al abrir una app desde él), VRR en modo 3, `direct_scanout = 2`, sin logo ni splash de Hyprland, `background_color` plano del tema, `allow_session_lock_restore` (si el bloqueo se cierra, se puede relanzar).
 
@@ -265,7 +234,7 @@ API: `hl.window_rule({ match = {…}, <efecto> = … })`. Los criterios `class`,
 ## 11. Entorno y arranque
 
 - **`environment.lua`:** lee las líneas `export K=V` de `~/.config/uwsm/env`, `env.d/gpu` (lo genera `install.sh` según la GPU) y `env.d/locale` (lo genera `wasdjy-welcome`). Así la sesión sin uwsm queda igual que con uwsm. Expande `$HOME`, `$PATH` y elimina entradas repetidas de `PATH` en cada recarga.
-- **`autostart.lua`** (evento `hyprland.start`): `qs` (barra normal, fondo, lanzador, OSD, bloqueo, polkit), `hypridle`, `qs -p macshell` (solo Modo Mac), `hyprsunset`, y el historial del portapapeles (`wl-paste … | cliphist store`). Con uwsm no ejecuta `dbus-update-activation-environment`.
+- **`autostart.lua`** (evento `hyprland.start`): `qs` (barra, fondo, lanzador, OSD, bloqueo, polkit), `hypridle`, `hyprsunset`, y el historial del portapapeles (`wl-paste … | cliphist store`). Con uwsm no ejecuta `dbus-update-activation-environment`.
 
 ---
 
@@ -315,7 +284,6 @@ Desde un script o QML, los dispatchers van con `hl.dsp.*` (`Hypr.dispatch("hl.ds
 |---|---|
 | Sin barras de título | `hyprctl configerrors`; `pacman -Q wasdjy-hyprbars`; "version mismatch" → `sudo pacman -Syu` (ver `GUIA-HYPRBARS.md`) |
 | Un atajo con Super no responde | keyd se traga Super: añadir mapeo explícito en `config/keyd.lua` |
-| Un atajo hace otra cosa en Modo Mac | Mira `shellCmd()` en `binds.lua`: el comando de macshell tiene prioridad |
 | Los colores no cambian | `config/theme.lua` es generado: usa `wasdjy-theme`, no lo edites |
 | Una ventana flota y no debería (o al revés) | `desktopmode.lua`: mira el layout del workspace con `hyprctl workspaces` y las reglas de `windowrules.lua` |
 | Tras editar, no cambia nada | `hyprctl reload`; si hay un error de Lua, `hyprctl configerrors` |

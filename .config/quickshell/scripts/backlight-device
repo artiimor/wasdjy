@@ -1,6 +1,5 @@
 #!/bin/sh
-# Backlit panel controlled by the normal bar (services/Brightness.qml) and
-# macshell (macshell/Sys.qml): prints its path in /sys/class/backlight, or nothing if
+# Backlit panel controlled by services/Brightness.qml: prints its path in /sys/class/backlight, or nothing if
 # there is none (desktop). By type raw > platform > firmware, so a dead
 # acpi_video0 isn't picked if there is intel_backlight.
 for t in raw platform firmware; do

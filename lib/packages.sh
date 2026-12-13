@@ -4,7 +4,6 @@
 # shellcheck disable=SC2034 # used by whoever sources it
 
 # Desktop: Hyprland + Quickshell and what the binds and the bar use
-# (fd, libqalculate and python-gobject: macshell's Spotlight and clipboard)
 DESKTOP=(
 	hyprland quickshell uwsm xdg-desktop-portal-hyprland
 	hypridle hyprlock hyprsunset hyprshot hyprpicker grim slurp
@@ -14,7 +13,6 @@ DESKTOP=(
 	gnome-keyring seahorse libnotify xdg-user-dirs unicode-emoji
 	dolphin kde-cli-tools ffmpegthumbs ffmpegthumbnailer gnome-calculator gnome-text-editor
 	qt6ct breeze nwg-look adw-gtk-theme papirus-icon-theme
-	fd libqalculate python-gobject
 )
 # Terminal, shell and Neovim
 TERMINAL=(
@@ -34,7 +32,7 @@ FONTS=(
 SYSTEM=(greetd greetd-regreet cage plymouth keyd)
 # Served by the wasdjy pacman repo: our own packages (the ones with a pkg/<name> dir)
 # and the rest mirrored from AUR by pkg/build.sh
-# (whitesur-icon-theme: base of the Mac Mode Sur icons; qview, swash: CachyOS only, not in Arch)
+# (whitesur-icon-theme: the greeter's icons; qview, swash: CachyOS only, not in Arch)
 WASDJY=(wasdjy-cursor wasdjy-plymouth wasdjy-hyprbars bzmenu whitesur-icon-theme qview swash)
 # Opcionales
 APPS=(firefox brave-bin spotify-launcher proton-pass proton-vpn-gtk-app claude-code github-cli)

@@ -1,6 +1,5 @@
 -- wasdjy Hyprland configuration
 
-require("config.profile") -- "mac", "mac-light" or "default" profile (Mac Mode / Normal Mode: see profile.lua and wasdjy-config)
 require("config.animations")
 require("config.autostart")
 require("config.keyd") -- keyd to the Hyprland layout (see keyd.lua)

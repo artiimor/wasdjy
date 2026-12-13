@@ -12,7 +12,7 @@ A short wizard greets you on the first login after a fresh install: color theme 
 
 ### Open it
 
-It opens by itself while `~/.local/state/wasdjy/welcome` doesn't exist, once the desktop is ready. To open it again: *Welcome* in the system menu (**Super+M**; in Mac mode, the System popup in the bar), or:
+It opens by itself while `~/.local/state/wasdjy/welcome` doesn't exist, once the desktop is ready. To open it again: *Welcome* in the system menu (**Super+M**), or:
 
 ```sh
 qs ipc call welcome open
@@ -22,9 +22,9 @@ qs ipc call welcome open
 
 Four pages. **Next**, **Back** and **Skip** are at the bottom, with a dot for each page.
 
-1. **Welcome to wasdjy**: pick a color theme and a mode (Mac or Normal). The theme applies at once, and the wizard recolors itself as a preview. The mode applies only when you press **Finish**, because switching mode restarts Quickshell.
+1. **Welcome to wasdjy**: pick a color theme. It applies at once, and the wizard recolors itself as a preview.
 
-   ![Welcome page 1: color theme and mode](../screenshots/welcome-1.png)
+   ![Welcome page 1: color theme](../screenshots/welcome-1.png)
 
 2. **Language and keyboard**: pick a language and a keyboard layout, with a field to try typing. The layout applies at once. The language applies the next time you log in.
 
@@ -34,15 +34,14 @@ Four pages. **Next**, **Back** and **Skip** are at the bottom, with a dot for ea
 
    | Keys | Action |
    |---|---|
-   | Super+Space | App launcher (Search in Mac mode) |
+   | Super+Space | App launcher |
    | Super+Enter | Terminal |
    | Super+T | Color theme |
-   | Super+Shift+T | Config (Mac mode / Normal mode) |
-   | Super+M | System menu (Appearance in Mac mode) |
+      | Super+M | System menu |
    | Super+/ | Shortcut cheat sheet |
    | Super+Esc | Power menu |
 
-**Finish**, **Skip** and **Esc** all close the wizard and create the marker, so it doesn't show again. Only **Finish** applies the chosen mode.
+**Finish**, **Skip** and **Esc** all close the wizard and create the marker, so it doesn't show again.
 
 ### From a terminal
 
@@ -66,7 +65,7 @@ The language list is the UTF-8 locales generated on your system (`locale -a`), w
 
 ## Languages
 
-Everything is written in English and translated at runtime: the Quickshell bar, launcher and menus, macshell (Mac mode), the `wasdjy-*` scripts, `webapp`, and `install.sh`. Included for now: English and Spanish (`es`).
+Everything is written in English and translated at runtime: the Quickshell bar, launcher and menus, the `wasdjy-*` scripts, `webapp`, and `install.sh`. Included for now: English and Spanish (`es`).
 
 How the language is chosen:
 
@@ -79,12 +78,11 @@ To change it, use the welcome wizard (page 2) or `wasdjy-welcome lang <LANG>`, t
 
 ## Add a language
 
-Copy the three `es.json` files to `<language>.json` (for example `fr.json`) and translate the values. Keep the keys (the English text) and the `%1`, `%2`... placeholders unchanged.
+Copy the two `es.json` files to `<language>.json` (for example `fr.json`) and translate the values. Keep the keys (the English text) and the `%1`, `%2`... placeholders unchanged.
 
 | Folder | Covers |
 |---|---|
 | `.config/quickshell/i18n/` | Bar, launcher, menus, notifications, lock screen |
-| `.config/quickshell/macshell/i18n/` | Mac mode |
 | `lib/i18n/` | `wasdjy-*` scripts, `webapp`, night light tooltip, `install.sh`, login screen clock format |
 
 Then make sure the locale exists (`locale -a`), run `wasdjy-update`, and select it with `wasdjy-welcome lang fr_FR.UTF-8`. For the welcome wizard to show a native name for a new locale, add it to `LANG_NAMES` in `bin/wasdjy-welcome` (otherwise the raw locale code is shown). The repo has tests for the translations in `tests/test_i18n.py` (see [development](development.md)).

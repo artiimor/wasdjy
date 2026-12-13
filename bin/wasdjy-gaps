@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-# Space between windows, for both profiles and any theme.
+# Space between windows, for any theme.
 #
 #   wasdjy-gaps                  prints the current one
 #   wasdjy-gaps none|small|large applies it (small by default)
 #   wasdjy-gaps --list           for the Quickshell UI: one JSON line per option,
 #                                { gap, name, cur }
 #
-# The choice is saved in ~/.local/state/gaps and read by hypr/config/profile.lua
-# (the sizes are in decorations.lua), so it survives reloads and profile switches.
+# The choice is saved in ~/.local/state/gaps and read by hypr/config/decorations.lua
+# (which also has the sizes), so it survives reloads.
 # hypr/config/user.lua still wins.
 
 import json

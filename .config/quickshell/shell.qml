@@ -16,11 +16,10 @@ import qs.services
 ShellRoot {
     id: root
 
-    // Notifications come from wasdjy-bar (default profile) or macshell (Mac Mode):
-    // nothing here may start a notification server.
+    // Notifications come from wasdjy-bar: nothing here may start a notification server.
 
-    // Create the Idle singleton now (caffeine): without its own bar (Mac Mode) nothing else would
-    // use it and its IPC (`qs ipc call idle toggle`, the macshell button) wouldn't exist
+    // Create the Idle singleton now (caffeine): nothing else uses it, and its IPC
+    // (`qs ipc call idle toggle`) wouldn't exist
     readonly property bool idleInhibited: Idle.inhibited
     // Same with Battery, which is what warns about low battery
     readonly property bool batteryPresent: Battery.present

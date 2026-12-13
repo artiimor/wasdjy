@@ -3,13 +3,12 @@
 Every folder with a `theme.json` is a theme. `current` is a link to the active one.
 
 - Switch themes: **Super+T**, or `wasdjy-theme <folder>`
-- **Super+M** → Style gathers theme, font and its size, window gaps, background, profile and increase contrast (in Mac mode, the Appearance window)
 - List the themes: `wasdjy-theme`
 - After editing the active theme's `theme.json`: `wasdjy-theme --reapply`
 
 ## Creating a new one
 
-1. Copy a folder: `cp -r miami my-theme`
+1. Copy a folder: `cp -r basalt my-theme`
 2. Change `name` (what the menu shows) and the colors in `theme.json`
 3. Pick it with Super+T
 
@@ -25,10 +24,10 @@ Every folder with a `theme.json` is a theme. `current` is a link to the active o
 | `hypr.group` | Border of window groups | Hyprland |
 | `term` | Background, text, cursor, selection and the 16 ANSI colors (`colors[0..15]`) | Ghostty, btop, fzf, starship |
 | `gtk` | Windows, header bars, cards and accent | GTK3/GTK4 apps |
-| `nvim` | Colorscheme name: `catppuccin-mocha`, `catppuccin-macchiato`, `catppuccin-frappe`, `catppuccin-latte`, `tokyonight`, `rose-pine`, `rose-pine-dawn`, `gruvbox`, `kanagawa-dragon`, `everforest`, `dracula` | Neovim |
+| `nvim` | Colorscheme name: `catppuccin-mocha`, `catppuccin-latte`, `tokyonight`, `gruvbox`, `everforest`, `dracula` | Neovim |
 | `nvimColors.syn` | Syntax colors (string, fun, keyword, comment...) of the "tema" colorscheme; without them mini.hues is almost gray. Every theme has them, taken from its original palette | Neovim |
 | `nvimColors.ui` | Optional: overrides interface colors of "tema" (see below) | Neovim |
-| `light` | `true` for light themes (without it, dark): decides light or dark Mac mode and light or dark GTK (see below) | wasdjy-config |
+| `light` | `true` for light themes (without it, dark): decides light or dark GTK (see below) | wasdjy-config |
 
 When the change shows up: Quickshell, Hyprland, Ghostty and open Neovims
 (wasdjy-theme sends them `background` and the colorscheme through their socket) right away; btop
@@ -54,45 +53,18 @@ change when switching themes or with `--reapply`. Pick it in the **Font** tab of
 (each row written in its font) or with `wasdjy-font "<family>"` (`wasdjy-font` alone
 lists the installed monospace Nerd Fonts, one per family). It's saved in
 `~/.local/state/font` and wasdjy-font writes `ghostty/font.ghostty` and
-`hypr/font.conf` (hyprbars in Normal mode, with the "Propo" variant if it exists). With
+`hypr/font.conf` (hyprbars, with the "Propo" variant if it exists). With
 none chosen, each program keeps its own: Ghostty's default and JetBrains
-Mono in hyprbars. The Quickshell interface, hyprlock and
-Mac mode keep theirs.
+Mono in hyprbars. The Quickshell interface and hyprlock keep theirs.
 
-The terminal's font size is also separate from the theme: `wasdjy-font --size 11|12|13|14|16`
-(Super+M → Style, or the Appearance window in Mac mode), saved in `~/.local/state/font-size` and
+The terminal's font size is also separate from the theme: `wasdjy-font --size 11|12|13|14|16`,
+saved in `~/.local/state/font-size` and
 written to `ghostty/font.ghostty` too.
-
-## Increase contrast
-
-Like macOS's Accessibility > Increase contrast, for any theme and both profiles:
-window borders in the theme's text color (the inactive ones at 60 %),
-pure black/white hyprbars text, more marked secondary text and bar borders in
-Quickshell, and GTK/libadwaita high contrast (`org.gnome.desktop.a11y.interface
-high-contrast`, which the portal passes on to GTK4 apps). Qt apps don't change.
-Terminals (Ghostty, btop, fzf) and Neovim get slightly stronger colors:
-the background moves 30 % towards black (white in light themes), the text towards
-white (black), and every ANSI, syntax and UI text color that reads below 4.5:1
-against that background is nudged just enough to reach it (`boost_contrast()` in
-`themelib.py`). wasdjy-theme writes the boosted theme to
-`~/.local/state/increased-contrast.json`, which Neovim reads instead of the theme's
-`theme.json`. Ghostty and open Neovims change at once; btop and fzf when reopened.
-
-In **mac-light** (Mac mode with a light theme) it looks like macOS Terminal: pure white terminal
-background, the Ghostty tabs as a segmented pill with a black line under them
-(`ghostty/mac-contrast.css`, added to the generated Ghostty theme; only in the `on` mode), and the
-hyprbars of every floating window with a bold title next to the buttons, which turn dark grey
-(`on` and `ui`).
-Toggle it from the **Increase Contrast** tile of the Control Center (Mac mode), the
-contrast button of the bar next to Night light and Keep awake (Normal mode), or with
-`wasdjy-contrast on|off|toggle` (`wasdjy-contrast` alone prints `on` or `off`). It's saved in
-`~/.local/state/increased-contrast`: Hyprland reads it on `hyprctl reload` (the
-script does it) and Quickshell watches the file.
 
 ## Light themes
 
-`catppuccin-latte`, `rose-pine-dawn`, `snow`, `terminal-clasico`, `flexoki-light`, `lupine`, `white` and `mac-claro-contraste` (the default on new installs) are light (`"light": true`), with the 16
-ANSI colors of their original palettes (`snow`, all grays; `terminal-clasico`, Terminal.app "Basic" with Vim's `default` syntax, darkened to read on its window-grey background; `flexoki-light`, `lupine` and `white`, Omarchy's palettes, MIT; `mac-claro-contraste`, high contrast: every text and syntax color reads at 4.5:1 or more). In light themes wasdjy-theme doesn't use
+`catppuccin-latte`, `snow`, `terminal-clasico`, `flexoki-light`, `lupine` and `white` are light (`"light": true`), with the 16
+ANSI colors of their original palettes (`snow`, all grays; `terminal-clasico`, Terminal.app "Basic" with Vim's `default` syntax, darkened to read on its window-grey background; `flexoki-light`, `lupine` and `white`, Omarchy's palettes, MIT). In light themes wasdjy-theme doesn't use
 `colors[0]`/`colors[15]` for the selected row of fzf and btop (it uses
 `term.selection_background` and `ui.fg`) nor for Qt's bevels (it computes them
 from the buttons); dark themes are unchanged. Open Neovims get
@@ -125,48 +97,21 @@ floats, statusline), `sel`, `cursorline`, `visual`, `nontext` and `special` (def
 `TEMA_THEME_JSON=~/.config/themes/snow/theme.json nvim`. Line numbers are
 black in light themes and white in dark ones, unless `nvimColors.ui.linenr` says otherwise.
 
-## Configs: Mac mode / Normal mode
+## Desktop
 
-Besides the color theme there are two desktop profiles. Switch them with
-**Super+Shift+T** ("Config" menu: *Mac mode* and *Normal mode*) or
-`wasdjy-config mac|default` (`wasdjy-config` alone lists the
-profiles). It applies right away, without logging out.
+2 px borders, 4 px corners, opaque windows with the default shadow; hyprbars in the theme color
+with wasdjy-font's font (JetBrains Mono), 28 px; Papirus-Dark icons (Papirus-Light with a light
+theme) with folders in the theme's color; Qt (qt6ct) with Fusion and the theme colors
+(`current.conf`). Workspaces take the layout chosen in the menu (tiling by default);
+Super+Alt+D cycles one: tiling, floating, scrolling.
 
-| | Mac mode | Normal mode (`default`) |
-|---|---|---|
-| Bar, notifications | macshell (`quickshell/macshell`) | this Quickshell's |
-| Super+Space / Super+Esc / Super+A | Spotlight / PowerMenu / macshell's center | launcher / power menu / this one's notifications |
-| Windows | 2 px borders, 4 px corners, opaque; no shadow | 2 px borders, 4 px corners, opaque; default shadow |
-| hyprbars | Sur-Gris gray, Noto Sans, 32 px | theme color, wasdjy-font's font (JetBrains Mono), 28 px |
-| Icons (GTK, Qt, Dolphin) | Sur-Transparente (Sur with a light theme), folders in the theme's color | Papirus-Dark (Papirus-Light with a light theme), folders in the theme's color |
-| Qt (qt6ct) | Breeze, `mac-dark.conf` colors, Noto Sans | Fusion, theme colors (`current.conf`) |
-| Workspaces | all floating; Super+Alt+D cycles one: tiling, floating, scrolling | the layout chosen in the menu (tiling by default); Super+Alt+D cycles one |
+A light theme sets GTK `adw-gtk3` + `prefer-light` (with the theme's `gtk.css`) and
+Papirus-Light icons; Qt, Hyprland, hyprbars and the bar already follow the theme.
 
-**Light or dark is decided by the color theme.** In Mac mode, with a light theme
-the profile becomes **light Mac** (`mac-light`, internal): light macshell and hyprbars,
-Sur icons, GTK `adw-gtk3` + `prefer-light` with a fixed light `gtk.css` (wasdjy-theme
-doesn't overwrite it in this profile) and Qt with `mac-light.conf`; with a dark one it goes back to `mac`.
-wasdjy-theme does it when switching themes (it calls wasdjy-config's `sync_theme()`; macshell
-switches live, without restarting Quickshell), and `wasdjy-config mac` with a light
-theme already saves `mac-light`. `wasdjy-config mac-light` still forces it by
-hand (until the next theme switch or `--reapply`). Terminals keep the color theme.
-
-In Normal mode, a light theme sets GTK `adw-gtk3` + `prefer-light` (with the theme's
-`gtk.css`) and Papirus-Light icons; Qt, Hyprland, hyprbars and the bar already follow the theme.
-
-In Mac mode, the windows of this Quickshell that are still used
-(launcher menus: themes, configs, clipboard, emojis, keybindings...; OSD, polkit
-and dock) copy macshell's look (`Theme.mac` in `quickshell/Theme.qml`).
-
-Common to both: color theme (in Mac it doesn't recolor Qt apps or hyprbars),
-macOS cursor (black), keyd (Alt/Super swapped, HHKB untouched), Super+Shift+Space
+Also: macOS cursor (black), keyd (Alt/Super swapped, HHKB untouched), Super+Space
 = app launcher, `QT_QPA_PLATFORMTHEME=qt6ct`, window rules, etc.
-
-The profile is saved in `~/.local/state/desktop-profile` and read by
-`hypr/config/profile.lua` and `quickshell/shell.qml`. Without that file,
-"mac" is used if macshell is present and "default" otherwise.
 
 ## Folder color
 
-In Normal Mode the folders take the Papirus color closest to `ui.accent` (`lib/folders.py`). To force
+The folders take the Papirus color closest to `ui.accent` (`lib/folders.py`). To force
 another one, add `"folders": "<color>"` to the theme.json (`blue`, `violet`, `grey`, `paleorange`...).

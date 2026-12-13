@@ -1,5 +1,5 @@
 // Volume, microphone and brightness OSD: replaces swayosd. Shows up at the top
-// right, under the bar, like in macOS, whenever they change (with the keys,
+// right, under the bar, whenever they change (with the keys,
 // the wheel on the bar...).
 import QtQuick
 import Quickshell

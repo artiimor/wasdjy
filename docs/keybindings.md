@@ -17,22 +17,19 @@ left **Alt** key ([below](#keyboard-remapping-keyd)).
 
 | Keys | Action |
 |---|---|
-| Super+Space | App launcher (Spotlight in Mac mode) |
-| Super+Shift+Space | Quickshell app launcher (both profiles) |
+| Super+Space | App launcher |
 | Super+Alt+Space | Quickshell app launcher; the app opens in a floating window |
 | Super+Enter | Terminal (Ghostty) |
 | Super+F | File manager (Dolphin) |
 | Super+Ctrl+T | Text editor (GNOME Text Editor) |
 | Super+Shift+C / XF86Calculator | Calculator (GNOME Calculator) |
 | Ctrl+Shift+Esc | System monitor (btop in a terminal) |
-| Super+M | System menu: Update, Doctor, Install apps, Style ›, Layout ›, Welcome, Power › (Normal mode); Appearance window (Mac mode) |
-| Super+Esc | Power menu (macshell's in Mac mode) |
-| Super+A | Notification center (Mac mode only) |
-| Super+B | Show / hide the top bar (Normal mode only) |
+| Super+M | System menu: Update, Doctor, Install apps, Style ›, Layout ›, Welcome, Power › |
+| Super+Esc | Power menu |
+| Super+B | Show / hide the top bar |
 | Super+Ctrl+V | Clipboard history |
 | Super+. | Emoji picker |
 | Super+T | Color theme and font menu |
-| Super+Shift+T | Profile menu (Mac mode / Normal mode) |
 | Super+Ctrl+B | Background picker |
 | Super+Ctrl+Shift+B | Next background |
 | Super+/ | Keybinding cheatsheet |

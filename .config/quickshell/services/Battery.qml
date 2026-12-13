@@ -1,7 +1,7 @@
 // Laptop battery (UPower). On a desktop there is none: `present` stays
 // false and the bar and the lock screen don't show it.
 // Also warns about low battery (notify-send: drawn by the active notification
-// server, this one or macshell's). shell.qml always creates it, in both profiles.
+// server). shell.qml always creates it.
 pragma Singleton
 
 import QtQuick

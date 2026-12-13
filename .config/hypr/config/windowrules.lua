@@ -83,10 +83,6 @@ for _, m in ipairs(floatApps) do hl.window_rule({ match = m, float = true }) end
 
 -- pavucontrol ("More settings" in the Quickshell volume mixer), top right under the bar
 hl.window_rule({ match = { class = "^(org.pulseaudio.pavucontrol)$" }, float = true, size = { 640, 420 }, move = { "monitor_w - 650", 50 } })
--- "Network Settings…" from the macshell wifi panel (macOS-style window)
-hl.window_rule({ match = { class = "^(org\\.quickshell)$", title = "^(Network)$" }, float = true, size = { 560, 660 }, center = true })
--- "Appearance" window from macshell (Super+M → Style in Mac mode)
-hl.window_rule({ match = { class = "^(org\\.quickshell)$", title = "^(Appearance)$" }, float = true, size = { 720, 560 }, center = true })
 
 -- Float Common Modals
 local modalMatches = {
@@ -120,9 +116,3 @@ hl.window_rule({
     },
     no_focus = true,
 })
-
--- macshell menus (bar popups, notification/calendar centre,
--- Spotlight and PowerMenu) without fade animation: while the layer fades out,
--- Hyprland doesn't draw the part of the windows that was underneath and the hyprbars
--- title bar flickers right where they overlapped
-hl.layer_rule({ match = { namespace = "^macshell-(popup|center|spotlight|power)$" }, no_anim = true })

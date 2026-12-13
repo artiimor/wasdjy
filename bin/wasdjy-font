@@ -17,11 +17,11 @@
 # chosen it isn't written: Ghostty's default, 12; a font-size in user.ghostty wins):
 #
 #   Ghostty     ghostty/font.ghostty (config-file in config.ghostty)   (instantly)
-#   hyprbars    hypr/font.conf      (read by desktopmode.lua, Normal Mode) (instantly)
+#   hyprbars    hypr/font.conf      (read by desktopmode.lua) (instantly)
 #
 # hyprbars uses the "Propo" (proportional) variant if installed. hyprlock (only
 # a fallback if Quickshell isn't running) keeps JetBrains Mono.
-# The Quickshell UI and Mac Mode keep their sans font (Theme.qml).
+# The Quickshell UI keeps its sans font (Theme.qml).
 #
 # Paths and utilities shared with wasdjy-theme: themelib.py.
 

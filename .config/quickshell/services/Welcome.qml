@@ -19,8 +19,7 @@ Singleton {
         printErrors: false
         onLoadFailed: root.firstRun = true
     }
-    // Waits for the profile, like the bar: in Mac Mode the root qs also runs
-    readonly property bool autoOpen: firstRun && Theme.profileReady
+    readonly property bool autoOpen: firstRun
     onAutoOpenChanged: if (autoOpen) open = true
 
     IpcHandler {

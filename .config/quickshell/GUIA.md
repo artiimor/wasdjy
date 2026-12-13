@@ -3,15 +3,7 @@
 Quickshell (`qs`) dibuja toda la interfaz: barra, lanzador, notificaciones, OSD, bloqueo, dock, fondo de pantalla…
 Está escrito en **QML**. Al guardar cualquier `.qml` de esta carpeta, `qs` se recarga solo.
 
-Hay **dos shells** en la misma carpeta:
-
-| Shell | Dónde | Cuándo se usa |
-|---|---|---|
-| **Normal** | `shell.qml` + `Bar.qml` + `modules/ components/ services/` | Perfil `default` |
-| **macshell** | `macshell/shell.qml` | Perfil `mac` / `mac-light` (Modo Mac) |
-
-El perfil se lee de `~/.local/state/desktop-profile` (lo escribe `wasdjy-config`, atajo Super+Shift+T). Sin fichero: `mac` si macshell existe.
-En Modo Mac, el shell raíz sigue arrancando **solo** lo común (fondo, dock, lanzador, OSD, polkit, bloqueo, batería, idle); la barra y las notificaciones las pone macshell.
+El shell es `shell.qml` + `Bar.qml` + `modules/ components/ services/`.
 
 ---
 
@@ -21,12 +13,11 @@ En Modo Mac, el shell raíz sigue arrancando **solo** lo común (fondo, dock, la
 |---|---|
 | Cambiar colores, tamaños, fuente, radios | `Theme.qml` (colores reales vienen de `~/.config/themes/current/theme.json`) |
 | Mover/añadir/quitar módulos de la barra | `Bar.qml` |
-| Cambiar qué hace un icono de la barra | `modules/Status.qml` (derecha), `modules/Center.qml` (reloj), `modules/Workspaces.qml`… |
+| Cambiar qué hace un icono de la barra | `modules/Status.qml` (derecha), `modules/Center.qml` (reloj)… |
 | Añadir una entrada a un menú del lanzador | `services/Launcher.qml` |
 | Cambiar el aspecto del lanzador | `modules/LauncherWindow.qml` |
 | Textos / traducciones | `i18n/es.json` (en el código los textos están en inglés: `I18n.tr("Text")`) |
 | Un botón/slider/tooltip reutilizable | `components/` |
-| Algo de macOS-style | `macshell/` |
 
 ### Vista general: la barra
 
@@ -49,15 +40,14 @@ Derecha (`Status`: wifi, bluetooth, notificaciones, batería; `Tray` si hay icon
 ```
 quickshell/
 ├── shell.qml          Punto de entrada: decide qué se crea
-├── Theme.qml          Singleton: colores, tamaños, perfil (mac/default)
+├── Theme.qml          Singleton: colores y tamaños
 ├── I18n.qml           Singleton: traducciones (tr) y formato de fecha
 ├── Bar.qml            La barra de UNA pantalla (izq / centro / der)
 ├── components/        Piezas reutilizables (sin lógica de negocio)
 ├── modules/           Cosas visibles: islas de la barra y ventanas
 ├── services/          Singletons con datos y lógica (audio, red, batería…)
 ├── scripts/           Scripts de shell usados por módulos/servicios
-├── i18n/es.json       Traducciones
-└── macshell/          Shell completo estilo macOS (tiene su propio Theme, I18n, etc.)
+└── i18n/es.json       Traducciones
 ```
 
 **Regla mental:** `services` = datos y lógica (no se ven) → `modules` = lo que se ve y usa los servicios → `components` = ladrillos que usan los módulos → `Theme` = estilo para todos.
@@ -66,12 +56,11 @@ quickshell/
 
 ## 3. Cómo arranca todo (`shell.qml`)
 
-1. `ownBar` = `Theme.profileReady && !Theme.mac` → solo si estamos en perfil normal.
-2. Se crea **una `Bar` por pantalla** (`Variants` sobre `Quickshell.screens`), solo si `ownBar` y `TopBar.shown` (Super+B la oculta y la destruye).
-3. Siempre: `WorkspacesPill` (píldora cuando la barra está oculta), `Dock`, `Wallpaper`, `Osd`, `LauncherWindow`, `PolkitDialog`, `LockScreen`.
-4. Solo con barra propia (`LazyLoader`): `NotificationPopups` y `NotificationCenter` (así no roban el servidor de notificaciones a macshell).
-5. `WelcomeWindow` solo mientras `Welcome.open`.
-6. Fuerza la creación de los singletons `Idle` y `Battery` aunque nadie los use (necesitan existir por su IPC y por el aviso de batería baja).
+1. Se crea **una `Bar` por pantalla** (`Variants` sobre `Quickshell.screens`), solo si `TopBar.shown` (Super+B la oculta y la destruye).
+2. Siempre: `Dock`, `Wallpaper`, `Osd`, `LauncherWindow`, `PolkitDialog`, `LockScreen`.
+3. Las notificaciones las sirve wasdjy-bar: aquí no hay servidor.
+4. `WelcomeWindow` solo mientras `Welcome.open`.
+5. Fuerza la creación de los singletons `Idle` y `Battery` aunque nadie los use (necesitan existir por su IPC y por el aviso de batería baja).
 
 ---
 
@@ -80,8 +69,7 @@ quickshell/
 Se usa desde cualquier archivo como `Theme.accent`, `Theme.barHeight`…
 
 - **Colores:** `bgSolid`, `surface`, `fg`, `muted`, `accent`, `accent2`, `accentDim`, `onAccent`, `frame`, `border`, `red`, `yellow`, pasteles (`pink`, `cyan`, `peach`, `butter`, `mint`), `launcherBg`, `launcherSel`.
-- **Medidas:** `font`, `fontSize` 13, `iconSize` 12, `iconCell` 30, `barHeight` 26, `gap` 8, `radius` (10, o 14 en mac), `popupGap` 10, `anim` 250 ms, `drawerAnim` 400 ms.
-- **Perfil:** `profile`, `mac`, `macLight`, `profileReady` (leídos de `desktop-profile`). En perfil mac los colores copian a macshell en vez del tema.
+- **Medidas:** `font`, `fontSize` 13, `iconSize` 12, `iconCell` 30, `barHeight` 26, `gap` 8, `radius` 10, `popupGap` 10, `anim` 250 ms, `drawerAnim` 400 ms.
 - **Fondos:** `wallpaper`, `desktopWallpaper`.
 - **Utilidades:** `withAlpha(color, a)`, `wheelStep(v, d)` (paso de rueda 0–1; el volumen puede pasar de 1), `focusedScreen`.
 - **IPC:** `qs ipc call theme reload` → relee `theme.json` y se recolorea todo (lo llama `wasdjy-theme`).
@@ -116,7 +104,6 @@ Se usa desde cualquier archivo como `Theme.accent`, `Theme.barHeight`…
 | `Brightness` | Brillo con `brightnessctl`; lee `/sys/class/backlight` (script `backlight-device`) | `available`, `percent`, `icon`, `raise/lower/set` |
 | `NightLight` | Luz nocturna; delega en `scripts/nightlight.sh` | `state`, `temperature`, `toggle/warmer/cooler` |
 | `Net` | Red: wifi/cable, señal, IP, velocidad de bajada/subida | `wifi`, `wired`, `signal`, `ip`, `down`, `up`, `wifiMenu()`, `bluetoothMenu()` |
-| `Notifs` | **Servidor de notificaciones** (sustituye swaync): historial, popups, No molestar | `list`, `count`, `popups`, `dnd`, `centerOpen` |
 | `Player` | Reproductor MPRIS (el que suena o el primero) | `playing`, `player` |
 | `Idle` | "Cafeína": inhibe hypridle con una ventana 1×1 invisible | `inhibited` (guarda en `$XDG_RUNTIME_DIR/qs-idle-inhibited`) |
 | `Lock` | Lógica del bloqueo: verifica contraseña con **PAM** | `locked`, `password`, `checking`, `failed`, `attempts`, `capsLock` |
@@ -157,16 +144,11 @@ Cada modo define ancho, título, de dónde salen las filas (`items` o `proc`), p
 | `Center` | Reloj + fecha; al pasar el ratón sale `Calendar` |
 | `Calendar` | Mes (lunes primero); la rueda sobre el reloj cambia de mes |
 | `Tray` | Bandeja del sistema; clic abre, clic derecho `TrayMenu` |
-| `Status` | Isla derecha: red, bluetooth, notificaciones, batería; al hover se despliega (Drawer) cafeína, contraste, audio, brillo |
+| `Status` | Isla derecha: red, bluetooth, notificaciones, batería; al hover se despliega (Drawer) cafeína, audio, brillo |
 | `VolumeMixer` | Popup del volumen: salida y cada app |
 | `BrightnessMenu` | Popup de brillo + luz nocturna |
-| `WorkspacesPill` | Píldora arriba-izquierda cuando la barra está oculta |
 
 ### Ventanas / overlays
-
-`NotificationCenter` (panel Super+A) con tres `NotificationCard`, dos `SliderRow` (volumen y brillo) y un interruptor de No molestar. Los botones "Clear" son `TextButton`:
-
-![Panel de notificaciones](capturas/panel-notificaciones.png)
 
 `WelcomeWindow` (asistente de bienvenida, página de tema y modo):
 
@@ -175,11 +157,8 @@ Cada modo define ancho, título, de dónde salen las filas (`items` o `proc`), p
 | Módulo | Función |
 |---|---|
 | `LauncherWindow` | Ventana del lanzador (la lógica está en `Launcher`). Teclas: ↑↓ / Ctrl+J/K / Tab, Enter, Esc |
-| `NotificationPopups` | Banners arriba a la derecha (pantalla enfocada) |
-| `NotificationCard` | Una notificación (popup y panel). Barra de color: verde normal, gris baja, roja crítica |
-| `NotificationCenter` | Panel Super+A: No molestar, música, volumen, brillo e historial |
 | `Osd` | Aviso de volumen / micro / brillo (sustituye swayosd) |
-| `Dock` | Dock estilo macOS en workspaces flotantes: apps ancladas (`~/.local/state/dock-apps`), en ejecución, minimizadas, magnificación, autohide |
+| `Dock` | Dock en workspaces flotantes: apps ancladas (`~/.local/state/dock-apps`), en ejecución, minimizadas, magnificación, autohide |
 | `Wallpaper` | Fondo en cada pantalla (sustituye hyprpaper) |
 | `LockScreen` + `LockSurface` | Bloqueo de sesión Wayland; `LockSurface` dibuja hora, fecha, usuario y campo de contraseña |
 | `PolkitDialog` | Pide contraseña para pkexec, montar discos… (sustituye hyprpolkitagent) |
@@ -203,8 +182,7 @@ Cada modo define ancho, título, de dónde salen las filas (`items` o `proc`), p
 
 ```bash
 #!/bin/sh
-# Backlit panel controlled by the normal bar (services/Brightness.qml) and
-# macshell (macshell/Sys.qml): prints its path in /sys/class/backlight, or nothing if
+# Backlit panel controlled by services/Brightness.qml: prints its path in /sys/class/backlight, or nothing if
 # there is none (desktop). By type raw > platform > firmware, so a dead
 # acpi_video0 isn't picked if there is intel_backlight.
 for t in raw platform firmware; do
@@ -338,8 +316,8 @@ printf '%s\n' "$result"
 #!/usr/bin/env bash
 # Creates or removes webapps: a .desktop in ~/.local/share/applications that opens the
 # site in its own browser window (--app=URL), with its icon in icons/.
-# The questions go through the Quickshell launcher (dmenu-qs, in this folder),
-# which works the same in Normal Mode and in Mac Mode. Called by the launcher's
+# The questions go through the Quickshell launcher (dmenu-qs, in this folder).
+# Called by the launcher's
 # "Create webapp" and "Remove webapp" entries.
 #
 #   webapp            asks for name, URL and icon (URL of an image or the site's own)
@@ -482,46 +460,27 @@ Los atajos de Hyprland usan estos comandos.
 | Target | Funciones |
 |---|---|
 | `launcher` | `apps`, `appsFloat`, `power`, `clipboard`, `emoji`, `profiles`, `themes`, `backgrounds`, `configs`, `keys`, `menu`, `style`, `close`, `dmenu` |
-| `notifs` | `toggle`, `dnd`, `clear` |
 | `bar` | `toggle` (mostrar/ocultar), `background` |
-| `brightness` | `up`, `down`, `step` |
+| `brightness` | `up`, `down` |
 | `idle` | `toggle`, `get` |
 | `lock` | `lock` (sin forma de desbloquear desde fuera, solo contraseña) |
 | `welcome` | `open` |
 | `theme` | `reload` |
 
-**macshell** añade: `center` (toggle/open/close/clear), `bar` (open kind/close), `spotlight` (toggle/open/close/search), `power` (toggle/open/close), `network` (open/close), `appearance` (open/close).
-
 ---
 
-## 10. `macshell/` (Modo Mac)
-
-Mismo concepto, otro estilo (macOS). Tiene su propio `Theme`, `I18n`, `Sys` y componentes. `macshell/shell.qml` guarda el **estado compartido** (`popupKind`: `cc`, `wifi`, `battery`, `clip`, `sound`, `display`, `system`, `tray`; `centerOpen`, `dnd`) y el servidor de notificaciones.
-
-| Grupo | Archivos |
-|---|---|
-| Barra | `HyprLeft` (workspaces 1-5 + nombre de la app enfocada), `BarButton`, `CCIcon`, `ClipIcon`, `BatteryIcon`, `Glyph` (iconos vectoriales propios) |
-| Popups de la barra | `ControlCenter`, `WifiPanel`, `BatteryPanel`, `SoundPanel`, `DisplayPanel`, `ClipboardPanel`, `SystemPanel`, `TrayMenu` |
-| Overlays | `Spotlight` (apps, calculadora `qalc`, archivos `fd`), `PowerMenu`, `OverlayWindow` (base con fade+escala) |
-| Ventanas de ajustes | `AppearanceSettings`, `NetworkSettings` |
-| Notificaciones | `NotificationCenter` (calendario + lista), `Card` |
-| Datos | `Sys` (brillo, wifi, luz nocturna, contraste, memoria, temperatura…) |
-| Piezas UI | `Tile`, `Toggle`, `Switch`, `Slider`, `PillButton`, `MenuRow`, `Divider`, `SectionLabel`, `PasswordField`, `StateList` |
-
----
-
-## 11. Patrones QML que verás en todo el código
+## 10. Patrones QML que verás en todo el código
 
 - **Singleton:** `pragma Singleton` + `Singleton { … }` → global (`Audio.volume`).
 - **Binding declarativo:** `readonly property x: expresión` se recalcula solo.
 - **`Process`:** ejecuta comandos (`command: [...]`), a menudo con `StdioCollector` para leer su salida.
-- **`FileView`:** lee/vigila ficheros (tema, perfil, estados).
+- **`FileView`:** lee/vigila ficheros (tema, estados).
 - **`IpcHandler`:** expone funciones a `qs ipc call`.
 - **`LazyLoader`:** crea el componente solo cuando `active` es true.
 - **`Variants`:** una instancia por elemento (una barra por pantalla).
 - **`PanelWindow` / `PopupWindow`:** ventanas layer-shell (barra, overlays) y emergentes.
 - **Textos:** siempre `I18n.tr("English text %1", x)`.
 
-## 12. Flujo típico (ejemplo: volumen)
+## 11. Flujo típico (ejemplo: volumen)
 
 `Pipewire` → `services/Audio` → `modules/Status` (icono + rueda) → clic abre `VolumeMixer` (BarPopup + SliderRow) → cambio dispara `Osd` → todos usan `Theme` y `I18n`.

@@ -4,7 +4,7 @@ Name=Miami Night
 TerminalApplication=ghostty
 
 [Icons]
-Theme=Sur-Transparente
+Theme=Papirus-Dark
 
 [KDE]
 contrast=4

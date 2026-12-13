@@ -74,7 +74,7 @@ If the files are fine but the result looks wrong, re-apply without touching `~/.
 
 ```sh
 wasdjy-theme --reapply     # colors
-wasdjy-config --reapply    # profile (icons, Qt, GTK, Hyprland reload, Quickshell restart)
+wasdjy-config             # light or dark GTK, Qt and icons for the theme
 hyprctl reload             # Hyprland config
 ```
 
@@ -99,8 +99,7 @@ It checks:
 - **Desktop**: inside Hyprland, `hyprctl configerrors` and `hyprbars` loaded; Quickshell running.
 
 Each line is ✓ (fine), ✗ (fails) or ! (warning), with a hint to fix it, e.g. `wasdjy-refresh <app>` for an app that
-differs from the repo. `whitesur-icon-theme` also counts as installed if you copied it to
-`~/.local/share/icons/WhiteSur`.
+differs from the repo.
 
 Then it lists what it knows how to fix and asks before doing it (`wasdjy-doctor --yes` doesn't ask):
 
@@ -116,8 +115,7 @@ still fails (warnings don't count), 0 otherwise.
 
 ## Optional apps: `wasdjy-apps`
 
-**Open it**: `wasdjy-apps` in a terminal, *Install apps* in the system menu (Super+M) or, in Mac mode, the bar's
-System popup. No app here comes preinstalled.
+**Open it**: `wasdjy-apps` in a terminal, *Install apps* in the system menu (Super+M). No app here comes preinstalled.
 
 ![wasdjy-apps: an fzf list of sections and then of apps to install](../screenshots/apps-terminal.png)
 
@@ -146,10 +144,8 @@ Start with [`wasdjy-doctor`](#checking-the-install-wasdjy-doctor). If it doesn't
 |---|---|
 | No titlebars / `hyprbars` version mismatch after updating Hyprland | `sudo pacman -Syu`: `wasdjy-hyprbars` is rebuilt for each Hyprland release (a brand-new one may take a while). Without it, everything else works. |
 | An app's config is broken after editing it | `wasdjy-refresh <app>` restores it from the repo (your old copy goes to the backup). |
-| Mac mode looks exactly like Normal mode | macshell isn't at `~/.config/quickshell/macshell/`: `wasdjy-refresh quickshell`. |
-| Missing icons in Mac mode | Sur inherits from WhiteSur: check that `whitesur-icon-theme` is installed. |
 | Super shortcuts do nothing, or Alt and Super are swapped on a non-ThinkPad keyboard | `hypr/config/keyd.lua` rebinds keyd at startup, only when `/etc/keyd/thinkpad.conf` exists. If you don't want the swap, remove that file and run `keyd bind reset`; if you run keyd with your own configs that include `thinkpad.conf`, remove `require("config.keyd")` from `hyprland.lua`. If you're not in the `keyd` group, log out and back in after the installer adds you. |
-| Bar, launcher or wallpaper missing | Start Quickshell by hand to see errors: `qs` (and `qs -p ~/.config/quickshell/macshell` in Mac mode). |
+| Bar, launcher or wallpaper missing | Start Quickshell by hand to see errors: `qs`. |
 | Colors look wrong or half-applied | `wasdjy-theme --reapply`, then reopen GTK/Qt apps and btop. |
 | Qt apps ignore the theme | They need `QT_QPA_PLATFORMTHEME=qt6ct` (set in `uwsm/env`, read by `environment.lua`); log in through the uwsm session. |
 | Cursor is Adwaita instead of macOS | `wasdjy-cursor` wasn't installed: `sudo pacman -S wasdjy-cursor` and re-run the installer's step 3. |

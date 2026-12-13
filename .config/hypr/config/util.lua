@@ -4,8 +4,6 @@
 local M = {}
 
 M.HOME = os.getenv("HOME")
--- macshell config (the "mac" profile bar, in quickshell/macshell)
-M.MACSHELL_DIR = M.HOME .. "/.config/quickshell/macshell"
 
 -- true if the file exists (can be opened)
 function M.exists(path)

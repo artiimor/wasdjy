@@ -1,4 +1,3 @@
-local util = require("config.util")
 local mainMod = "SUPER"
 -- Apps in their own systemd scope (app.slice), not inside Hyprland. uwsm-app is the
 -- fast client for `uwsm app` (no Python start-up each time); also works without uwsm
@@ -139,25 +138,10 @@ hl.bind(mainMod .. " + C", hl.dsp.send_shortcut({ mods = "CTRL", key = "Insert" 
 hl.bind(mainMod .. " + V", hl.dsp.send_shortcut({ mods = "SHIFT", key = "Insert" }), { description = "Paste" })
 hl.bind(mainMod .. " + X", hl.dsp.send_shortcut({ mods = "CTRL", key = "X" }), { description = "Cut" })
 
--- App launcher (wasdjy-bar) and, in Mac Mode, macshell's Spotlight / power menu / Appearance
--- (the old Quickshell launcher and its menus were removed: see docs/BINDS-PERDIDOS.md)
--- "mac" profile: macshell's Spotlight, power menu and notifications (falling back to the usual ones).
--- "default" profile: only the app launcher (wasdjy-bar)
-local macshell = "qs -p " .. util.MACSHELL_DIR .. " ipc call "
-local function shellCmd(mac, own)
-	return PROFILE_MAC and (macshell .. mac .. " || " .. own) or own
-end
-hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(shellCmd("spotlight toggle", "qs ipc call panel toggle launcher")), { description = PROFILE_MAC and "Search" or "App launcher" })
-if PROFILE_MAC then
-	hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(macshell .. "power toggle"), { description = "Power menu" })
-end
-hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(shellCmd("spotlight toggle", "qs ipc call panel toggle themes")), { description = "themes" })
+-- App launcher (wasdjy-bar); the old Quickshell launcher and its menus were removed: see docs/BINDS-PERDIDOS.md
+hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("qs ipc call panel toggle launcher"), { description = "App launcher" })
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("qs ipc call panel toggle themes"), { description = "themes" })
 hl.bind(mainMod .. " + CTRL + SHIFT + B", hl.dsp.exec_cmd("~/.local/share/wasdjy/bin/wasdjy-background --next"), { description = "Next wallpaper" })
--- System menu (update, doctor, Style → theme, font, background..., power); in Mac Mode it
--- opens macshell's Appearance window directly (the rest is in the bar's System popup)
-if PROFILE_MAC then
-	hl.bind(mainMod .. " + M", hl.dsp.exec_cmd(macshell .. "appearance open"), { description = "Appearance" })
-end
 
 ---------------------------
 ---- HARDWARE CONTROLS ----
@@ -193,10 +177,6 @@ hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("qs ipc call brightness down"),
 
 -- Screen Capture
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("~/.local/share/wasdjy/bin/wasdjy-screenshot"), { description = "Screenshot of an area" })
--- Notifications
-if PROFILE_MAC then
-	hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(macshell .. "center toggle"), { description = "Notifications" })
-end
 
 -- Lock
 hl.bind(mainMod .. " + CTRL + L", hl.dsp.exec_cmd("loginctl lock-session"), { description = "Lock" })

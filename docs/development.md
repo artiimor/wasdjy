@@ -7,7 +7,7 @@ How the repo is laid out and how it's tested. Rules for working on it (and for A
 ```text
 wasdjy/                           (~/.local/share/wasdjy)
 ├── install.sh                    installer (see docs/install.md)
-├── bin/                          wasdjy-theme, wasdjy-config, wasdjy-background, wasdjy-font, wasdjy-contrast, wasdjy-gaps,
+├── bin/                          wasdjy-theme, wasdjy-config, wasdjy-background, wasdjy-font, wasdjy-gaps,
 │                                 wasdjy-update, wasdjy-migrate, wasdjy-doctor, wasdjy-refresh, wasdjy-apps (in the PATH)
 ├── lib/                          themelib.py (shared by bin/) and its i18n/; wasdjy.sh (shared by the bash scripts:
 │                                 messages, KEEP, copy_tree, fix_home, aur_install, repo_setup); packages.sh (package lists)
@@ -18,7 +18,6 @@ wasdjy/                           (~/.local/share/wasdjy)
 │   ├── hypr/
 │   │   ├── hyprland.lua          entry point: requires config/*.lua
 │   │   ├── config/
-│   │   │   ├── profile.lua       reads the desktop profile (mac / mac-light / default)
 │   │   │   ├── binds.lua         keybindings
 │   │   │   ├── desktopmode.lua   floating workspaces, minimize, snapping, hyprbars setup
 │   │   │   ├── keyd.lua          runtime keyd remap
@@ -30,8 +29,7 @@ wasdjy/                           (~/.local/share/wasdjy)
 │   │   │   └── animations.lua  autostart.lua  decorations.lua  environment.lua  misc.lua
 │   │   ├── hyprbars-*.patch      local patches for the hyprbars plugin
 │   │   └── hypridle.conf  hyprlock.conf  hyprsunset.conf  xdph.conf
-│   ├── quickshell/               shell.qml, Bar.qml, Theme.qml, modules/, services/, components/, scripts/;
-│   │                             macshell/ (Mac mode)
+│   ├── quickshell/               shell.qml, Bar.qml, Theme.qml, modules/, services/, components/, scripts/
 │   ├── themes/                   one folder per theme (theme.json, backgrounds/)
 │   ├── backgrounds/              default wallpapers (Pepes) and the script that made them
 │   ├── uwsm/env                  session environment (Qt, cursor, Electron); install.sh adds env.d/gpu (NVIDIA)
@@ -39,7 +37,6 @@ wasdjy/                           (~/.local/share/wasdjy)
 │   ├── gtk-3.0/ gtk-4.0/ fontconfig/ qt6ct/ kdeglobals dolphinrc
 │   └── networkmanager-dmenu/ mimeapps.list swash/ …
 ├── .local/share/applications/    web app launchers and their icons, Update / Check wasdjy
-├── .local/share/icons/           Sur and Sur-Transparente (Mac mode icons)
 ├── system/                       copied to / by the installer (sudo)
 │   ├── etc/greetd/               greetd + ReGreet config and style
 │   ├── etc/keyd/thinkpad.conf    Alt/Super swap, Caps Lock → Ctrl
@@ -61,13 +58,12 @@ Longer notes on how each part works, written in Spanish:
 
 - [`.config/hypr/GUIA.md`](../.config/hypr/GUIA.md): the Hyprland config modules.
 - [`.config/hypr/GUIA-HYPRBARS.md`](../.config/hypr/GUIA-HYPRBARS.md): the hyprbars plugin and its local patches.
-- [`.config/quickshell/GUIA.md`](../.config/quickshell/GUIA.md): the Quickshell shell (Normal mode).
-- [`.config/quickshell/macshell/GUIA.md`](../.config/quickshell/macshell/GUIA.md): macshell (Mac mode).
+- [`.config/quickshell/GUIA.md`](../.config/quickshell/GUIA.md): the Quickshell shell .
 
 ## Runtime state
 
-Not in the repo; it lives in `~/.local/state/`: `desktop-profile`, `desktop-workspaces`, `desktop-scrolling`, `desktop-exceptions-mac`,
-`desktop-workspaces-default`, `desktop-applied-profile`, `theme-backgrounds`, `font`, `font-size`, `increased-contrast`, `gaps`, and
+Not in the repo; it lives in `~/.local/state/`: `desktop-workspaces`, `desktop-scrolling`,
+`desktop-workspaces-default`, `theme-backgrounds`, `font`, `font-size`, `gaps`, and
 `wasdjy/` (`migrations` applied and `backup/<date>` of every install, update or refresh).
 
 ## Tests

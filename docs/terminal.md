@@ -85,7 +85,7 @@ Main keys (leader is **Space**):
 
 The `tema` colorscheme (`~/.config/nvim/colors/tema.lua`) is generated at start-up by [mini.hues](https://github.com/nvim-mini/mini.nvim) from the active theme's `ui.bg` and `ui.fg` in `~/.config/themes/current/theme.json`. It applies the theme's syntax colors (`nvimColors.syn`) when present, paints the UI (numbers, menus, floats, statusline, search, diagnostics) with the theme's palette, and keeps the background transparent so Ghostty's shows through.
 
-When you change theme, `wasdjy-theme` reloads every open Neovim through its socket, and Neovim also re-reads the theme when it regains focus. With "Increase contrast" on, Neovim reads the boosted theme instead (`~/.local/state/increased-contrast.json`).
+When you change theme, `wasdjy-theme` reloads every open Neovim through its socket, and Neovim also re-reads the theme when it regains focus.
 
 To try a theme without applying it: `TEMA_THEME_JSON=~/.config/themes/<theme>/theme.json nvim`.
 

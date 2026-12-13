@@ -330,11 +330,9 @@ PanelWindow {
                             rowSpacing: 10
                             Repeater {
                                 model: [
-                                    ["Super + Space", Theme.mac ? "Search" : "App launcher"],
+                                    ["Super + Space", "App launcher"],
                                     ["Super + Enter", "Terminal"],
                                     ["Super + T", "Color theme"],
-                                    ["Super + Shift + T", "Config (Mac mode / Normal mode)"],
-                                    ["Super + M", Theme.mac ? "Appearance" : "System menu"],
                                     ["Super + /", "Shortcut cheat sheet"],
                                     ["Super + Esc", "Power menu"]
                                 ].reduce((all, [k, d]) => all.concat({ text: k, key: true }, { text: I18n.tr(d) }), [])

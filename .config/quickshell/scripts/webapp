@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Creates or removes webapps: a .desktop in ~/.local/share/applications that opens the
 # site in its own browser window (--app=URL), with its icon in icons/.
-# The questions go through the Quickshell launcher (dmenu-qs, in this folder),
-# which works the same in Normal Mode and in Mac Mode. Called by the launcher's
+# The questions go through the Quickshell launcher (dmenu-qs, in this folder).
+# Called by the launcher's "Create webapp" and "Remove webapp" entries.
 # "Create webapp" and "Remove webapp" entries.
 #
 #   webapp            asks for name, URL and icon (URL of an image or the site's own)

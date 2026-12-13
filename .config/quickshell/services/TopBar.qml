@@ -14,8 +14,6 @@
 // like in macOS: the brightness of the top strip of the
 // wallpaper is measured (ffmpeg) and it's painted light or dark. With the background defined, the
 // theme's.
-//
-// In Mac Mode the bar is macshell's: this does nothing.
 pragma Singleton
 
 import QtQuick
@@ -66,16 +64,12 @@ Singleton {
             }
         }
     }
-    // In Mac Mode this singleton is also created (the launcher uses belowBar),
-    // but nobody uses the luminance there: ffmpeg isn't launched
     function measureLuma() {
-        if (Theme.profileReady && !Theme.mac)
-            luma.running = true;
+        luma.running = true;
     }
     Connections {
         target: Theme
         function onDesktopWallpaperChanged() { root.measureLuma(); }
-        function onProfileReadyChanged() { root.measureLuma(); }
     }
     Component.onCompleted: measureLuma()
 
@@ -94,12 +88,10 @@ Singleton {
     IpcHandler {
         target: "bar"
         function toggle(): void {
-            if (!Theme.mac)
-                root.shown = !root.shown;
+            root.shown = !root.shown;
         }
         function background(): void {
-            if (!Theme.mac)
-                root.toggleBackground();
+            root.toggleBackground();
         }
     }
 }

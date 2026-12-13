@@ -11,8 +11,8 @@ Piezas principales:
 | Ruta | Qué es |
 |---|---|
 | `.config/hypr/` | Hyprland con config en **Lua** (`hyprland.lua` + `config/*.lua`) y parches locales de hyprbars (`hyprbars-*.patch`) |
-| `.config/quickshell/` | Barra, lanzador, notificaciones y bloqueo (QML). `Theme.qml` es el singleton de estilo. `macshell/`: barra y Spotlight del Modo Mac |
-| `bin/` | Scripts `wasdjy-theme`, `wasdjy-config`, `wasdjy-background`, `wasdjy-font` (fuente y tamaño de la terminal), `wasdjy-contrast`, `wasdjy-gaps` (huecos entre ventanas), `wasdjy-welcome` (backend del asistente de primer arranque) (Python) y `wasdjy-screenshot` (captura de una zona, Super+Shift+P), `wasdjy-update`, `wasdjy-migrate`, `wasdjy-doctor` (comprueba la instalación y ofrece arreglar paquetes, servicios, migraciones y Quickshell; `--yes` sin preguntar), `wasdjy-refresh` (restaura una app de `~/.config`), `wasdjy-apps` (instalador de apps opcionales con fzf; su lista, en el propio script) (bash), en el `PATH` |
+| `.config/quickshell/` | Barra, lanzador, notificaciones y bloqueo (QML). `Theme.qml` es el singleton de estilo |
+| `bin/` | Scripts `wasdjy-theme`, `wasdjy-config`, `wasdjy-background`, `wasdjy-font` (fuente y tamaño de la terminal), `wasdjy-gaps` (huecos entre ventanas), `wasdjy-welcome` (backend del asistente de primer arranque) (Python) y `wasdjy-screenshot` (captura de una zona, Super+Shift+P), `wasdjy-update`, `wasdjy-migrate`, `wasdjy-doctor` (comprueba la instalación y ofrece arreglar paquetes, servicios, migraciones y Quickshell; `--yes` sin preguntar), `wasdjy-refresh` (restaura una app de `~/.config`), `wasdjy-apps` (instalador de apps opcionales con fzf; su lista, en el propio script) (bash), en el `PATH` |
 | `lib/` | `themelib.py` (librería común de `bin/`) y sus traducciones `i18n/`; `wasdjy.sh` (`t`, `tl`, `ask`, `step`…, `KEEP`, `copy_tree`, `fix_home`, `aur_install`, `repo_setup` de los scripts bash); `packages.sh` (listas de paquetes de `install.sh`, `wasdjy-doctor` y el metapaquete) |
 | `pkg/` | Repo pacman propio `[wasdjy]`: PKGBUILDs que compila la CI (`.github/workflows/packages.yml`) y su clave `wasdjy.gpg` |
 | `migrations/` | Migraciones: scripts que se ejecutan una vez por máquina (ver su `README.md`) |
@@ -32,22 +32,20 @@ Piezas principales:
 - Config en **Lua**, no en hyprlang. `hyprland.lua` solo hace `require("config.<archivo>")`.
 - API: `hl.bind(teclas, fn, { description = … })`, `hl.dispatch(hl.dsp.…)`, `hl.env(k, v)`,
   `hl.get_active_window()`, `hl.exec_cmd(…)`. Copiar el patrón de un archivo vecino.
-- Utilidades comunes en `config/util.lua` (`HOME`, `MACSHELL_DIR`, `exists`, `TERMINAL_CLASSES`).
+- Utilidades comunes en `config/util.lua` (`HOME`, `exists`, `TERMINAL_CLASSES`).
 - `config/theme.lua` lo **genera** `wasdjy-theme`: no se edita a mano.
 - Las variables de entorno solo se definen en `.config/uwsm/env` (y `env.d/gpu`, que genera install.sh si NVIDIA es la gráfica principal, y `env.d/locale`, que escribe `wasdjy-welcome`); `environment.lua` las lee de ahí (uwsm lee `env.d/*` solo).
 - `keyd.lua` reajusta keyd en caliente al arrancar (intercambio Alt/Super), solo si existe `/etc/keyd/thinkpad.conf`. Ver su cabecera.
 
-### Perfiles del escritorio
-- `default` (Modo normal), `mac` y `mac-light` (Modo Mac). Se guarda en `~/.local/state/desktop-profile`.
-- Se cambia con `wasdjy-config mac|default` (Super+Shift+T). Ver la cabecera de `config/profile.lua`.
-- Modo Mac usa **macshell**, una config de Quickshell independiente en `.config/quickshell/macshell`
-  (se lanza con `qs -p`; no usa `import qs` ni comparte código con la raíz). Iconos del modo:
-  `Sur` y `Sur-Transparente` en `.local/share/icons`, que heredan de WhiteSur (`whitesur-icon-theme`, servido por el repo `[wasdjy]`).
-- Disposición por workspace (`config/desktopmode.lua`): tiling, floating (modo escritorio, con snap) o scrolling; Super+Alt+D rota, base del Modo normal con `DesktopSetDefaultLayout(name)`.
+### Escritorio
+- Un solo modo (no hay perfiles ni Modo Mac). Claro u oscuro lo decide el tema de color (`light` en su `theme.json`);
+  `wasdjy-theme` llama a `wasdjy-config`, que escribe GTK, Qt y KDE (iconos Papirus-Dark/Light, estilo Fusion, colores del tema).
+  `whitesur-icon-theme` solo queda para el greeter.
+- Disposición por workspace (`config/desktopmode.lua`): tiling, floating (modo escritorio, con snap) o scrolling; Super+Alt+D rota, base con `DesktopSetDefaultLayout(name)`.
   `save()` publica las listas `desktop-workspaces` (floating) y `desktop-scrolling` en `~/.local/state` (el resto, tiling); las lee `services/DesktopMode.qml` (`layoutOf(name)`).
 
 ### Huecos y tamaño de fuente
-- `wasdjy-gaps none|small|large` guarda `~/.local/state/gaps` y hace `hyprctl reload`: `profile.lua` lo lee (`GAPS`) y `decorations.lua` tiene los valores (small por defecto; `user.lua` gana).
+- `wasdjy-gaps none|small|large` guarda `~/.local/state/gaps` y hace `hyprctl reload`: `decorations.lua` lo lee y tiene los valores (small por defecto; `user.lua` gana).
 - `wasdjy-font --size N` guarda `~/.local/state/font-size`; familia y tamaño van juntos en `ghostty/font.ghostty` (generado). Sin elegir no se escribe `font-size`; un `font-size` en `user.ghostty` gana.
 
 ### hyprbars
@@ -55,16 +53,11 @@ Piezas principales:
   (en orden alfabético). Lo compila la CI en el paquete `wasdjy-hyprbars` para cada versión de Hyprland.
 - Se instala en `/usr/lib/wasdjy/hyprbars.so`; `desktopmode.lua` lo carga de ahí o, si no está, de
   `~/.local/lib/hyprland/hyprbars.so` (compilación a mano antigua; la migración `20261128-pacman-repo` la borra).
-- Opciones propias de los parches: `on_drag_end`, icono y fondo cuadrado (`hover_bg_color`) al pasar el ratón, `bar_resize_edge` y `col.separator`.
+- Opciones propias de los parches: `on_drag_end`, fondo cuadrado (`hover_bg_color`) al pasar el ratón y `bar_resize_edge`. `hyprbars-hover-icon.patch` (`hover_icon`) ya no lo usa nada (lo usaba el Modo Mac).
 - Para cambiar un parche: árbol limpio (`git archive v0.57.0`), aplicar los anteriores, editar,
   regenerar, comprobar que todos aplican y `make -C hyprbars all` sin warnings. Para probarlo, copiar el `.so`
   a una ruta temporal y `hyprctl plugin unload` del cargado + `hyprctl plugin load <ruta>`. Al subir el parche, la CI
   publica el nuevo `wasdjy-hyprbars`.
-
-- Alto contraste en mac-light (`CONTRAST and PROFILE_LIGHT`): título en negrita a la izquierda
-  (`bar_text_weight`, opción del plugin) y botones gris oscuro. En Ghostty (solo modo `on`), `themelib.mac_light()`
-  da fondo blanco puro y `gen_ghostty` añade `gtk-custom-css = ghostty/mac-contrast.css` (pestañas) al tema generado;
-  por eso `wasdjy-config` regenera las terminales (`refresh_terminals()`) al cambiar de perfil con el contraste puesto.
 
 ### Temas de color
 - Cada tema es `~/.config/themes/<nombre>/theme.json` (claves `name`, `ui`, `hypr`, `term`, `gtk`,
@@ -96,17 +89,15 @@ Piezas principales:
   `pacman_install` + AUR (sin los `wasdjy-*`).
 
 ### Quickshell
-- `shell.qml` es la raíz; `Theme.qml` es el singleton con colores, perfil (`profileReady`, `mac`)
+- `shell.qml` es la raíz; `Theme.qml` es el singleton con colores
   y helpers (`withAlpha`). Los módulos usan `import qs`.
-- La barra y las notificaciones propias solo se crean con `Theme.profileReady && !Theme.mac`:
-  si aparecen antes en Modo Mac, le roban el servidor de notificaciones a macshell.
 - Datos compartidos en `services/` (Audio, Player, Battery, Net…). Las órdenes a Hyprland van por
   `Hypr.dispatch("hl.dsp.…")`, no con `hyprctl` a mano.
 - Menú de sistema: modo `menu` de `services/Launcher.qml` (Update, Doctor, Install apps, Style, Layout, Welcome, Power; Super+M y botón ⏻ de
-  `modules/Status.qml`). En Modo Mac, el popup "System" de la barra (`macshell/SystemPanel.qml`).
-- Asistente de primer arranque (`modules/WelcomeWindow.qml` + `services/Welcome.qml`; tema y modo, idioma y teclado, red, atajos; issue #11): sale mientras no exista `~/.local/state/wasdjy/welcome`
+  `modules/Status.qml`).
+- Asistente de primer arranque (`modules/WelcomeWindow.qml` + `services/Welcome.qml`; tema, idioma y teclado, red, atajos; issue #11): sale mientras no exista `~/.local/state/wasdjy/welcome`
   (instalación nueva; la migración `20261129-welcome` lo crea en las existentes). Datos y escritura con `wasdjy-welcome`.
-  Se reabre con *Welcome* del menú de sistema, el popup System de macshell o `qs ipc call welcome open`.
+  Se reabre con *Welcome* del menú de sistema o `qs ipc call welcome open`.
 - Recarga sola al guardar. Se avisa con `qs ipc call theme reload`.
 - Añadir un `component X:` en línea a un archivo ya cargado rompe la recarga en caliente
   ("X is not a type") hasta reiniciar qs: mejor un archivo aparte.
@@ -122,7 +113,7 @@ Piezas principales:
 ### Idiomas
 - Los textos visibles se escriben en inglés y se traducen con `i18n/<idioma>.json` (JSON plano
   inglés → traducción, marcadores `%1`, `%2`…). Idioma: LC_ALL > LC_MESSAGES > LANG.
-- Quickshell: `I18n.tr()` en `I18n.qml` (raíz y macshell, dos copias idénticas, cada una con su `i18n/`).
+- Quickshell: `I18n.tr()` en `I18n.qml` (con su `i18n/`).
   Scripts: `tr()` de `themelib.py` y, en bash, `themelib.py tr "Text %1" arg` (`lib/i18n/`; `t`, y `tl` para varios textos de una vez).
   Las descripciones de los binds van en inglés y las traduce el Launcher.
 - Fechas: nombres y formato de `Qt.locale()` (LC_TIME); `I18n.dateFormat()` saca el formato sin año del del locale.
@@ -149,7 +140,7 @@ Piezas principales:
   `hypr/config/{monitors,variables,inputs}.lua` y `themes/current`. No meter lógica compartida en ellos.
   Lo mismo con los de usuario, plantillas que se cargan al final: `hypr/config/user.lua`, `ghostty/user.ghostty` y `nvim/lua/user.lua`.
 - `hyprbars.so` está cargado por Hyprland: nunca sobrescribirlo en su sitio (pacman ya instala a un nombre temporal y renombra).
-- No cambiar el tema, el perfil ni las ventanas del usuario para probar. Usar un `HOME` temporal.
+- No cambiar el tema ni las ventanas del usuario para probar. Usar un `HOME` temporal.
 - No hacer commit ni push sin que lo pida el usuario, salvo el caso de abajo.
 - **Cambios hechos a mano por el usuario**: si dice qué ha cambiado en `~/.config` (o `~/.local`) y que lo suba,
   se copia ese archivo al repo con la misma ruta (`~/.config/x` → `.config/x`), se comprueba que no lleve datos

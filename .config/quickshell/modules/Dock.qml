@@ -173,7 +173,7 @@ Variants {
         }
 
         // Glass colors: dark or light variant
-        readonly property bool light: Theme.light
+        readonly property bool light: Theme.themeLight
         function tone(dark, light) { return dock.light ? light : dark; }
 
         function activate(it) {
@@ -222,7 +222,7 @@ Variants {
 
             // Soft shadow: two faint, slightly larger rectangles below the box
             Repeater {
-                model: Theme.contrast ? 0 : 2
+                model: 2
 
                 Rectangle {
                     required property int index
@@ -249,14 +249,13 @@ Variants {
                 radius: 18
                 color: Theme.bgSolid
                 border.width: 1
-                border.color: Theme.contrast ? Theme.border : Qt.rgba(0, 0, 0, dock.tone(0.35, 0.12))
+                border.color: Qt.rgba(0, 0, 0, dock.tone(0.35, 0.12))
 
                 Behavior on anchors.bottomMargin {
                     NumberAnimation { duration: Theme.anim; easing.type: Easing.OutCubic }
                 }
 
                 Rectangle {
-                    visible: !Theme.contrast
                     anchors.fill: parent
                     anchors.margins: 1
                     radius: parent.radius - 1
@@ -300,7 +299,7 @@ Variants {
                             anchors.bottomMargin: dock.padBottom + dock.iconSize * 0.2
                             width: 1
                             height: dock.iconSize * 0.6
-                            color: Theme.contrast ? Theme.border : dock.tone(Qt.rgba(1, 1, 1, 0.25), Qt.rgba(0, 0, 0, 0.18))
+                            color: dock.tone(Qt.rgba(1, 1, 1, 0.25), Qt.rgba(0, 0, 0, 0.18))
                         }
 
                         Image {

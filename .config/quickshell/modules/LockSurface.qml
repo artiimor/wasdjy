@@ -26,9 +26,9 @@ Item {
     }
 
     // Text over the night background (time, date, user, battery): with a light theme
-    // (or Mac light) the theme's fg/muted/accent is dark and wouldn't be readable, so it's
+    // the theme's fg/muted/accent is dark and wouldn't be readable, so it's
     // almost white with a shadow
-    readonly property bool lightText: Theme.light
+    readonly property bool lightText: Theme.themeLight
     readonly property color wallFg: lightText ? "#f5f5f7" : Theme.fg
     readonly property color wallMuted: lightText ? "#d8d8de" : Theme.muted
 

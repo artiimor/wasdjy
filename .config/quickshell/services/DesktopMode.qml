@@ -1,5 +1,5 @@
 // Layout of each workspace (managed by config/desktopmode.lua in Hyprland): desktop mode
-// (floating; in the mac profiles all numbered ones) and scrolling, the rest tiling.
+// (floating) and scrolling, the rest tiling.
 // Used by the dock, the bar numbers and the layout icon.
 pragma Singleton
 

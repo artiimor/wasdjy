@@ -2,7 +2,7 @@
 
 **hyprbars** es el plugin de Hyprland que dibuja la barra de título de cada ventana flotante (botones de cerrar, minimizar y maximizar, y el título). Es el de `hyprwm/hyprland-plugins` con **4 parches locales**, empaquetado como `wasdjy-hyprbars`.
 
-Guías relacionadas: `GUIA.md` (Hyprland), `../quickshell/GUIA.md` y `../quickshell/macshell/GUIA.md`.
+Guías relacionadas: `GUIA.md` (Hyprland), `../quickshell/GUIA.md`.
 
 ---
 
@@ -12,7 +12,7 @@ Guías relacionadas: `GUIA.md` (Hyprland), `../quickshell/GUIA.md` y `../quicksh
 |---|---|
 | Cambiar colores, altura o fuente de la barra | `config/desktopmode.lua`, bloque `hl.config({ plugin = { hyprbars = {…} } })` |
 | Cambiar o añadir botones | `config/desktopmode.lua`, llamadas a `hl.plugin.hyprbars.add_button` |
-| Cambiar la fuente en Modo Normal | `wasdjy-font` (escribe `hypr/font.conf`) |
+| Cambiar la fuente  | `wasdjy-font` (escribe `hypr/font.conf`) |
 | Quitar la barra a una ventana | `hl.window_rule({ match = {…}, ["hyprbars:no_bar"] = true })` |
 | Modificar el plugin (C++) | un `hyprbars-*.patch` de esta carpeta |
 | Reconstruir el plugin | `pkg/wasdjy-hyprbars/PKGBUILD` (lo hace la CI) |
@@ -34,45 +34,19 @@ Un plugin solo carga en la **misma versión de Hyprland** con la que se compiló
 
 ## 3. Opciones (`plugin:hyprbars:*`)
 
-Se pasan en `hl.config({ plugin = { hyprbars = { … } } })`. Valores según el perfil:
+Se pasan en `hl.config({ plugin = { hyprbars = { … } } })`:
 
-| Opción | `mac` / `mac-light` | `default` |
-|---|---|---|
-| `bar_height` | 32 | 28 |
-| `bar_color` | `#2d2d2d` / `#ececec` (claro) | `THEME_BG` (fondo del tema) |
-| `col.text` | `#e1e1e1` / `#1d1d1f` (claro) | `THEME_FG` (texto del tema) |
-| `bar_text_font` | Noto Sans | la de `hypr/font.conf` (JetBrainsMono Nerd Font Propo por defecto) |
-| `bar_text_size` | 10 | 11 |
-| `bar_padding` | 16 | 10 |
-| `bar_button_padding` | 10 | 8 |
-| `bar_buttons_alignment` | `left` | `right` |
-| `icon_on_hover` | `true` | `false` |
-| `inactive_button_color` | gris tenue | transparente |
-
-Iguales en todos los perfiles:
-
-| Opción | Valor | Para qué |
-|---|---|---|
-| `bar_part_of_window` | `true` | La barra cuenta como parte de la ventana (redondeo y borde) |
-| `bar_precedence_over_border` | `true` | La barra se dibuja sobre el borde |
-| `bar_resize_edge` | 6 | Franja superior que redimensiona (parche, ver §5) |
-| `on_double_click` | maximizar | Doble clic en la barra |
-| `on_drag_end` | `hyprctl eval 'DesktopSnap()'` | Snap al soltar (parche) |
-| `on_drag_start_eval` | `DesktopUnsnap()` | Recuperar tamaño al empezar a arrastrar (parche) |
-
-### Con "Aumentar contraste" (`CONTRAST`)
-
-- Texto en negro puro (claro) o blanco puro (oscuro).
-- `col.separator`: una línea del color del texto al 45 % (`73` en hexadecimal) entre la barra y la ventana. Sin contraste es transparente (`00000000`).
-- En `mac-light` con contraste (`LIGHT_CONTRAST`): título en **negrita** (`bar_text_weight = 700`) y **alineado a la izquierda**, con botones gris oscuro.
-
----
-
-## 4. Botones
-
-`hl.plugin.hyprbars.add_button({ … })`. Orden: los botones alineados a la izquierda se añaden de izquierda a derecha, los de la derecha de derecha a izquierda.
-
-Acciones (`config/desktopmode.lua`):
+| Opción | Valor |
+|---|---|
+| `bar_height` | 28 |
+| `bar_color` | `THEME_BG` (fondo del tema) |
+| `col.text` | `THEME_FG` (texto del tema) |
+| `bar_text_font` | la de `hypr/font.conf` (JetBrainsMono Nerd Font Propo por defecto) |
+| `bar_text_size` | 11 |
+| `bar_padding` | 10 |
+| `bar_button_padding` | 8 |
+| `bar_buttons_alignment` | `right` |
+| `inactive_button_color` | transparente |
 
 | Botón | Acción |
 |---|---|
@@ -82,15 +56,7 @@ Acciones (`config/desktopmode.lua`):
 
 Iconos: glifos de Nerd Font (`󰅖` cerrar, `󰍴` minimizar, `󰝣` maximizar).
 
-### Modo Mac
-
-![Barra de título en Modo Mac](capturas/hyprbars-mac.png)
-
-![Calculadora con su barra](capturas/hyprbars-mac-calc.png)
-
-Tres círculos de 16 px a la izquierda, en este orden: cerrar, minimizar, maximizar. En reposo están **vacíos** (`icon = " "`); al pasar el ratón por el grupo aparece el símbolo (`hover_icon`). Todos del mismo gris (`bg_color`), más tenue en ventanas sin foco.
-
-### Modo Normal
+### Botones
 
 Solo el glifo (sin círculo), 24 px, a la derecha: cerrar, maximizar, minimizar (de derecha a izquierda). Color del título. Al pasar por encima se dibuja un cuadrado translúcido detrás (`hover_bg_color`).
 
@@ -102,12 +68,11 @@ Se aplican en **orden alfabético** sobre `hyprwm/hyprland-plugins` (etiqueta `v
 
 | Parche | Qué añade | Quién lo usa |
 |---|---|---|
-| `hyprbars-hover-icon.patch` | `hover_icon` en `add_button`: icono distinto mientras el cursor está sobre el grupo de botones | Modo Mac (círculos que muestran el símbolo al pasar) |
+| `hyprbars-hover-icon.patch` | `hover_icon` en `add_button`: icono distinto mientras el cursor está sobre el grupo de botones | Nadie (lo usaba el antiguo Modo Mac) |
 | `hyprbars-on-drag-end.patch` | Opciones `on_drag_end` (comando al soltar tras arrastrar por la barra) y `on_drag_start_eval` (Lua **síncrono** antes de coger la ventana) | Snap tipo macOS de `desktopmode.lua` |
 | `hyprbars-resize-top-edge.patch` | Opción `bar_resize_edge`: la franja superior de la barra, lo que sobresale por encima (`border_size` + `extend_border_grab_area`) y los lados de la barra redimensionan como los demás bordes. Muestra el cursor de redimensionar, ignora otros botones del ratón mientras se redimensiona y limpia el estado si se suelta sobre una capa top/overlay | Redimensionar desde arriba |
-| `hyprbars-separator.patch` | Opción `col.separator`: línea entre la barra y la ventana (grosor 1 px, o la escala si es mayor); transparente = no se dibuja | Modo contraste |
+| `hyprbars-square-hover.patch` | Opción `hover_bg_color` en `add_button`: cuadrado detrás del glifo al pasar el ratón | Botones de `desktopmode.lua` |
 
-> **A revisar:** `desktopmode.lua` pasa también `hover_bg_color` a `add_button` (cuadrado detrás del glifo en Modo Normal), pero **ninguno de los 4 parches define ese campo**. O el plugin original ya lo trae, o se ignora sin avisar. Si en Modo Normal no se ve el cuadrado al pasar el ratón, es aquí donde hay que mirar.
 
 ### Cómo cambiar el plugin
 
@@ -134,15 +99,14 @@ Instalado ahora: `wasdjy-hyprbars 0.57.2-7` sobre `hyprland 0.57.2-2.1`.
 ## 7. Cómo encaja con el resto
 
 ```
-Perfil (profile.lua) ──► tamaños, colores y botones (desktopmode.lua)
+Tema y fuente ──► tamaños, colores y botones (desktopmode.lua)
                                      │
 Arrastrar por la barra ──► on_drag_start_eval ──► DesktopUnsnap()
                        └─► on_drag_end ────────► DesktopSnap()  ──► mitad / maximizar
 Minimizar ──► special:minimized ──► dock de Quickshell
-macshell: las capas macshell-* sin animación, para que la barra no parpadee (windowrules.lua)
 ```
 
-La altura de la barra (`TITLEBAR`: 32 en Mac, 28 en Normal) se usa también para calcular el área útil de las ventanas flotantes, así que si la cambias, cámbiala en un solo sitio: la constante `TITLEBAR` de `desktopmode.lua` (alimenta `bar_height` y `usableArea()`).
+La altura de la barra (`TITLEBAR`: 28) se usa también para calcular el área útil de las ventanas flotantes, así que si la cambias, cámbiala en un solo sitio: la constante `TITLEBAR` de `desktopmode.lua` (alimenta `bar_height` y `usableArea()`).
 
 ---
 

@@ -1,5 +1,4 @@
--- Highlight groups shared by our own colorschemes (colors/basalt.lua,
--- colors/miami.lua). Each one only defines its palette and calls apply(name, palette).
+-- Highlight groups shared by our own colorschemes (colors/basalt.lua). Each one only defines its palette and calls apply(name, palette).
 -- Transparent background like the other themes (the terminal's shows through).
 --
 -- Palette: fg bright light grey dim muted faint line surface sel ink

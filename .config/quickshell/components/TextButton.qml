@@ -27,7 +27,7 @@ Rectangle {
     implicitHeight: 28
     radius: 7
     // Light themes too: onAccent doesn't read on their pale accentDim
-    color: primary ? (Theme.mac || Theme.themeLight ? (hovered ? Qt.lighter(Theme.accent, 1.12) : Theme.accent)
+    color: primary ? (Theme.themeLight ? (hovered ? Qt.lighter(Theme.accent, 1.12) : Theme.accent)
                                 : (hovered ? Theme.accent : Theme.accentDim))
         : (hovered ? hoverColor : Theme.surface)
 

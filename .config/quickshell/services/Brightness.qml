@@ -43,19 +43,13 @@ Singleton {
     }
 
     // For Hyprland's brightness keys: qs ipc call brightness up/down.
-    // step: n steps of 5 % at once, up or down (macshell's wheel);
-    // returns whether there's a panel, so macshell knows if it has to change it on its own
     IpcHandler {
         target: "brightness"
         function up(): void { root.raise(); }
         function down(): void { root.lower(); }
-        function step(up: bool, n: int): bool {
-            root.set(root.percent + (up ? 5 : -5) * n);
-            return root.available;
-        }
     }
 
-    // Looks for the panel once at start-up (the same script macshell uses)
+    // Looks for the panel once at start-up
     Process {
         running: true
         command: [Quickshell.shellDir + "/scripts/backlight-device"]

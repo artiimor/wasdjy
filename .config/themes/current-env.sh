@@ -1,2 +1,2 @@
-# Generado por wasdjy-theme a partir de themes/mac-claro-contraste/theme.json: no editar
-export FZF_DEFAULT_OPTS="--color=bg:-1,bg+:#d4d4da,fg:#1d1d1f,fg+:#1d1d1f,hl:#515157,hl+:#20048a,info:#5f5f64,prompt:#515157,pointer:#515157,marker:#8b1a8e,spinner:#515157,header:#5f5f64,border:#d4d4da,gutter:-1 --pointer=▌ --marker=•"
+# Generado por wasdjy-theme a partir de themes/srcery/theme.json: no editar
+export FZF_DEFAULT_OPTS="--color=bg:-1,bg+:#1c1b19,fg:#fce8c3,fg+:#fce8c3,hl:#68a8e4,hl+:#2c78bf,info:#918175,prompt:#68a8e4,pointer:#68a8e4,marker:#e02c6d,spinner:#68a8e4,header:#918175,border:#303030,gutter:-1 --pointer=▌ --marker=•"

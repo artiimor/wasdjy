@@ -4,12 +4,10 @@
 // 1×1 px window, transparent, with no clicks or reserved space, which only exists
 // while active. That way it doesn't depend on the bar (Super+B destroys it).
 // Like every singleton, it is created the first time something uses Idle (the bar
-// button, or shell.qml so it also exists in Mac Mode) and from then on
-// it lives until Quickshell restarts.
+// button, or shell.qml) and from then on it lives until Quickshell restarts.
 //
-// Mac Mode: macshell doesn't create its own inhibitor. It toggles it with
-// `qs ipc call idle toggle`, queries it with `qs ipc call idle get` and watches
-// $XDG_RUNTIME_DIR/qs-idle-inhibited, which is rewritten here on every change ("1" or "0").
+// It is toggled with `qs ipc call idle toggle`, queried with `qs ipc call idle get` and
+// $XDG_RUNTIME_DIR/qs-idle-inhibited is rewritten here on every change ("1" or "0").
 pragma Singleton
 
 import QtQuick
@@ -24,7 +22,7 @@ Singleton {
 
     // FileView writes even if it hasn't read anything (preload: false) and the path is already
     // set in onCompleted; the write is atomic (temporary file + rename) and
-    // FileView also watches the folder, so macshell's keeps getting notified.
+    // FileView also watches the folder, so watchers keep getting notified.
     // Without XDG_RUNTIME_DIR nothing is written (no /tmp, which is shared by everyone).
     function save() {
         if (stateFile.path !== "")

@@ -9,8 +9,7 @@ import pytest
 from conftest import BIN, CONFIG, LIB, REPO
 
 QS = CONFIG / "quickshell"
-MAC = QS / "macshell"
-I18N_DIRS = [QS / "i18n", MAC / "i18n", LIB / "i18n"]
+I18N_DIRS = [QS / "i18n", LIB / "i18n"]
 JSONS = sorted(p for d in I18N_DIRS for p in d.glob("*.json"))
 
 # Double-quoted literal, with escapes (\n, \")
@@ -38,9 +37,9 @@ def lines(path, comment):
 
 # ── Texts translated in the code ──────────────────────
 
-def qml_texts(root, skip=None):
-    # I18n.tr("...") literals in the root QML files (without the skip folder)
-    return {json.loads(f'"{s}"') for f in root.rglob("*.qml") if not (skip and skip in f.parents)
+def qml_texts(root):
+    # I18n.tr("...") literals in the QML files
+    return {json.loads(f'"{s}"') for f in root.rglob("*.qml")
             for s in re.findall(r"I18n\.tr\(" + STR, f.read_text())}
 
 
@@ -90,8 +89,7 @@ def bash_texts():
 
 
 CASES = {
-    "quickshell": (QS / "i18n/es.json", qml_texts(QS, MAC) | bind_texts()),
-    "macshell": (MAC / "i18n/es.json", qml_texts(MAC)),
+    "quickshell": (QS / "i18n/es.json", qml_texts(QS) | bind_texts()),
     "themes": (LIB / "i18n/es.json", python_texts() | bash_texts()),
 }
 
@@ -112,11 +110,6 @@ def test_marcadores(path):
     marks = lambda s: sorted(set(re.findall(r"%\d+", s)))
     bad = [k for k, v in load(path).items() if marks(k) != marks(v)]
     assert not bad, f"{rel(path)}: los %N no coinciden en {bad}"
-
-
-def test_i18n_qml_identicos():
-    assert (QS / "I18n.qml").read_text() == (MAC / "I18n.qml").read_text(), \
-        "quickshell/I18n.qml y macshell/I18n.qml son distintos"
 
 
 @pytest.mark.parametrize("case", CASES)

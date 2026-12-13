@@ -4,22 +4,18 @@
 --   Super+Alt+D   cycle the current workspace: tiling -> floating -> scrolling -> tiling
 --   minimize with the hyprbars button (goes to special:minimized; restored from the dock)
 --
--- The base layout of the numbered workspaces depends on the profile (profile.lua);
--- named ones (e.g. gaming) start tiling:
---   mac / mac-light  floating
---   default          the one chosen in the menu (desktop-layout-default, tiling if
---                    missing), set with DesktopSetDefaultLayout(name)
--- Each profile stores only its exceptions, one "<workspace> <layout>" per line (so they
--- survive reloads and profile switches; an old line with just the name means the
--- opposite of the base), and the final lists of floating and scrolling workspaces are
+-- The base layout of the numbered workspaces is the one chosen in the menu
+-- (desktop-layout-default, tiling if missing), set with DesktopSetDefaultLayout(name);
+-- named ones (e.g. gaming) start tiling.
+-- Only the exceptions are stored, one "<workspace> <layout>" per line (so they
+-- survive reloads; an old line with just the name means the opposite of the base), and the final lists of floating and scrolling workspaces are
 -- written to desktop-workspaces and desktop-scrolling (the rest are tiling), which is what
--- Quickshell (dock, bar numbers, layout icon) and macshell (boxed numbers, layout icon) read.
+-- Quickshell (dock, bar numbers, layout icon) reads.
 local util = require("config.util")
 local STATE = util.HOME .. "/.local/state/"
 -- Public lists, by layout
 local PUBLIC = { floating = STATE .. "desktop-workspaces", scrolling = STATE .. "desktop-scrolling" }
-local exceptionsFile = STATE .. (PROFILE_MAC and "desktop-exceptions-mac" or "desktop-workspaces-default")
-local appliedFile = STATE .. "desktop-applied-profile"
+local exceptionsFile = STATE .. "desktop-workspaces-default"
 local defaultFile = STATE .. "desktop-layout-default"
 local MAX_WS = 99 -- numbered workspaces listed when the base is floating or scrolling (monitor*10 + n)
 -- Minimize = move to this special without following it (hyprbars button)
@@ -58,7 +54,7 @@ local function base(name)
 	if not tonumber(name) then
 		return "tiling"
 	end
-	return PROFILE_MAC and "floating" or defaultLayout
+	return defaultLayout
 end
 
 local exceptions = {}
@@ -108,7 +104,7 @@ local function save()
 		writeLines(path, public[layout])
 	end
 end
-save() -- on load: the public list always reflects the current profile
+save() -- on load: the public lists always reflect the current layouts
 
 -- Size of new windows: fraction of the screen (in logical pixels,
 -- hence the division by the scale)
@@ -122,7 +118,7 @@ local function hasTag(w, tag)
 end
 
 -- Height of the hyprbars bar: it is drawn above w.at
-local TITLEBAR = PROFILE_MAC and 32 or 28 -- mac: like Plasma's Sur-Gris title bar
+local TITLEBAR = 28
 
 -- Usable area of a monitor for a floating window (x, y, width, height): without the
 -- reserved bars and leaving room for the title bar
@@ -251,11 +247,11 @@ hl.bind("SUPER + ALT + D", function()
 	applyWorkspace(ws, true)
 end, { description = "Cycle workspace layout" })
 
--- Global for the Quickshell menu (Normal Mode only): new base layout for every workspace,
+-- Global for the Quickshell menu: new base layout for every workspace,
 -- dropping the exceptions. Called as `hyprctl dispatch "DesktopSetDefaultLayout('scrolling')"`:
 -- dispatch wraps it in hl.dispatch(), hence returning a no-op dispatcher.
 function DesktopSetDefaultLayout(name)
-	if not PROFILE_MAC and NEXT[name] then
+	if NEXT[name] then
 		defaultLayout = name
 		writeLines(defaultFile, { name })
 		exceptions = {}
@@ -267,20 +263,9 @@ function DesktopSetDefaultLayout(name)
 	return function() end
 end
 
--- On load every workspace gets its layout. When switching between mac and default
--- (wasdjy-config runs hyprctl reload) windows that are already open also adapt to their
--- workspace's new mode
-local family = PROFILE_MAC and "mac" or "default"
-local switched = not readLines(appliedFile)[family]
+-- On load every workspace gets its layout
 for _, ws in ipairs(hl.get_workspaces()) do
-	if switched then
-		applyWorkspace(ws, false)
-	else
-		applyLayout(ws)
-	end
-end
-if switched then
-	writeLines(appliedFile, { family })
+	applyLayout(ws)
 end
 
 -- macOS-like snap: when releasing a dragged window with the cursor against the edge
@@ -424,9 +409,8 @@ end, { release = true, non_consuming = true, transparent = true, ignore_mods = t
 
 -- Title bar (close, minimize and maximize) on floating windows.
 -- It is the hyprbars plugin from hyprwm/hyprland-plugins with the local patches
--- (hypr/hyprbars-*.patch: on_drag_end and on_drag_start_eval, used by snap, hover_icon
--- in add_button, bar_resize_edge to resize from the top edge and col.separator, the line
--- between the bar and the window, and hover_bg_color in add_button), packaged as wasdjy-hyprbars and rebuilt by CI for each
+-- (hypr/hyprbars-*.patch: on_drag_end and on_drag_start_eval, used by snap,
+-- bar_resize_edge to resize from the top edge and hover_bg_color in add_button), packaged as wasdjy-hyprbars and rebuilt by CI for each
 -- Hyprland version: if it says "version mismatch", sudo pacman -Syu.
 -- The package goes first; ~/.local/lib/hyprland is an old build by hand (before the package)
 local HYPRBARS = "/usr/lib/wasdjy/hyprbars.so"
@@ -439,7 +423,7 @@ if util.exists(HYPRBARS) then
 	hl.plugin.load(HYPRBARS)
 end
 
--- Bar font in Normal Mode: the one chosen with wasdjy-font (the line in
+-- Bar font: the one chosen with wasdjy-font (the line in
 -- hypr/font.conf that isn't a comment) or, if there is none, JetBrains Mono
 local function barFont()
 	for line in pairs(readLines(util.HOME .. "/.config/hypr/font.conf")) do
@@ -451,38 +435,21 @@ local function barFont()
 end
 
 if hl.plugin.hyprbars then
-	local BAR_TEXT = CONTRAST and (PROFILE_LIGHT and "rgba(000000ff)" or PROFILE_MAC and "rgba(ffffffff)")
-		or PROFILE_LIGHT and "rgba(1d1d1fff)" or PROFILE_MAC and "rgba(e1e1e1ff)" or THEME_FG or "rgba(d9d6e6ff)"
-	-- Increase contrast in mac-light, like macOS Terminal: bold title next to dark grey buttons
-	local LIGHT_CONTRAST = CONTRAST and PROFILE_LIGHT
+	local BAR_TEXT = THEME_FG or "rgba(d9d6e6ff)"
 	hl.config({
 		plugin = {
 			hyprbars = {
 				bar_height = TITLEBAR,
-				-- mac: colors, font and sizes of Plasma's Sur-Gris decoration;
-				-- default: the color theme's background and text and the wasdjy-font font
-				-- mac-light: the window grey and text of themes/mac-claro-contraste
-				bar_color = PROFILE_LIGHT and "rgba(ecececff)" or PROFILE_MAC and "rgba(2d2d2dff)" or THEME_BG,
-				-- With CONTRAST (increase contrast) the text is pure black or white and there is a
-				-- line in the text color between the bar and the window (col.separator, local patch)
-				col = {
-					text = BAR_TEXT,
-					separator = CONTRAST and BAR_TEXT:gsub("%x%x%)$", "73)") or "rgba(00000000)",
-				},
-				bar_text_font = PROFILE_MAC and "Noto Sans" or barFont(),
-				bar_text_size = PROFILE_MAC and 10 or 11,
-				bar_text_weight = LIGHT_CONTRAST and 700 or 400,
-				bar_text_align = LIGHT_CONTRAST and "left" or "center",
-				bar_padding = PROFILE_MAC and 16 or 10,
-				bar_button_padding = PROFILE_MAC and 10 or 8,
-				-- mac: buttons on the left, circles that show their symbol on hover (hover_icon),
-				-- all grey (dimmer on unfocused windows).
-				-- default: minimal icons (x, square, -) on the right, always visible, in the title color
-				bar_buttons_alignment = PROFILE_MAC and "left" or "right",
-				icon_on_hover = PROFILE_MAC,
-				inactive_button_color = not PROFILE_MAC and "rgba(00000000)"
-					or PROFILE_LIGHT and (CONTRAST and "rgba(c7c7ccdd)" or "rgba(c7c7cc88)")
-					or (CONTRAST and "rgba(8e8e93bb)" or "rgba(8e8e9355)"),
+				-- the color theme's background and text and the wasdjy-font font;
+				-- minimal icons (x, square, -) on the right, always visible, in the title color
+				bar_color = THEME_BG,
+				col = { text = BAR_TEXT },
+				bar_text_font = barFont(),
+				bar_text_size = 11,
+				bar_padding = 10,
+				bar_button_padding = 8,
+				bar_buttons_alignment = "right",
+				inactive_button_color = "rgba(00000000)",
 				bar_part_of_window = true,
 				bar_precedence_over_border = true,
 				-- Local patch: the top 6 px of the bar and what sticks out above it
@@ -496,22 +463,12 @@ if hl.plugin.hyprbars then
 	})
 	local CLOSE = [[hyprctl dispatch 'hl.dsp.window.close()']]
 	local MINIMIZE = "hyprctl dispatch 'hl.dsp.window.move({ workspace = \"" .. MINIMIZED .. "\", follow = false })'"
-	if PROFILE_MAC then
-		local BUTTON_BG = LIGHT_CONTRAST and "rgba(4d4d4fff)" or PROFILE_LIGHT and "rgba(aeaeb2ff)" or "rgba(8e8e93ff)"
-		local BUTTON_FG = LIGHT_CONTRAST and "rgba(ffffffee)" or PROFILE_LIGHT and "rgba(3a3a3ccc)" or "rgba(2c2c2ecc)"
-		-- Left-aligned buttons are added left to right: close, minimize, maximize
-		-- At rest the circle is empty (the icon is a space)
-		for _, button in ipairs({ { "󰅖", CLOSE }, { "󰍴", MINIMIZE }, { "󰝣", MAXIMIZE } }) do
-			hl.plugin.hyprbars.add_button({ bg_color = BUTTON_BG, fg_color = BUTTON_FG, size = 16, icon = " ", hover_icon = button[1], action = button[2] })
-		end
-	else
-		-- Right-aligned buttons are added right to left: close, maximize, minimize.
-		-- Just the glyph (Nerd Font): transparent button background, and a square behind it
-		-- on hover (local patch)
-		local HOVER = BAR_TEXT:gsub("%x%x%)$", "2e)")
-		for _, button in ipairs({ { "󰅖", CLOSE, HOVER }, { "󰝣", MAXIMIZE, HOVER }, { "󰍴", MINIMIZE, HOVER } }) do
-			hl.plugin.hyprbars.add_button({ bg_color = "rgba(00000000)", hover_bg_color = button[3], fg_color = BAR_TEXT, size = 24, icon = button[1], action = button[2] })
-		end
+	-- Right-aligned buttons are added right to left: close, maximize, minimize.
+	-- Just the glyph (Nerd Font): transparent button background, and a square behind it
+	-- on hover (local patch)
+	local HOVER = BAR_TEXT:gsub("%x%x%)$", "2e)")
+	for _, button in ipairs({ { "󰅖", CLOSE, HOVER }, { "󰝣", MAXIMIZE, HOVER }, { "󰍴", MINIMIZE, HOVER } }) do
+		hl.plugin.hyprbars.add_button({ bg_color = "rgba(00000000)", hover_bg_color = button[3], fg_color = BAR_TEXT, size = 24, icon = button[1], action = button[2] })
 	end
 	-- Bar on every floating window, whether in desktop mode or not
 	hl.window_rule({ match = { float = false }, ["hyprbars:no_bar"] = true })

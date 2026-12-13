@@ -1,5 +1,5 @@
 # Tests for the bin/ scripts (wasdjy-theme, wasdjy-config, wasdjy-font, wasdjy-background,
-# wasdjy-contrast, wasdjy-gaps, wasdjy-welcome; wasdjy-refresh and wasdjy-doctor; wasdjy-migrate and wasdjy-update at the
+# wasdjy-gaps, wasdjy-welcome; wasdjy-refresh and wasdjy-doctor; wasdjy-migrate and wasdjy-update at the
 # end, with their own repo).
 # Each test copies the repo's .config to a temporary HOME and runs the scripts there with
 # THEMES_NO_RELOAD=1. Some stubs go first in PATH (qs, hyprctl, gsettings...) that only
@@ -32,8 +32,6 @@ def home(tmp_path):
     shutil.copytree(CONFIG, tmp_path / ".config", symlinks=True)
     state = tmp_path / ".local/state"
     state.mkdir(parents=True)
-    # With a saved profile: otherwise the first wasdjy-theme switches to Mac Mode
-    (state / "desktop-profile").write_text("default\n")
     # An "open Neovim": without the switch, wasdjy-theme would send it the new theme
     (tmp_path / "run").mkdir()
     (tmp_path / "run/nvim.1.0").touch()
@@ -60,9 +58,7 @@ def calls(home):
 def run(home, script, *args, check=True, reload=False):
     env = {**os.environ, "HOME": str(home), "PATH": f"{home}/stubs:{os.environ['PATH']}",
            "XDG_RUNTIME_DIR": str(home / "run"), "LC_ALL": "C",
-           "WASDJY_ICONS_DIR": str(home / "icons"),  # none: plain Papirus names
-           # As inside Hyprland: wasdjy-config's restart_shell() must respect the switch
-           "HYPRLAND_INSTANCE_SIGNATURE": "test"}
+           "WASDJY_ICONS_DIR": str(home / "icons")}  # none: plain Papirus names
     env.pop("THEMES_NO_RELOAD", None)
     if not reload:
         env["THEMES_NO_RELOAD"] = "1"
@@ -75,10 +71,6 @@ def run(home, script, *args, check=True, reload=False):
 
 def read(home, path):
     return (home / path).read_text()
-
-
-def profile(home):
-    return read(home, ".local/state/desktop-profile").strip()
 
 
 # ── wasdjy-theme ────────────────────────────────────────────────
@@ -165,76 +157,19 @@ def qt6ct(home):
     return read(home, ".config/qt6ct/qt6ct.conf")
 
 
-def test_config_set_mac_dark(home):
+def test_config(home):
     run(home, "wasdjy-theme", DARK[0])
-    run(home, "wasdjy-config", "mac")
-    assert profile(home) == "mac"
-    assert "style=Breeze" in qt6ct(home) and "icon_theme=Sur-Transparente" in qt6ct(home)
-    assert "gtk-application-prefer-dark-theme=1" in read(home, ".config/gtk-3.0/settings.ini")
-    assert "Theme=Sur-Transparente" in read(home, ".config/kdeglobals")
-    assert run(home, "wasdjy-config", "--list").stdout == "mac\tMac mode\t1\ndefault\tNormal mode\t0\n"
-
-
-def test_config_set_mac_light(home):
-    # With a light theme, "mac" is saved as mac-light, with its fixed light gtk.css;
-    # going back to a dark theme, wasdjy-theme switches it to mac with the theme's gtk.css
-    run(home, "wasdjy-theme", LIGHT[0])
-    run(home, "wasdjy-config", "mac")
-    assert profile(home) == "mac-light"
-    assert "icon_theme=Sur" in qt6ct(home) and "mac-light.conf" in qt6ct(home)
-    assert read(home, ".config/gtk-4.0/gtk.css").startswith("/* Generado por wasdjy-config (perfil mac-light)")
-    assert "gtk-application-prefer-dark-theme=0" in read(home, ".config/gtk-4.0/settings.ini")
-
-    run(home, "wasdjy-theme", DARK[0])
-    assert profile(home) == "mac"
-    assert f"themes/{DARK[0]}/theme.json" in read(home, ".config/gtk-4.0/gtk.css")
-
-
-def test_mac_light_sin_reiniciar(home):
-    # Between mac and mac-light Quickshell isn't restarted (macshell's Appearance window
-    # would stay open): only wasdjy-theme's normal reload
-    run(home, "wasdjy-theme", DARK[0])
-    run(home, "wasdjy-config", "mac")
-    run(home, "wasdjy-theme", LIGHT[0], reload=True)
-    assert profile(home) == "mac-light"
-    log = read(home, "calls.log")
-    assert "qs ipc call theme reload" in log and "hyprctl reload" in log
-    assert "qs kill" not in log and "qs list" not in log and "hyprctl dispatch" not in log
-    (home / "calls.log").unlink()
-
-
-def test_cambio_de_perfil_reinicia(home):
-    # On a real profile change Quickshell is restarted from Hyprland (with
-    # macshell in Mac Mode). The fake qs lists no instances, so there's no qs kill.
-    run(home, "wasdjy-theme", DARK[0])
-    run(home, "wasdjy-config", "mac")
-    run(home, "wasdjy-config", "default", reload=True)
-    assert profile(home) == "default"
-    log = read(home, "calls.log")
-    assert "hyprctl reload" in log and "hyprctl dispatch hl.dsp.exec_cmd('qs')" in log
-    assert "macshell')" not in log
-    (home / "calls.log").unlink()
-
-    run(home, "wasdjy-config", "mac", reload=True)
-    assert profile(home) == "mac"
-    log = read(home, "calls.log")
-    assert "hyprctl reload" in log and "hyprctl dispatch hl.dsp.exec_cmd('qs')" in log
-    assert f"hyprctl dispatch hl.dsp.exec_cmd('qs -p {home}/.config/quickshell/macshell')" in log
-    (home / "calls.log").unlink()
-
-
-def test_config_set_default(home):
-    run(home, "wasdjy-theme", DARK[0])
-    run(home, "wasdjy-config", "mac")
-    run(home, "wasdjy-config", "normal")
-    assert profile(home) == "default"
+    run(home, "wasdjy-config")
     assert "style=Fusion" in qt6ct(home) and "colors/current.conf" in qt6ct(home)
     assert "[Fonts]" not in qt6ct(home)
     assert "icon_theme=Papirus-Dark" in qt6ct(home)
-    # Normal Mode with a light theme: light GTK and icons
+    assert "gtk-application-prefer-dark-theme=1" in read(home, ".config/gtk-3.0/settings.ini")
+    assert "Theme=Papirus-Dark" in read(home, ".config/kdeglobals")
+    # With a light theme: light GTK and icons
     run(home, "wasdjy-theme", LIGHT[0])
-    assert profile(home) == "default" and "icon_theme=Papirus-Light" in qt6ct(home)
-    assert run(home, "wasdjy-config", "no-existe", check=False).returncode != 0
+    assert "icon_theme=Papirus-Light" in qt6ct(home)
+    assert "gtk-application-prefer-dark-theme=0" in read(home, ".config/gtk-4.0/settings.ini")
+    assert f"themes/{LIGHT[0]}/theme.json" in read(home, ".config/gtk-4.0/gtk.css")
 
 
 # ── wasdjy-font ─────────────────────────────────────────────────
@@ -291,68 +226,6 @@ def test_gaps(home):
     (home / "calls.log").unlink()
 
 
-# ── wasdjy-contrast ─────────────────────────────────────────────
-
-def test_contrast_set(home):
-    state = ".local/state/increased-contrast"
-    assert run(home, "wasdjy-contrast").stdout == "off\n"  # no state file
-    run(home, "wasdjy-contrast", "on")
-    assert read(home, state) == "1\n" and run(home, "wasdjy-contrast").stdout == "on\n"
-    run(home, "wasdjy-contrast", "toggle")
-    assert read(home, state) == "0\n" and run(home, "wasdjy-contrast").stdout == "off\n"
-    run(home, "wasdjy-contrast", "toggle")
-    assert read(home, state) == "1\n"
-    run(home, "wasdjy-contrast", "off")
-    assert read(home, state) == "0\n"
-    assert run(home, "wasdjy-contrast", "no-existe", check=False).returncode != 0
-    for mode, value in (("on", "1\n"), ("ui", "ui\n"), ("off", "0\n")):  # cycle
-        run(home, "wasdjy-contrast", "cycle")
-        assert read(home, state) == value and run(home, "wasdjy-contrast").stdout == mode + "\n"
-    # Without the switch: GTK high contrast, terminals, Neovim, hyprctl reload and notice
-    run(home, "wasdjy-contrast", "on", reload=True)
-    assert calls(home) == {"gsettings", "pkill", "nvim", "hyprctl", "notify-send"}
-    (home / "calls.log").unlink()
-
-
-@pytest.mark.parametrize("theme", ["grafito", "terminal-clasico", "terminal-clasico-oscuro"])
-def test_contrast_terminals(home, theme):
-    # With the mode on, terminals get more contrast and Neovim has its own theme;
-    # when it's removed, everything goes back to the theme.json values
-    term, nv = ".config/ghostty/themes/current", home / ".local/state/increased-contrast.json"
-    run(home, "wasdjy-theme", theme)
-    before = read(home, term)
-    run(home, "wasdjy-contrast", "on")
-    boosted = json.loads(nv.read_text())
-    assert boosted["term"]["background"] in read(home, term)
-    run(home, "wasdjy-theme", "--reapply")  # changing theme with the mode on keeps it
-    assert boosted["term"]["background"] in read(home, term)
-    run(home, "wasdjy-contrast", "ui")  # interface only: terminals without it
-    assert read(home, term) == before and not nv.exists()
-    run(home, "wasdjy-contrast", "off")
-    assert read(home, term) == before and not nv.exists()
-
-
-def test_contrast_mac_light(home):
-    # Only in Mac Mode with a light theme: white terminal background and the tabs css,
-    # following theme and profile changes
-    term = ".config/ghostty/themes/current"
-    mac_look = lambda: ("background = #ffffff\n" in read(home, term),
-                        "ghostty/mac-contrast.css" in read(home, term))
-    run(home, "wasdjy-config", "mac")
-    run(home, "wasdjy-theme", DARK[0])
-    run(home, "wasdjy-contrast", "on")
-    assert mac_look() == (False, False)
-    run(home, "wasdjy-theme", "terminal-clasico")  # dark to light, still saved as "mac"
-    assert mac_look() == (True, True)
-    run(home, "wasdjy-config", "default")  # Normal Mode: no css nor pure white
-    assert mac_look() == (False, False)
-    run(home, "wasdjy-config", "mac")
-    assert mac_look() == (True, True)
-    for mode in ("ui", "off"):
-        run(home, "wasdjy-contrast", mode)
-        assert not mac_look()[1]
-
-
 # ── wasdjy-background ───────────────────────────────────────────
 
 def test_background_set(home):
@@ -391,8 +264,7 @@ def test_background_set_light_pepes(home):
 # ── wasdjy layout: bin/, old names, references ───────────────
 
 OLD_NAMES = {"theme-set": "wasdjy-theme", "config-set": "wasdjy-config",
-             "background-set": "wasdjy-background", "font-set": "wasdjy-font",
-             "contrast-set": "wasdjy-contrast"}
+             "background-set": "wasdjy-background", "font-set": "wasdjy-font"}
 
 
 def test_bin_ejecutables():
@@ -413,7 +285,7 @@ def test_nombres_viejos(home):
                          env=env, capture_output=True, text=True)
     assert old.returncode == 0, old.stderr
     assert old.stdout == run(home, "wasdjy-theme", "--list").stdout
-    # theme-set → config-set's sync_theme() through load_script
+    # theme-set → config-set's apply() through load_script
     r = subprocess.run([str(home / ".config/themes/theme-set"), DARK[0]], env=env,
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
@@ -422,7 +294,7 @@ def test_nombres_viejos(home):
 def test_sin_rutas_viejas():
     # Hyprland, Quickshell and the scripts call bin/wasdjy-*, never the old
     # ~/.config/themes/*-set (only kept as temporary symlinks by install.sh)
-    old = re.compile(r'themes/(theme|config|background|font|contrast)-set|themes/themelib|"/\.config/themes"')
+    old = re.compile(r'themes/(theme|config|background|font)-set|themes/themelib|"/\.config/themes"')
     bad = []
     for root in (CONFIG / "hypr", CONFIG / "quickshell", BIN, REPO / "lib"):
         for f in root.rglob("*"):
@@ -593,15 +465,6 @@ def test_doctor_yes(home, doctor):
     # A broken symlink isn't fixed: still exit 1
     (home / ".config/hypr/roto").symlink_to(home / "nothing")
     assert doctor("-y").returncode == 1
-
-
-def test_doctor_whitesur_local(home, doctor):
-    # WhiteSur copied by hand to ~/.local/share/icons counts as installed
-    (home / "missing.txt").write_text("whitesur-icon-theme\n")
-    assert "not installed: whitesur-icon-theme" in doctor(input="n\n").stdout
-    (home / ".local/share/icons/WhiteSur").mkdir(parents=True)
-    r = doctor()
-    assert r.returncode == 0 and "✗" not in r.stdout, r.stdout
 
 
 # ── wasdjy-migrate and wasdjy-update (bash) ─────────────

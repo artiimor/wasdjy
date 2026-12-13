@@ -7,7 +7,7 @@ export BROWSER=brave
 # hyprbars/Hyprland redraw constantly
 export CLAUDE_CODE_DISABLE_TERMINAL_TITLE=1
 export QT_QPA_PLATFORM="wayland;xcb"
-# Qt with qt6ct: Breeze style, Sur-Transparente icons and mac-dark colors (qt6ct/colors/mac-dark.conf).
+# Qt with qt6ct: Fusion style, theme colors (qt6ct/colors/current.conf) and Papirus icons.
 # KDE apps (Dolphin) also read ~/.config/kdeglobals. Plasma is no longer installed.
 export QT_QPA_PLATFORMTHEME="qt6ct"
 export ELECTRON_OZONE_PLATFORM_HINT=auto

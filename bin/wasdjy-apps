@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Optional apps, none preinstalled: pick a section and then all of its apps or some of them.
-# From the system menu (Super+M, "Install apps"; in Mac Mode, the bar's System popup).
+# From the system menu (Super+M, "Install apps").
 #
 #   wasdjy-apps
 #

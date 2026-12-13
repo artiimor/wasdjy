@@ -1,18 +1,17 @@
 # Launcher, menus and shell pieces
 
 The Quickshell shell replaces wofi, swaync, swayosd, hyprlock and the polkit agent. This guide covers the **launcher**
-(one window, many modes), the **system menu**, the Mac mode equivalents (System popup, Appearance window, Spotlight)
+(one window, many modes), the **system menu**,
 and the small pieces that talk to you: notifications, OSD, night light, lock screen, polkit dialog and battery warnings.
 
 - [The launcher](#the-launcher)
 - [Apps](#apps)
 - [Clipboard, emoji and power](#clipboard-emoji-and-power)
-- [Themes, backgrounds and profiles](#themes-backgrounds-and-profiles)
+- [Themes and backgrounds](#themes-and-backgrounds)
 - [Keybinding cheatsheet](#keybinding-cheatsheet)
 - [Wi-Fi and Bluetooth](#wi-fi-and-bluetooth)
 - [Web apps](#web-apps)
 - [System menu](#system-menu)
-- [Mac mode: System popup, Appearance, Spotlight](#mac-mode-system-popup-appearance-spotlight)
 - [Notifications](#notifications)
 - [Volume and brightness OSD, night light](#volume-and-brightness-osd-night-light)
 - [Lock screen, polkit dialog, battery](#lock-screen-polkit-dialog-battery)
@@ -28,16 +27,15 @@ and the labels follow your [language](welcome-languages.md).
 
 | Mode | Open it | You can also run |
 |---|---|---|
-| Apps | **Super+Space** (Normal mode), **Super+Shift+Space** (both modes) | `qs ipc call launcher apps` |
+| Apps | **Super+Space**, **Super+Shift+Space** | `qs ipc call launcher apps` |
 | Apps, opened floating | **Super+Alt+Space** | `qs ipc call launcher appsFloat` |
 | Clipboard | **Super+Ctrl+V** | `qs ipc call launcher clipboard` |
 | Emoji | **Super+.** | `qs ipc call launcher emoji` |
 | Power | **Super+Esc** | `qs ipc call launcher power` |
 | Themes and fonts | **Super+T** | `qs ipc call launcher themes` |
-| Mode (Mac / Normal) | **Super+Shift+T** | `qs ipc call launcher configs` |
 | Backgrounds | **Super+Ctrl+B** | `qs ipc call launcher backgrounds` |
 | Keybinding cheatsheet | **Super+/** | `qs ipc call launcher keys` |
-| System menu | **Super+M** (Normal mode) | `qs ipc call launcher menu` |
+| System menu | **Super+M** | `qs ipc call launcher menu` |
 | Style submenu | from the system menu | `qs ipc call launcher style` |
 | Power profile | click the power profile icon in the bar | `qs ipc call launcher profiles` |
 
@@ -65,13 +63,12 @@ Type part of a name (or a keyword such as "browser") and press Enter. Terminal a
 
 **Power** has Lock, Suspend, Log out, Restart and Shut down. Suspend locks the screen first.
 
-## Themes, backgrounds and profiles
+## Themes and backgrounds
 
 **Super+T** opens the theme picker with three tabs, *Dark*, *Light* and *Font* (switch with **Tab** or **Left/Right**).
 Each theme row shows its palette. **Super+Ctrl+B** lists the backgrounds of the current theme, and the last row
-*Add wallpapers…* opens an image picker. **Super+Shift+T** switches between Mac mode and Normal mode. The mode menu
-only offers those two; in Mac mode light or dark comes from the color theme. Details on themes, fonts and backgrounds:
-[themes.md](themes.md); on the two modes: [modes.md](modes.md).
+*Add wallpapers…* opens an image picker. Light or dark comes from the color theme. Details on themes, fonts and
+backgrounds: [themes.md](themes.md); on layouts: [modes.md](modes.md).
 
 ## Keybinding cheatsheet
 
@@ -93,7 +90,7 @@ Click the Bluetooth icon for `bzmenu`, also drawn by the launcher. Behind both i
 
 wasdjy ships Proton Mail, Proton Calendar, Proton Drive, WhatsApp and YouTube as Brave app windows (their `.desktop` files
 in `~/.local/share/applications`). Two more entries manage your own: **Create webapp** and **Remove webapp**
-(search "webapp" in the launcher, or in Spotlight in Mac mode).
+(search "webapp" in the launcher).
 
 **Create webapp** asks, in the centered launcher: name, URL (`https://` is added if missing) and an icon URL (png, svg,
 jpg or ico; pick *Automatic* to use the site's `apple-touch-icon` or favicon). It then writes
@@ -108,7 +105,7 @@ You can also run `~/.config/quickshell/scripts/webapp` or `webapp --remove` from
 
 ![The system menu: update, doctor, install apps, style, layout, welcome, power](../screenshots/system-menu.png)
 
-**Super+M** (Normal mode) opens one menu for what you maintain or restyle:
+**Super+M** opens one menu for what you maintain or restyle:
 
 | Entry | What it does |
 |---|---|
@@ -116,36 +113,17 @@ You can also run `~/.config/quickshell/scripts/webapp` or `webapp --remove` from
 | Doctor | runs `wasdjy-doctor` the same way |
 | Install apps | runs `wasdjy-apps`, the optional-apps installer ([install.md](install.md#optional-apps)) |
 | Style › | submenu, below |
-| Layout › | tiling, floating or scrolling as the default for Normal-mode workspaces (not shown in Mac mode) |
+| Layout › | tiling, floating or scrolling as the default for workspaces |
 | Welcome | opens the [first-run wizard](welcome-languages.md) again |
 | Power › | the power menu |
 
 **Right** or **l** opens a submenu, **Left** or **h** goes back to where you were.
 
-![The Style submenu: theme, font, font size, gaps, background, mode, contrast](../screenshots/style-menu.png)
+![The Style submenu: theme, font, font size, gaps, background](../screenshots/style-menu.png)
 
-**Style ›** has: Theme › (Dark / Light), Font ›, Font size ›, Gaps ›, Background ›, Mode ›, Increase contrast, Dock
+**Style ›** has: Theme › (Dark / Light), Font ›, Font size ›, Gaps ›, Background ›, Dock
 auto-hide and Hide bar. Rows with a current value show it on the right; picking a theme, font or gap value applies it
 immediately.
-
-## Mac mode: System popup, Appearance, Spotlight
-
-![Mac mode System popup with memory, CPU temperature, power mode and maintenance entries](../screenshots/mac-system.png)
-
-In Mac mode the same things live where macOS puts them. The bar's **System** popup shows memory and CPU temperature,
-the power mode, then *Software Update…*, *Doctor…*, *Install apps…*, *Welcome…*, *Appearance Settings…* and *Power…*.
-
-![The Appearance window with mode, font, theme grid, wallpaper, menu bar, Dock and accessibility](../screenshots/mac-appearance.png)
-
-**Super+M** opens the **Appearance** window: mode, font, font size, gaps, a Dark/Light theme grid, wallpapers, automatic
-hiding of the menu bar and the Dock, and *Increase Contrast* (Off, Everything, Interface only).
-
-![Spotlight search with applications and documents](../screenshots/mac-spotlight.png)
-
-**Super+Space** opens **Spotlight** instead of the launcher. It searches apps, evaluates math with `qalc` (Enter
-copies the result) and finds files and folders under `~/` with `fd` (up to 6 hits, 6 levels deep; Enter opens them with
-`xdg-open`). This file search exists only in Spotlight; the Normal-mode launcher searches apps only. **Super+Shift+Space**
-still opens the regular launcher, and **Super+Esc** opens the Mac power menu (Lock, Sleep, Log Out, Restart, Shut Down).
 
 ## Notifications
 
@@ -153,8 +131,6 @@ still opens the regular launcher, and **Super+Esc** opens the Mac power menu (Lo
 
 wasdjy-bar is the notification server. Toasts appear top right below the bar for 4 s (low urgency), 6 s (normal) or until
 you close them (critical); hovering pauses the timer.
-
-In Mac mode, **Super+A** opens macshell's own notification center (*Clear All*, *No Notifications*).
 
 ## Volume and brightness OSD, night light
 
@@ -164,8 +140,8 @@ An OSD appears top right whenever the volume, the microphone or the brightness c
 on the bar icon, or the sliders. The volume keys run `wpctl` (5% steps, 100% max); the brightness keys call
 `qs ipc call brightness up|down`. Brightness only shows if the machine has a backlight in `/sys/class/backlight`.
 
-**Night light** talks to `hyprsunset`. In the Normal bar it is in the brightness popup (*Turn on / Turn off*, with
-the temperature); in Mac mode it is *Night Shift* in the Control Center. The schedule is
+**Night light** talks to `hyprsunset`. In the bar it is in the brightness popup (*Turn on / Turn off*, with
+the temperature). The schedule is
 `~/.config/hypr/hyprsunset.conf`; a manual "off" lasts until the schedule's next change. If `hyprsunset` isn't
 running, the popup says so.
 
@@ -183,8 +159,7 @@ battery indicator and get no warnings.
 
 ## Customize
 
-- Launcher logic and menus: `~/.config/quickshell/services/Launcher.qml`; look: `modules/LauncherWindow.qml`. Mac mode:
-  `~/.config/quickshell/macshell/`. These files are overwritten by `wasdjy-update` (the old copy goes to
+- Launcher logic and menus: `~/.config/quickshell/services/Launcher.qml`; look: `modules/LauncherWindow.qml`. These files are overwritten by `wasdjy-update` (the old copy goes to
   `~/.local/state/wasdjy/backup/`); `wasdjy-refresh quickshell` restores the repo version. See [customizing.md](customizing.md).
 - To change what a shortcut opens, add a bind in `~/.config/hypr/config/user.lua` (kept across updates) that runs one of the
   `qs ipc call launcher <mode>` commands above.
