@@ -1,7 +1,7 @@
 # wasdjy
 
 My **Hyprland** desktop for **CachyOS / Arch Linux**: Hyprland with a Lua config, and **Quickshell** for everything else
-(bar, launcher, menus, notifications, OSD, wallpaper, lock screen, and polkit dialog).
+(bar, launcher, panels, notifications, OSD, wallpaper, lock screen and polkit dialog).
 A tiling desktop with scrolling and floating (desktop mode) workspaces on demand, and 17 color themes on top.
 
 Designed by me and implemented with help from [Claude Code](https://claude.com/claude-code).
@@ -22,14 +22,14 @@ Each part has its own tutorial, with screenshots and the commands behind it.
 
 | | |
 |---|---|
-| [![Normal mode, tiling](screenshots/mode-normal-tiling.png)](docs/modes.md) | **[Layouts](docs/modes.md)**<br>Tiling, scrolling or floating workspaces, titlebars and the bar. Super+Alt+D cycles a workspace's layout. |
+| [![Three tiled terminals](screenshots/mode-normal-tiling.png)](docs/modes.md) | **[Layouts](docs/modes.md)**<br>Tiling, scrolling or floating workspaces, with titlebars on floating windows. Super+Alt+D cycles a workspace's layout. |
 | [![The same desktop in four themes](screenshots/themes-collage.png)](docs/themes.md) | **[Themes, fonts and backgrounds](docs/themes.md)**<br>17 themes (6 of them light) recolor Hyprland, Quickshell, terminals, Neovim, GTK and Qt at once. Fonts, gaps and a wallpaper per theme. |
-| [![System menu](screenshots/system-menu.png)](docs/launcher.md) | **[Launcher, menus and notifications](docs/launcher.md)**<br>App launcher, clipboard, emoji, power menu, the system menu, notifications, OSD and lock screen. |
+| [![The volume OSD](screenshots/osd-volume.png)](docs/bar.md) | **[Bar, launcher and shell](docs/bar.md)**<br>App launcher, theme picker, audio, brightness, Wi-Fi, Bluetooth and notification panels, OSD and lock screen. |
 | [![fastfetch with the wasdjy logo](screenshots/terminal-fastfetch.png)](docs/terminal.md) | **[The terminal](docs/terminal.md)**<br>Ghostty, starship, Neovim on mini.nvim, btop and fastfetch with the wasdjy logo, all following the theme. |
-| [![Keybinding cheatsheet](screenshots/launcher-keys.png)](docs/keybindings.md) | **[Keybindings](docs/keybindings.md)**<br>Every shortcut, and the keyd remapping. Super+/ shows the cheatsheet on screen. |
 | [![wasdjy-doctor](screenshots/doctor-terminal.png)](docs/maintenance.md) | **[Updating and troubleshooting](docs/maintenance.md)**<br>`wasdjy-update`, `wasdjy-doctor`, `wasdjy-refresh`, migrations and the fixes for common problems. |
 
-More: **[Customizing](docs/customizing.md)** (what an update keeps and what it overwrites),
+More: **[Keybindings](docs/keybindings.md)** (every shortcut and the keyd remapping),
+**[Customizing](docs/customizing.md)** (what an update keeps and what it overwrites),
 **[Languages](docs/languages.md)** (Spanish is included) and
 **[Development](docs/development.md)** (repository layout, tests and the developer guides).
 
@@ -39,27 +39,21 @@ More: **[Customizing](docs/customizing.md)** (what an update keeps and what it o
 ## What's in it
 
 - **Hyprland 0.57+ with a Lua config**: dwindle tiling, 10 workspaces per monitor, touchpad gestures, gaming rules.
-- **Quickshell** replaces waybar, wofi, swaync, swayosd, hyprpaper, hyprlock and the polkit agent. Laptop or desktop is
-  detected at runtime (battery and brightness only show when the hardware has them).
+- **Quickshell** replaces waybar, wofi, swaync, swayosd, hyprpaper, hyprlock and the polkit agent.
 - A **[per-workspace layout](docs/modes.md)**: tiling, scrolling or desktop mode.
 - **Titlebars** on floating windows with the official `hyprbars` plugin (built locally by `hyprpm`).
-- **[17 color themes](docs/themes.md)**, a monospace font picker, window gaps and per-theme backgrounds.
-- **[Launcher and system menu](docs/launcher.md)**: update, doctor, install optional apps, style, layout and power in one place.
+- **[17 color themes](docs/themes.md)**, monospace fonts, window gaps and per-theme backgrounds.
+- **[Bar and launcher](docs/bar.md)**: apps, themes, audio, brightness, network, Bluetooth, notifications and music.
 - **[Terminal setup](docs/terminal.md)**: Ghostty, bash + starship, Neovim (mini.nvim; LazyVim as `lazyvim`), btop, fastfetch, eza/bat/fzf.
 - **[Maintenance commands](docs/maintenance.md)**: `wasdjy-update`, `wasdjy-doctor`, `wasdjy-refresh`, `wasdjy-apps`.
 - **System extras** (optional, under `system/`): greetd + ReGreet login screen, the "sobrio" Plymouth boot theme, a keyd
   config for a ThinkPad keyboard, automatic time zone, faillock, power saver on battery and lower RAM use.
-- **Web apps**: Proton Mail, Calendar and Drive, WhatsApp and YouTube as Brave app windows, plus "Create webapp" in the launcher.
+- **Web apps**: Proton Mail, Calendar and Drive, WhatsApp and YouTube as Brave app windows.
 
 ## The bar is a separate repo
 
-The bar is [wasdjy-bar](https://github.com/artiimor/wasdjy-bar), not part of this repo. `install.sh` and
-`wasdjy-update` run `bin/wasdjy-bar-sync`, which clones/pulls it in `~/.local/share/wasdjy-bar` and merges its files
-into `~/.config/quickshell` (its `shell.qml` becomes `Bar.qml`), so a single `qs` runs the bar with everything else.
-
-To work on the bar: edit `~/.local/share/wasdjy-bar`, run `wasdjy-bar-sync --no-pull` (Quickshell reloads on save),
-and commit and push in that repo. Keep names in `components/`, `services/` and `modules/` from clashing with the ones
-in `.config/quickshell`.
+The bar is [wasdjy-bar](https://github.com/artiimor/wasdjy-bar). `install.sh` and `wasdjy-update` fetch it and merge it
+into `~/.config/quickshell`, so a single `qs` runs everything. How to work on it: [docs/bar.md](docs/bar.md#working-on-the-bar).
 
 ## Credits and third-party assets
 

@@ -1,46 +1,34 @@
 # Keybindings
 
-**Super+/** shows the cheatsheet on screen (its labels follow your [language](languages.md)).
 Everything here comes from [`binds.lua`](../.config/hypr/config/binds.lua) and
 [`desktopmode.lua`](../.config/hypr/config/desktopmode.lua); gestures from
 [`inputs.lua`](../.config/hypr/config/inputs.lua). Add your own in `~/.config/hypr/config/user.lua`
 ([Customizing](customizing.md)).
 
-**Open it**: Super+/ (or "Keybinding cheatsheet" in the launcher). Sections:
-[Apps and menus](#apps-and-menus) · [Windows](#windows) · [Workspaces and monitors](#workspaces-and-monitors) ·
+Sections:
+[Apps and panels](#apps-and-panels) · [Windows](#windows) · [Workspaces and monitors](#workspaces-and-monitors) ·
 [Hardware keys, gestures and mouse](#hardware-keys-gestures-and-mouse) · [Keyboard remapping (keyd)](#keyboard-remapping-keyd)
 
 "Super" is whatever key Hyprland receives as Super. With the bundled keyd config it's the physical
 left **Alt** key ([below](#keyboard-remapping-keyd)).
 
-## Apps and menus
+## Apps and panels
 
 | Keys | Action |
 |---|---|
-| Super+Space | App launcher |
-| Super+Alt+Space | Quickshell app launcher; the app opens in a floating window |
+| Super+Space | [App launcher](bar.md#app-launcher) |
+| Super+T | Theme picker |
 | Super+Enter | Terminal (Ghostty) |
-| Super+F | File manager (Dolphin) |
+| Super+F | File manager (yazi in Ghostty) |
 | Super+Ctrl+T | Text editor (GNOME Text Editor) |
 | Super+Shift+C / XF86Calculator | Calculator (GNOME Calculator) |
 | Ctrl+Shift+Esc | System monitor (btop in a terminal) |
-| Super+M | System menu: Update, Doctor, Install apps, Style ›, Layout ›, Power › |
-| Super+Esc | Power menu |
-| Super+B | Show / hide the top bar |
-| Super+Ctrl+V | Clipboard history |
-| Super+. | Emoji picker |
-| Super+T | Color theme and font menu |
-| Super+Ctrl+B | Background picker |
 | Super+Ctrl+Shift+B | Next background |
-| Super+/ | Keybinding cheatsheet |
-| Super+Shift+P | Screenshot of a region, saved in `Pictures/Screenshots` and copied (click the notification to open it) |
+| Super+Shift+P | Screenshot of a region, saved in `Pictures/Screenshots` and copied |
 | Super+Ctrl+L | Lock screen |
 
-The default apps are set in `~/.config/hypr/config/variables.lua`.
-
-Inside the launcher and its menus: type to search, ↑/↓ (or Tab / Shift+Tab, Ctrl+J / Ctrl+K) to move, Enter to
-open, Esc to close. In menus without a search box (system menu, Style) h/j/k/l work as arrows: → / l opens a
-submenu, ← / h goes back. In menus with tabs (Super+T), ←/→ and Tab switch tabs.
+The default apps are set in `~/.config/hypr/config/variables.lua`. What has no shortcut is listed in
+[bar.md](bar.md#without-a-menu-from-a-terminal).
 
 ## Windows
 
@@ -84,7 +72,7 @@ on another monitor is brought to the current one. Number keys are bound by keyco
 |---|---|
 | Volume up / down / mute, mic mute | `wpctl` (volume capped at 100%, OSD shown by Quickshell); also on the lock screen |
 | Play / pause / next / previous | `playerctl` |
-| Brightness up / down | Quickshell brightness service (with OSD; first device in `/sys/class/backlight`, does nothing on desktops without one) |
+| Brightness up / down | Quickshell brightness service (with OSD; the panel in `/sys/class/backlight`, does nothing on desktops without one) |
 | 4-finger horizontal swipe | Switch workspace |
 | 3-finger swipe down | Close window |
 | 3-finger swipe up | Fullscreen |
@@ -92,10 +80,6 @@ on another monitor is brought to the current one. Number keys are bound by keyco
 
 In desktop mode, clicking a window raises it and double-clicking the
 titlebar toggles maximize ([details](modes.md#desktop-mode-titlebars)).
-
-Mouse in the bar: clicking the volume icon opens pavucontrol (right click mutes, wheel changes volume), the network icon
-opens the Wi-Fi menu, the Bluetooth icon opens `bzmenu`, the battery percentage opens the power profile menu, and the
-⏻ button next to the workspaces opens the power menu.
 
 The screen dims after 2.5 minutes idle, locks after 5, turns off after 5.5 and suspends after 15
 (`hypr/hypridle.conf`).

@@ -85,7 +85,7 @@ Los ficheros de estado de `~/.local/state/` son el canal entre scripts (`wasdjy-
 
 ## 5. Variables y apps (`config/variables.lua`)
 
-Globales: `TERMINAL = "ghostty"`, `FILE_MANAGER = "dolphin"`, `EDITOR`, `CALCULATOR`, `NUM_WPM = 10` (workspaces por monitor), `MONITOR1`/`PRIMARY_MONITOR`, y `UWSM` (`true` si la sesión es "Hyprland (uwsm-managed)").
+Globales: `TERMINAL = "ghostty"`, `FILE_MANAGER` (yazi en Ghostty), `EDITOR`, `CALCULATOR`, `NUM_WPM = 10` (workspaces por monitor), `MONITOR1`/`PRIMARY_MONITOR`, y `UWSM` (`true` si la sesión es "Hyprland (uwsm-managed)").
 
 Las apps se lanzan con el prefijo `uwsm-app -- ` para que cada una viva en su propio scope de systemd.
 
@@ -93,7 +93,7 @@ Las apps se lanzan con el prefijo `uwsm-app -- ` para que cada una viva en su pr
 
 ## 6. Atajos (`config/binds.lua`)
 
-Modificador principal: **Super**. Se enumeran con descripción (`{ description = "…" }`), y esa descripción es la que muestra la chuleta (Super+/).
+Modificador principal: **Super**. Se enumeran con descripción (`{ description = "…" }`), que sale en `hyprctl binds`.
 
 **Detalles que conviene saber:**
 
@@ -110,6 +110,7 @@ Modificador principal: **Super**. Se enumeran con descripción (`{ description =
 |---|---|
 | Super+Return | Terminal |
 | Super+Space | Lanzador |
+| Super+T | Tema |
 | Super+W | Cerrar ventana |
 | Super+D | Flotante / tiling |
 | Super+Alt+D | Ciclo de layout del workspace: tiling → flotante → scrolling |
@@ -118,16 +119,13 @@ Modificador principal: **Super**. Se enumeran con descripción (`{ description =
 | Super+Tab | Cambiar de monitor |
 | Super+S / Shift+S | Scratchpad / enviar a él |
 | Super+Shift+M | Maximizar |
-| Super+T / Shift+T | Tema / Configuración |
-| Super+Esc | Menú de apagado |
 | Super+Ctrl+L | Bloquear |
 | Super+Shift+P | Captura de zona |
-| Super+B | Mostrar/ocultar barra  |
 | Super+C / V / X | Copiar / pegar / cortar universal (envía Ctrl+Insert, Shift+Insert, Ctrl+X) |
 
 Teclas multimedia, volumen (`wpctl`) y brillo (`qs ipc call brightness`) usan `locked = true` (funcionan con pantalla bloqueada).
 
-**Teclado físico:** `keyd.lua` y `/etc/keyd/thinkpad.conf` intercambian Alt/Super en el ThinkPad. Si un atajo con Super no llega, es keyd (ver memoria "keyd remap"): hay que mapearlo explícitamente en `config/keyd.lua`.
+**Teclado físico:** `keyd.lua` y `/etc/keyd/thinkpad.conf` intercambian Alt/Super en el ThinkPad. Si un atajo con Super no llega, es keyd: hay que mapearlo explícitamente en `config/keyd.lua`.
 
 ---
 
@@ -139,7 +137,7 @@ El fichero más largo y el que más cosas hace.
 
 Cada workspace es `tiling` (dwindle), `floating` o `scrolling`.
 
-- Los numerados usan el layout base elegido en el menú (`DesktopSetDefaultLayout(nombre)`; por defecto tiling). Los que tienen nombre (p. ej. `gaming`) son tiling.
+- Los numerados usan el layout base (`DesktopSetDefaultLayout(nombre)`, p. ej. con `hyprctl dispatch`; por defecto tiling). Los que tienen nombre (p. ej. `gaming`) son tiling.
 - Solo se guardan **las excepciones** a la base, una por línea `"<workspace> <layout>"`, en `desktop-workspaces-default`.
 
 ### 7.2 Etiqueta `desktop`
@@ -160,7 +158,7 @@ Las ventanas que *nosotros* hacemos flotar llevan la etiqueta `desktop`. Así, a
 
 ### 7.6 Carga de hyprbars
 
-Al final del fichero: se carga el plugin y se configuran barra y botones. Todo eso está explicado en `GUIA-HYPRBARS.md`.
+El plugin lo carga `autostart.lua` (`hyprpm reload`); al final de este fichero se configuran barra y botones. Todo eso está explicado en `GUIA-HYPRBARS.md`.
 
 ---
 
@@ -204,7 +202,7 @@ API: `hl.window_rule({ match = {…}, <efecto> = … })`. Los criterios `class`,
 ## 11. Entorno y arranque
 
 - **`environment.lua`:** lee las líneas `export K=V` de `~/.config/uwsm/env`, `env.d/gpu` (lo genera `install.sh` según la GPU) y `env.d/locale` (opcional, a mano). Así la sesión sin uwsm queda igual que con uwsm. Expande `$HOME`, `$PATH` y elimina entradas repetidas de `PATH` en cada recarga.
-- **`autostart.lua`** (evento `hyprland.start`): `qs` (barra, fondo, lanzador, OSD, bloqueo, polkit), `hypridle`, `hyprsunset`, y el historial del portapapeles (`wl-paste … | cliphist store`). Con uwsm no ejecuta `dbus-update-activation-environment`.
+- **`autostart.lua`** (evento `hyprland.start`): `qs` (barra, fondo, lanzador, OSD, bloqueo, polkit), `hypridle`, `hyprsunset`, `hyprpm reload` (barras de título), `bt-agent` (emparejado Bluetooth), y el historial del portapapeles (`wl-paste … | cliphist store`). Con uwsm no ejecuta `dbus-update-activation-environment`.
 
 ---
 
@@ -244,7 +242,7 @@ hyprctl activewindow                 # datos de la ventana enfocada (para escrib
 hyprctl configerrors                 # errores de la config
 ```
 
-Desde un script o QML, los dispatchers van con `hl.dsp.*` (`Hypr.dispatch("hl.dsp.…")` en Quickshell), no con la sintaxis antigua `hyprctl dispatch workspace 2`.
+Desde un script o QML, los dispatchers van con `hl.dsp.*`, no con la sintaxis antigua `hyprctl dispatch workspace 2`.
 
 ---
 

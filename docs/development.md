@@ -8,7 +8,7 @@ How the repo is laid out and how it's tested. Rules for working on it (and for A
 wasdjy/                           (~/.local/share/wasdjy)
 ├── install.sh                    installer (see docs/install.md)
 ├── bin/                          wasdjy-theme, wasdjy-config, wasdjy-background, wasdjy-font, wasdjy-gaps,
-│                                 wasdjy-update, wasdjy-migrate, wasdjy-doctor, wasdjy-refresh, wasdjy-apps (in the PATH)
+│                                 wasdjy-screenshot, wasdjy-bar-sync, wasdjy-update, wasdjy-migrate, wasdjy-doctor, wasdjy-refresh, wasdjy-apps (in the PATH)
 ├── lib/                          themelib.py (shared by bin/) and its i18n/; wasdjy.sh (shared by the bash scripts:
 │                                 messages, KEEP, copy_tree, fix_home, aur_install, repo_setup); packages.sh (package lists)
 ├── pkg/                          the wasdjy pacman repo: PKGBUILDs (built by CI) and its key wasdjy.gpg
@@ -46,7 +46,7 @@ wasdjy/                           (~/.local/share/wasdjy)
 │   ├── etc/udev/rules.d/         power saver profile on battery, balanced on AC
 │   └── usr/share/                greeter background, Plymouth "sobrio" theme (packaged as wasdjy-plymouth)
 ├── docs/                         the manuals linked from the README: install, keybindings, customizing, modes, themes,
-│                                 launcher, terminal, languages, maintenance, development
+│                                 bar, terminal, languages, maintenance, development
 ├── tests/                        pytest tests + run.sh (linters); CI in .github/workflows/ci.yml
 └── screenshots/                  the images in the README
 ```
@@ -57,13 +57,13 @@ Longer notes on how each part works, written in Spanish:
 
 - [`.config/hypr/GUIA.md`](../.config/hypr/GUIA.md): the Hyprland config modules.
 - [`.config/hypr/GUIA-HYPRBARS.md`](../.config/hypr/GUIA-HYPRBARS.md): the hyprbars plugin.
-- [`.config/quickshell/GUIA.md`](../.config/quickshell/GUIA.md): the Quickshell shell .
+- [`.config/quickshell/GUIA.md`](../.config/quickshell/GUIA.md): the Quickshell shell.
 
 ## Runtime state
 
-Not in the repo; it lives in `~/.local/state/`: `desktop-workspaces`, `desktop-scrolling`,
-`desktop-workspaces-default`, `theme-backgrounds`, `font`, `font-size`, `gaps`, and
-`wasdjy/` (`migrations` applied and `backup/<date>` of every install, update or refresh).
+Not in the repo; it lives in `~/.local/state/`: `desktop-workspaces-default`,
+`desktop-layout-default`, `theme-backgrounds`, `font`, `font-size`, `gaps`, and
+`wasdjy/` (`migrations` applied, `bar-files` synced from wasdjy-bar and `backup/<date>` of every install, update or refresh).
 
 ## Tests
 

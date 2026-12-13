@@ -1,16 +1,15 @@
 # Layouts: tiling, scrolling, desktop mode
 
-Every workspace has its own **layout**. The desktop is a plain Quickshell bar and launcher, with tiling by default.
+Every workspace has its own **layout**. Tiling is the default.
 
 - [Layouts per workspace](#layouts-per-workspace)
 - [Desktop mode: titlebars](#desktop-mode-titlebars)
-- [The bar](#the-bar)
 - [Light and dark](#light-and-dark)
 - [Customize](#customize)
 - [Related](#related)
 - [If something doesn't work](#if-something-doesnt-work)
 
-![Three tiled terminals and the top bar](../screenshots/mode-normal-tiling.png)
+![Three tiled terminals](../screenshots/mode-normal-tiling.png)
 
 ## Layouts per workspace
 
@@ -22,13 +21,17 @@ Every workspace has its own layout:
 
 **Super+Alt+D** cycles the current workspace: tiling → floating → scrolling → tiling.
 
-![Layout menu: Tiling, Floating, Scrolling](../screenshots/layout-menu.png)
+To set the layout of every workspace at once (this drops the per-workspace exceptions):
 
-**Super+M › Layout** sets the layout for every workspace at once (and drops any per-workspace exceptions). The choice is saved in `~/.local/state/desktop-layout-default`; tiling if missing. Named workspaces (such as `gaming`) always start tiling.
+```sh
+hyprctl dispatch "DesktopSetDefaultLayout('scrolling')"   # tiling, floating or scrolling
+```
+
+The choice is saved in `~/.local/state/desktop-layout-default`; tiling if missing. Named workspaces (such as `gaming`) always start tiling.
 
 Per-workspace exceptions are saved in `~/.local/state/desktop-workspaces-default`.
 
-The bar shows each workspace's layout: floating workspaces have their number inside a box, and an icon after the workspaces shows the active one's layout. Moving a window to a tiling or scrolling workspace puts it back into tiling (windows that float because of a window rule stay floating).
+Moving a window to a tiling or scrolling workspace puts it back into tiling (windows that float because of a window rule stay floating).
 
 ## Desktop mode: titlebars
 
@@ -40,22 +43,6 @@ Desktop mode is a floating workspace.
 
 The titlebars need the official `hyprbars` plugin, built on your machine by `hyprpm` for the installed Hyprland version (`wasdjy-update` rebuilds it after an upgrade). Without the plugin everything else still works, just without titlebars.
 
-## The bar
-
-Quickshell bar. Double-click an empty spot to give it a solid background. **Super+B** shows or hides it.
-
-![Bar, left: workspaces, layout icon, power button, media](../screenshots/bar-normal-left.png)
-
-- Left: workspaces 1-10 (click to go, wheel to move), the layout icon, the power button and the media player.
-
-![Bar, center: clock](../screenshots/bar-normal-center.png)
-
-- Center: clock and date. Hover for the calendar; scroll to change month.
-
-![Bar, right: tray and status](../screenshots/bar-normal-right.png)
-
-- Right: the app tray and the status island (network, Bluetooth, notifications and battery if you have one). Hover it to slide out the drawer: caffeine, audio and brightness.
-
 ## Light and dark
 
 Light or dark is decided by the **color theme** (`"light": true` in its `theme.json`). A light theme makes GTK light (`adw-gtk3` + `prefer-light`, with the theme's `gtk.css`) and uses Papirus-Light icons; everything else already follows the theme's colors. `wasdjy-theme` does it when you change themes (it calls `wasdjy-config`, which you can also run by hand to re-apply it). See [themes.md](themes.md) for choosing themes.
@@ -63,12 +50,12 @@ Light or dark is decided by the **color theme** (`"light": true` in its `theme.j
 ## Customize
 
 - Layouts are state files in `~/.local/state/` (named above); they are not overwritten by updates.
-- Your own Hyprland changes (window rules, binds, bar tweaks) go in `~/.config/hypr/config/user.lua`. Edits to `desktopmode.lua` or the Quickshell files are overwritten by `wasdjy-update`. See [customizing.md](customizing.md#your-own-files-user).
+- Your own Hyprland changes (window rules, binds, titlebar tweaks) go in `~/.config/hypr/config/user.lua`. Edits to `desktopmode.lua` or the Quickshell files are overwritten by `wasdjy-update`. See [customizing.md](customizing.md#your-own-files-user).
 - Code: [`desktopmode.lua`](../.config/hypr/config/desktopmode.lua), [`bin/wasdjy-config`](../bin/wasdjy-config).
 
 ## Related
 
-[themes.md](themes.md) · [launcher.md](launcher.md) · [keybindings.md](keybindings.md) · [customizing.md](customizing.md) · [maintenance.md](maintenance.md)
+[themes.md](themes.md) · [bar.md](bar.md) · [keybindings.md](keybindings.md) · [customizing.md](customizing.md) · [maintenance.md](maintenance.md)
 
 ## If something doesn't work
 

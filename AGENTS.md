@@ -11,8 +11,8 @@ Piezas principales:
 | Ruta | Qué es |
 |---|---|
 | `.config/hypr/` | Hyprland con config en **Lua** (`hyprland.lua` + `config/*.lua`) |
-| `.config/quickshell/` | Barra, lanzador, notificaciones y bloqueo (QML). `Theme.qml` es el singleton de estilo |
-| `bin/` | Scripts `wasdjy-theme`, `wasdjy-config`, `wasdjy-background`, `wasdjy-font` (fuente y tamaño de la terminal), `wasdjy-gaps` (huecos entre ventanas) (Python) y `wasdjy-screenshot` (captura de una zona, Super+Shift+P), `wasdjy-update`, `wasdjy-migrate`, `wasdjy-doctor` (comprueba la instalación y ofrece arreglar paquetes, servicios, migraciones y Quickshell; `--yes` sin preguntar), `wasdjy-refresh` (restaura una app de `~/.config`), `wasdjy-apps` (instalador de apps opcionales con fzf; su lista, en el propio script) (bash), en el `PATH` |
+| `.config/quickshell/` | Fondo, OSD, bloqueo, polkit y avisos (QML). `Theme.qml` es el singleton de estilo. La barra, el lanzador y las notificaciones son del repo `wasdjy-bar` (ver *Quickshell*) |
+| `bin/` | Scripts `wasdjy-theme`, `wasdjy-config`, `wasdjy-background`, `wasdjy-font` (fuente y tamaño de la terminal), `wasdjy-gaps` (huecos entre ventanas) (Python) y `wasdjy-screenshot` (captura de una zona, Super+Shift+P), `wasdjy-update`, `wasdjy-migrate`, `wasdjy-bar-sync` (instala la barra), `wasdjy-doctor` (comprueba la instalación y ofrece arreglar paquetes, servicios, migraciones y Quickshell; `--yes` sin preguntar), `wasdjy-refresh` (restaura una app de `~/.config`), `wasdjy-apps` (instalador de apps opcionales con fzf; su lista, en el propio script) (bash), en el `PATH` |
 | `lib/` | `themelib.py` (librería común de `bin/`) y sus traducciones `i18n/`; `wasdjy.sh` (`t`, `tl`, `ask`, `step`…, `KEEP`, `copy_tree`, `fix_home`, `aur_install`, `repo_setup` de los scripts bash); `packages.sh` (listas de paquetes de `install.sh`, `wasdjy-doctor` y el metapaquete) |
 | `pkg/` | Repo pacman propio `[wasdjy]`: PKGBUILDs que compila la CI (`.github/workflows/packages.yml`) y su clave `wasdjy.gpg` |
 | `migrations/` | Migraciones: scripts que se ejecutan una vez por máquina (ver su `README.md`) |
@@ -69,7 +69,7 @@ Piezas principales:
   `__pycache__`.
 
 ### Actualizar y migraciones
-- `wasdjy-update` (también en el lanzador): `git pull --ff-only` del repo, muestra el `git log`, ofrece
+- `wasdjy-update` (también en el lanzador de apps): `git pull --ff-only` del repo, muestra el `git log`, ofrece
   `sudo pacman -Syu` (sin snapshot propio: snap-pac ya hace uno) y, si el repo cambió o queda una migración pendiente (`wasdjy-migrate --pending`: falló la vez anterior), `install.sh --update`
   (solo pasos 3 y 4, sin preguntar ni `sudo -v`). El paso 4 ya recarga Hyprland y Quickshell.
   Su cuerpo va en `main()`: el pull puede reescribir el propio script mientras bash lo lee.
@@ -87,9 +87,10 @@ Piezas principales:
 ### Quickshell
 - `shell.qml` es la raíz; `Theme.qml` es el singleton con colores
   y helpers (`withAlpha`). Los módulos usan `import qs`.
-- Datos compartidos en `services/` (SinkAudio, Battery, Brightness…).
-- Menú de sistema: modo `menu` de `services/Launcher.qml` (Update, Doctor, Install apps, Style, Layout, Power; Super+M y botón ⏻ de
-  `modules/Status.qml`).
+- **La barra es otro repo** (`wasdjy-bar`): `bin/wasdjy-bar-sync` lo clona en `~/.local/share/wasdjy-bar` y copia
+  sus archivos en `~/.config/quickshell` (`shell.qml` → `Bar.qml`). Lo suyo se cambia en el clon, no aquí.
+  Los nombres de `components/`, `services/` y `modules/` no pueden chocar entre los dos repos.
+- Datos compartidos en `services/` (SinkAudio, Battery, Brightness, Idle, Lock).
 - Recarga sola al guardar. Se avisa con `qs ipc call theme reload`.
 - Añadir un `component X:` en línea a un archivo ya cargado rompe la recarga en caliente
   ("X is not a type") hasta reiniciar qs: mejor un archivo aparte.
@@ -105,9 +106,9 @@ Piezas principales:
 ### Idiomas
 - Los textos visibles se escriben en inglés y se traducen con `i18n/<idioma>.json` (JSON plano
   inglés → traducción, marcadores `%1`, `%2`…). Idioma: LC_ALL > LC_MESSAGES > LANG.
-- Quickshell: `I18n.tr()` en `I18n.qml` (con su `i18n/`).
+- Quickshell (solo lo de este repo; la barra no se traduce): `I18n.tr()` en `I18n.qml` (con su `i18n/`).
   Scripts: `tr()` de `themelib.py` y, en bash, `themelib.py tr "Text %1" arg` (`lib/i18n/`; `t`, y `tl` para varios textos de una vez).
-  Las descripciones de los binds van en inglés y las traduce el Launcher.
+  Las descripciones de los binds van en inglés.
 - Fechas: nombres y formato de `Qt.locale()` (LC_TIME); `I18n.dateFormat()` saca el formato sin año del del locale.
 - No se traduce lo que lee otro programa (títulos de ventana de las reglas, claves de `--list`, `class` del JSON).
 

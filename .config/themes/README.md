@@ -9,16 +9,16 @@ Every folder with a `theme.json` is a theme. `current` is a link to the active o
 ## Creating a new one
 
 1. Copy a folder: `cp -r basalt my-theme`
-2. Change `name` (what the menu shows) and the colors in `theme.json`
+2. Change `name` (what the picker shows) and the colors in `theme.json`
 3. Pick it with Super+T
 
 ## What each part of theme.json is for
 
 | Section | What for | Programs |
 |---|---|---|
-| `ui` | Bar, launcher, notifications, OSD, lock screen | Quickshell, hyprlock |
-| `ui.launcherBg` / `ui.launcherSel` | Launcher background and its selected row | Quickshell |
-| `ui.border` | Thin border of the islands (used at 25 %) | Quickshell |
+| `ui` | Bar, panels, OSD, lock screen | Quickshell, hyprlock |
+| `ui.launcherBg` / `ui.launcherSel` | Background of the launcher, panels and theme cards, and their selected or hovered row | Quickshell |
+| `ui.border` | Thin border (used at 25 % in the OSD and dialogs) | Quickshell |
 | `hypr.border` | Gradient of the active window border (2 or more colors) | Hyprland |
 | `hypr.inactive` | Border of inactive windows, accepts transparency `#rrggbbaa` | Hyprland |
 | `hypr.group` | Border of window groups | Hyprland |
@@ -40,17 +40,15 @@ screen keeps the night Pepe.
 ## Backgrounds
 
 As in Omarchy, each theme can bring its backgrounds in `<theme>/backgrounds/`
-(jpg, png, webp...). **Super+Ctrl+B** shows them with thumbnails (plus the usual
-Pepes) and **Super+Ctrl+Shift+B** moves to the next one. The "＋ Add wallpapers…" entry
-opens that folder in Dolphin to drag images into. One is remembered per theme;
-with none chosen, the first (the Pepes if the theme has none). Also from the terminal
-with `wasdjy-background` (see the script).
+(jpg, png, webp...). `wasdjy-background` lists them (plus the usual Pepes),
+**Super+Ctrl+Shift+B** moves to the next one and `wasdjy-background --add` opens the
+folder to drop images into. One is remembered per theme;
+with none chosen, the first (the Pepes if the theme has none).
 
 ## Font
 
 The monospace font is separate from the theme: it isn't in `theme.json` and doesn't
-change when switching themes or with `--reapply`. Pick it in the **Font** tab of Super+T
-(each row written in its font) or with `wasdjy-font "<family>"` (`wasdjy-font` alone
+change when switching themes or with `--reapply`. Pick it with `wasdjy-font "<family>"` (`wasdjy-font` alone
 lists the installed monospace Nerd Fonts, one per family). It's saved in
 `~/.local/state/font` and wasdjy-font writes `ghostty/font.ghostty` and
 `hypr/font.conf` (hyprbars, with the "Propo" variant if it exists). With
@@ -71,13 +69,9 @@ from the buttons); dark themes are unchanged. Open Neovims get
 `background=light|dark` along with the colorscheme, and the lock screen
 (Quickshell and hyprlock) makes the text, clock included, almost white over the night background.
 
-In the theme menu (Super+T) each row shows its palette (terminal background and
-text, accent and 6 colors) and a sun or a moon for light or dark. The
-themes are in two tabs, **Dark** and **Light** (the third, **Font**, is
-wasdjy-font's); it opens on the active theme's tab,
-with it selected. Switch tabs with a click, Tab / Shift+Tab or ←/→. Each tab has its own search
-(typing filters; going back to a tab keeps what you typed in it), and in Font
-fonts are also found by their original name (e.g. "Cascadia" → CaskaydiaCove).
+In the theme picker (Super+T) each card shows the theme's background image, name
+and colors; click one to apply it. The list is read when `qs` starts, so restart
+it to see a new theme.
 
 ## Neovim
 
@@ -102,7 +96,7 @@ black in light themes and white in dark ones, unless `nvimColors.ui.linenr` says
 2 px borders, 4 px corners, opaque windows with the default shadow; hyprbars in the theme color
 with wasdjy-font's font (JetBrains Mono), 28 px; Papirus-Dark icons (Papirus-Light with a light
 theme) with folders in the theme's color; Qt (qt6ct) with Fusion and the theme colors
-(`current.conf`). Workspaces take the layout chosen in the menu (tiling by default);
+(`current.conf`). Workspaces are tiling by default;
 Super+Alt+D cycles one: tiling, floating, scrolling.
 
 A light theme sets GTK `adw-gtk3` + `prefer-light` (with the theme's `gtk.css`) and

@@ -21,7 +21,7 @@ When it finishes, reboot and pick the **Hyprland (uwsm-managed)** session. The r
 session) and `~/.profile` (TTY/ssh). Cloned somewhere else, the installer links `~/.local/share/wasdjy` to your clone.
 
 After installing, log in: the desktop follows your system [language](languages.md),
-Super+/ shows the [keybindings](keybindings.md) and [`wasdjy-update`](maintenance.md#updating) keeps it up to date.
+the shortcuts are in [keybindings.md](keybindings.md) and [`wasdjy-update`](maintenance.md#updating) keeps it up to date.
 
 ```sh
 ~/.local/share/wasdjy/install.sh            # asks before each step (Enter = yes)
@@ -76,8 +76,7 @@ Plymouth, keyd), `WASDJY` (served by the wasdjy repo: our own packages and prebu
 
 ### Optional apps
 
-None of these comes with the desktop. *Install apps* in the system menu or
-`wasdjy-apps` in a terminal: pick a section, then *All* or mark some with Space / Tab, and Enter installs them. Esc goes back.
+None of these comes with the desktop. `wasdjy-apps` in a terminal: pick a section, then *All* or mark some with Space / Tab, and Enter installs them. Esc goes back.
 
 | Section | Apps |
 |---|---|

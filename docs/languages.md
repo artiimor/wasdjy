@@ -2,14 +2,14 @@
 
 The whole desktop is translated at runtime from your system language.
 
-- [Languages](#languages)
+- [How it works](#languages)
 - [Add a language](#add-a-language)
 - [Related](#related)
 - [If something doesn't work](#if-something-doesnt-work)
 
 ## Languages
 
-Everything is written in English and translated at runtime: the Quickshell bar, launcher and menus, the `wasdjy-*` scripts, `webapp`, and `install.sh`. Included for now: English and Spanish (`es`).
+Everything is written in English and translated at runtime: the lock screen, polkit dialog and battery warnings, the `wasdjy-*` scripts, `webapp`, and `install.sh`. The bar itself (wasdjy-bar) is in English only. Included for now: English and Spanish (`es`).
 
 How the language is chosen:
 
@@ -27,7 +27,7 @@ Copy the two `es.json` files to `<language>.json` (for example `fr.json`) and tr
 
 | Folder | Covers |
 |---|---|
-| `.config/quickshell/i18n/` | Bar, launcher, menus, notifications, lock screen |
+| `.config/quickshell/i18n/` | Lock screen, polkit dialog, battery warnings |
 | `lib/i18n/` | `wasdjy-*` scripts, `webapp`, `install.sh`, login screen clock format |
 
 Then make sure the locale exists (`locale -a`), run `wasdjy-update`, and select it as above. The repo has tests for the translations in `tests/test_i18n.py` (see [development](development.md)).

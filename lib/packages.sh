@@ -16,7 +16,7 @@ DESKTOP=(
 )
 # Terminal, shell and Neovim
 TERMINAL=(
-	ghostty starship btop fastfetch bash-completion fzf eza bat
+	ghostty starship btop fastfetch bash-completion fzf eza bat yazi
 	neovim lazygit ripgrep tree-sitter-cli nodejs npm micro
 	python python-defusedxml git base-devel rsync
 )

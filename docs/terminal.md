@@ -29,7 +29,7 @@ Config: `~/.config/ghostty/config.ghostty`. What it sets:
 - **Alt+H** / **Alt+L**: previous / next tab (Tab and Ctrl are left to Neovim).
 - **Shift+Insert** pastes the clipboard (Super+V sends it), and closing a window never asks for confirmation.
 - The tab bar uses the theme's background and text (`window-theme = ghostty`).
-- The font and size come from `~/.config/ghostty/font.ghostty`, written by `wasdjy-font` (**Super+T**, Font tab). Without a chosen font, Ghostty's default is used.
+- The font and size come from `~/.config/ghostty/font.ghostty`, written by `wasdjy-font`. Without a chosen font, Ghostty's default is used.
 
 ## Shell: bash, starship, eza, bat, fzf
 
@@ -149,7 +149,7 @@ Everything else (`.bashrc`, `starship.toml`, `btop.conf`, `fastfetch/`, `nvim/in
 
 ## If something doesn't work
 
-- **No icons in the prompt or `ll`**: pick a Nerd Font with **Super+T**, Font tab (`wasdjy-font`).
+- **No icons in the prompt or `ll`**: pick a Nerd Font with `wasdjy-font`.
 - **btop keeps the old colors**: close and reopen it.
 - **Neovim colors look wrong after a theme change**: focus another window and back, or restart `nvim`.
 - **`lazyvim` or `nvim` can't find a language server**: install it on the system (for example `clangd`, `lua-language-server`).

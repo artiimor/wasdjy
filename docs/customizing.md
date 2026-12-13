@@ -45,7 +45,7 @@ hl.config({ general = { gaps_out = 8 } }) -- wins over wasdjy-gaps
 ```
 
 **`~/.config/ghostty/user.ghostty`**: Ghostty, loaded after `config.ghostty`. The font itself is chosen with
-`wasdjy-font` (Super+T, Font), its size with `wasdjy-font --size` and the colors come from the theme. What you set
+`wasdjy-font`, its size with `wasdjy-font --size` and the colors come from the theme. What you set
 here wins, e.g. a `font-size` line replaces the chosen size:
 
 ```ini

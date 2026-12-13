@@ -1,13 +1,12 @@
 # Themes, fonts and backgrounds
 
-wasdjy has 17 color themes (6 of them light). One command recolors the bar, launcher, window borders, terminal, Neovim, GTK/Qt apps and the wallpaper at once. The monospace font, window gaps and the wallpaper are separate settings that work with any theme.
+wasdjy has 17 color themes (6 of them light). One command recolors the bar, window borders, terminal, Neovim, GTK/Qt apps and the wallpaper at once. The monospace font, window gaps and the wallpaper are separate settings that work with any theme.
 
 ![The same desktop in four different color themes](../screenshots/themes-collage.png)
 
 ## Contents
 
 - [Open it](#open-it)
-- [The theme picker](#the-theme-picker)
 - [The themes](#the-themes)
 - [What a theme changes](#what-a-theme-changes)
 - [Create your own theme](#create-your-own-theme)
@@ -20,31 +19,15 @@ wasdjy has 17 color themes (6 of them light). One command recolors the bar, laun
 
 ## Open it
 
-| What | Keys | Command |
-|---|---|---|
-| Theme picker (Dark / Light / Font tabs) | **Super+T** | `wasdjy-theme <folder>` |
-| Font | Font tab of **Super+T** | `wasdjy-font "<family>"` |
-| Window gaps, background | **Super+M** → Style | `wasdjy-gaps` |
-| Background picker | **Super+Ctrl+B** | `wasdjy-background` |
-| Next background | **Super+Ctrl+Shift+B** | `wasdjy-background --next` |
+| What | How |
+|---|---|
+| Theme picker | **Super+T**, then click a card |
+| Theme | `wasdjy-theme <folder>` (without argument: the list, * = active) |
+| Font and size | `wasdjy-font` |
+| Window gaps | `wasdjy-gaps` |
+| Background | `wasdjy-background`; **Super+Ctrl+Shift+B** moves to the next one |
 
-## The theme picker
-
-Super+T opens the picker on the active theme's tab, with that theme selected. It has three tabs: **Dark**, **Light** and **Font**. Switch tabs by clicking, with Tab / Shift+Tab or with the left/right arrows. Each tab has its own search: just type (it is kept per tab).
-
-![Theme picker, Dark tab](../screenshots/theme-picker-dark.png)
-
-![Theme picker, Light tab](../screenshots/theme-picker-light.png)
-
-Pick a row with Enter or a click and the theme applies at once.
-
-From a terminal:
-
-```sh
-wasdjy-theme              # list themes (* = active)
-wasdjy-theme basalt       # apply a theme (its folder name)
-wasdjy-theme --reapply    # regenerate the current theme after editing its theme.json
-```
+After editing the active theme's `theme.json`: `wasdjy-theme --reapply`.
 
 ## The themes
 
@@ -93,14 +76,14 @@ The login screen (ReGreet, macOS-style dark gray) and Plymouth ("sobrio") are ou
 
 1. Copy a shipped theme: `cp -r ~/.config/themes/basalt ~/.config/themes/my-theme`
 2. In `my-theme/theme.json`, change `name` (what the picker shows) and the colors. Add `"light": true` for a light theme (it decides light or dark GTK, icons and Qt).
-3. Open Super+T and pick it. It shows in the Dark or Light tab according to `light`.
+3. Open Super+T and pick it (the list is read when `qs` starts: restart it if the new theme is missing).
 4. After later edits to the active theme: `wasdjy-theme --reapply`.
 
 `theme.json` sections:
 
 | Section | What for | Programs |
 |---|---|---|
-| `ui` | Bar, launcher, notifications, OSD, lock screen | Quickshell, hyprlock |
+| `ui` | Bar, panels, OSD, lock screen | Quickshell, hyprlock |
 | `hypr` | `border` (gradient of 2+ colors), `inactive` (accepts `#rrggbbaa`), `group` | Hyprland |
 | `term` | Background, text, cursor, selection and the 16 ANSI colors (`colors[0..15]`) | Ghostty, btop, fzf, starship |
 | `gtk` | Windows, header bars, cards and accent | GTK3/GTK4 apps |
@@ -113,7 +96,7 @@ Colors are `#rrggbb`; only `hypr.*` accepts `#rrggbbaa`. Each section is explain
 
 ## Font
 
-The monospace font is separate from the color theme: it isn't in `theme.json` and doesn't change when you switch themes. Pick it in the **Font** tab of Super+T (each row is written in its own font; searching also matches the original name, so "Cascadia" finds CaskaydiaCove) or from a terminal:
+The monospace font is separate from the color theme: it isn't in `theme.json` and doesn't change when you switch themes. Pick it from a terminal:
 
 ```sh
 wasdjy-font                  # list installed Nerd Fonts (* = current)
@@ -121,8 +104,6 @@ wasdjy-font "<family>"       # apply one
 wasdjy-font --sizes          # sizes, as JSON lines
 wasdjy-font --size 11|12|13|14|16
 ```
-
-![Theme picker, Font tab](../screenshots/theme-picker-font.png)
 
 The font applies at once to Ghostty and to the titlebars, and is saved in `~/.local/state/font`. The Quickshell UI (Inter) keeps its own font.
 
@@ -140,8 +121,6 @@ The space between windows: `wasdjy-gaps none|small|large`. With no argument it p
 
 Every theme can ship its own wallpapers in `~/.config/themes/<theme>/backgrounds/` (`jpg`, `jpeg`, `png`, `webp`, `bmp`, `gif`). The default "Pepes" meadow wallpaper (`pepes`) is always appended at the end of the list. It has a night version for dark themes and a day version for light themes (`"light": true`). Every theme ships a Pepes wallpaper in its own colors, which is its default.
 
-![Background picker with thumbnails](../screenshots/backgrounds-picker.png)
-
 ```sh
 wasdjy-background              # list: name, path, 1 if active
 wasdjy-background foo.jpg      # set a background by file name ("pepes" for the default)
@@ -150,7 +129,7 @@ wasdjy-background --path       # path of the active one
 wasdjy-background --add        # create and open the theme's backgrounds/ folder
 ```
 
-**Add wallpapers**: choose **"＋ Add wallpapers…"** at the bottom of the Super+Ctrl+B picker. It creates and opens the current theme's `backgrounds/` folder in the file manager; drop images in. Or copy them there by hand.
+**Add wallpapers**: `wasdjy-background --add` creates and opens the current theme's `backgrounds/` folder; drop images in.
 
 The choice is remembered per theme in `~/.local/state/theme-backgrounds`. With nothing chosen (or if the chosen file is gone), the first one in the list is used.
 
@@ -163,7 +142,7 @@ The choice is remembered per theme in `~/.local/state/theme-backgrounds`. With n
 ## Related
 
 - [Layouts](modes.md): tiling, scrolling and desktop mode; the light/dark choice follows the theme.
-- [Launcher](launcher.md): the Style submenu and system menu.
+- [Bar and launcher](bar.md)
 - [Terminal](terminal.md): Ghostty, Neovim and btop pick up the theme.
 - [Keybindings](keybindings.md)
 - [Customizing](customizing.md)
@@ -174,4 +153,4 @@ The choice is remembered per theme in `~/.local/state/theme-backgrounds`. With n
 - Your theme isn't in the picker: it needs a `theme.json` in its folder.
 - Your edits to `theme.json` aren't visible: run `wasdjy-theme --reapply`.
 - GTK, Qt or btop still show the old colors: they update on their next launch.
-- A font isn't listed: only installed monospace Nerd Fonts are shown.
+- A font isn't listed by `wasdjy-font`: only installed monospace Nerd Fonts are shown.

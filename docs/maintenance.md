@@ -14,8 +14,7 @@ Keeping wasdjy up to date, restoring a broken config and finding out what is wro
 
 ## Updating
 
-**Open it**: run `wasdjy-update` in a terminal, or pick *Update* in the system menu (Super+M) or "Update wasdjy"
-in the launcher.
+**Open it**: run `wasdjy-update` in a terminal, or "Update wasdjy" in the launcher.
 
 ```sh
 wasdjy-update          # asks before pacman -Syu
@@ -31,7 +30,7 @@ It does three things, in order:
    changed.
 3. If the repo changed (or a migration that failed last time is still pending), runs `install.sh --update`: only
    steps 3 and 4 of the [installer](install.md), without asking. That runs the pending [migrations](#migrations),
-   copies the files (keeping [yours](customizing.md)) and re-applies your theme and profile, which reloads Hyprland
+   copies the files (keeping [yours](customizing.md)) and re-applies your theme, which reloads Hyprland
    and Quickshell.
 
 To re-run the full installer instead (answer "no" to the steps you don't need):
@@ -66,7 +65,7 @@ wasdjy-refresh --all hypr      # same, also resetting the machine and user files
 
 It copies `~/.config/<app>` from the repo like the installer does. `monitors.lua`, `variables.lua`, `inputs.lua`,
 `themes/current` and the `user.*` files are kept, unless you pass `--all`. Whatever it overwrites goes to
-`~/.local/state/wasdjy/backup/<date>`. Then it re-applies your theme and profile.
+`~/.local/state/wasdjy/backup/<date>`. Then it re-applies your theme.
 
 ## Re-applying without copying
 
@@ -83,7 +82,7 @@ hyprctl reload             # Hyprland config
 
 ## Checking the install: `wasdjy-doctor`
 
-**Open it**: `wasdjy-doctor` in a terminal, *Doctor* in the system menu (Super+M) or "Check wasdjy" in the launcher.
+**Open it**: `wasdjy-doctor` in a terminal, or "Check wasdjy" in the launcher.
 
 ![wasdjy-doctor listing its checks with green ticks, warnings and failures](../screenshots/doctor-terminal.png)
 
@@ -115,7 +114,7 @@ still fails (warnings don't count), 0 otherwise.
 
 ## Optional apps: `wasdjy-apps`
 
-**Open it**: `wasdjy-apps` in a terminal, *Install apps* in the system menu (Super+M). No app here comes preinstalled.
+**Open it**: `wasdjy-apps` in a terminal. No app here comes preinstalled.
 
 ![wasdjy-apps: an fzf list of sections and then of apps to install](../screenshots/apps-terminal.png)
 
@@ -150,7 +149,7 @@ Start with [`wasdjy-doctor`](#checking-the-install-wasdjy-doctor). If it doesn't
 | Qt apps ignore the theme | They need `QT_QPA_PLATFORMTHEME=qt6ct` (set in `uwsm/env`, read by `environment.lua`); log in through the uwsm session. |
 | Cursor is Adwaita instead of macOS | `wasdjy-cursor` wasn't installed: `sudo pacman -S wasdjy-cursor` and re-run the installer's step 3. |
 | Lock screen closed and the screen is red | `misc.allow_session_lock_restore` is enabled: run `qs ipc call lock lock` from a TTY, or `hyprlock`. |
-| Wi-Fi / Bluetooth menus don't open | Check `networkmanager-dmenu` and `bzmenu` are installed and NetworkManager / bluetooth services are enabled (`wasdjy-doctor`, installer step 6). |
+| Wi-Fi / Bluetooth panels are empty | Check the NetworkManager and bluetooth services are enabled (`wasdjy-doctor`, installer step 6). |
 | Brave still draws its own window buttons | Close Brave and re-run the installer (it only edits Brave's preferences while Brave is closed), or enable "Use system title bar and borders" in `brave://settings/appearance`. |
 
 ## Uninstalling
