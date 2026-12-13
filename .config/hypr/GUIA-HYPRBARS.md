@@ -69,7 +69,7 @@ Se aplican en **orden alfabético** sobre `hyprwm/hyprland-plugins` (etiqueta `v
 | Parche | Qué añade | Quién lo usa |
 |---|---|---|
 | `hyprbars-hover-icon.patch` | `hover_icon` en `add_button`: icono distinto mientras el cursor está sobre el grupo de botones | Nadie (lo usaba el antiguo Modo Mac) |
-| `hyprbars-on-drag-end.patch` | Opciones `on_drag_end` (comando al soltar tras arrastrar por la barra) y `on_drag_start_eval` (Lua **síncrono** antes de coger la ventana) | Snap tipo macOS de `desktopmode.lua` |
+| `hyprbars-on-drag-end.patch` | Opciones para ejecutar algo al empezar y al terminar de arrastrar por la barra | Nadie |
 | `hyprbars-resize-top-edge.patch` | Opción `bar_resize_edge`: la franja superior de la barra, lo que sobresale por encima (`border_size` + `extend_border_grab_area`) y los lados de la barra redimensionan como los demás bordes. Muestra el cursor de redimensionar, ignora otros botones del ratón mientras se redimensiona y limpia el estado si se suelta sobre una capa top/overlay | Redimensionar desde arriba |
 | `hyprbars-square-hover.patch` | Opción `hover_bg_color` en `add_button`: cuadrado detrás del glifo al pasar el ratón | Botones de `desktopmode.lua` |
 
@@ -101,8 +101,6 @@ Instalado ahora: `wasdjy-hyprbars 0.57.2-7` sobre `hyprland 0.57.2-2.1`.
 ```
 Tema y fuente ──► tamaños, colores y botones (desktopmode.lua)
                                      │
-Arrastrar por la barra ──► on_drag_start_eval ──► DesktopUnsnap()
-                       └─► on_drag_end ────────► DesktopSnap()  ──► mitad / maximizar
 Minimizar ──► special:minimized ──► dock de Quickshell
 ```
 
@@ -117,6 +115,5 @@ La altura de la barra (`TITLEBAR`: 28) se usa también para calcular el área ú
 | No hay barras de título | Plugin no cargado: ¿existe `/usr/lib/wasdjy/hyprbars.so`? `hyprctl configerrors`; `pacman -Q wasdjy-hyprbars` |
 | "version mismatch" | Hyprland se actualizó y el paquete aún no: `sudo pacman -Syu` |
 | Botones sin icono | Falta la fuente Nerd Font (`bar_text_font` también se usa para los iconos) |
-| El snap no funciona al arrastrar por la barra | `on_drag_end`/`on_drag_start_eval` ausentes: falta el parche `on-drag-end`; revisa que el paquete se construyó con los 4 |
 | No se puede redimensionar desde arriba | Parche `resize-top-edge` ausente o `bar_resize_edge = 0` |
 | Ventanas de tiling con barra | La regla `float = false → no_bar` no se aplicó: revisa el final de `desktopmode.lua` |

@@ -268,23 +268,6 @@ for _, ws in ipairs(hl.get_workspaces()) do
 	applyLayout(ws)
 end
 
--- macOS-like snap: when releasing a dragged window with the cursor against the edge
---   left/right → half screen   top → maximize (same as the □ button)
--- There is no "drag end" event: with Super the left click is listened to
--- (without consuming it) and the press and release positions are compared; with the title
--- bar hyprbars reports it (on_drag_end option, local plugin patch).
-local EDGE = 4 -- margin in pixels to count as "against the edge"
-local pressedAt
-local snapped = {} -- previous size of half-screen windows, by address
-
--- Active window if it is floating and on a desktop-mode workspace
-local function snapTarget(w)
-	w = w or hl.get_active_window()
-	if w and w.floating and w.workspace and isDesktop(w.workspace.name) then
-		return w
-	end
-end
-
 -- Click on a floating or maximized window (on any workspace) = it is raised.
 -- With follow_mouse = 1 hovering already focuses it but doesn't raise it, and clicking
 -- a window that already has focus doesn't either: hence raising it by hand.
@@ -318,99 +301,11 @@ hl.bind("mouse:272", function()
 	if active then
 		raise(active)
 	end
-	local w = snapTarget(active)
-	pressedAt = w and { x = w.at.x, y = w.at.y } or nil
 end, { non_consuming = true, transparent = true, ignore_mods = true })
-
--- While dragging a desktop-mode window the cursor can't go up into the
--- top bar (reserved area): it is pushed back to its edge. Enabled when the drag
--- starts (DesktopUnsnap) and disabled on release (click or hyprbars' on_drag_end).
--- In case the release is missed, it turns off by itself with no desktop-mode window or after ~30 s.
-local confineTicks = 0
-local confine
-confine = hl.timer(function()
-	confineTicks = confineTicks + 1
-	if confineTicks > 1875 or not snapTarget() then -- 1875 × 16 ms = 30 s
-		confine:set_enabled(false)
-		return
-	end
-	local c, m = hl.get_cursor_pos(), hl.get_monitor_at_cursor()
-	if c and m and c.y < m.y + m.reserved.top then
-		hl.dispatch(hl.dsp.cursor.move({ x = c.x, y = m.y + m.reserved.top }))
-	end
-end, { timeout = 16, type = "repeat" })
-confine:set_enabled(false)
-
--- Global so it can be called with `hyprctl eval 'DesktopSnap()'` from hyprbars
-function DesktopSnap()
-	confine:set_enabled(false) -- end of a drag by the title bar (hyprbars)
-	local w = snapTarget()
-	if not w then
-		return
-	end
-	local c, m = hl.get_cursor_pos(), hl.get_monitor_at_cursor()
-	if not (c and m) then
-		return
-	end
-	local mx, my, mw, mh = usableArea(m)
-
-	local atLeft = c.x <= m.x + EDGE
-	if atLeft or c.x >= m.x + m.width / m.scale - EDGE then
-		snapped[w.address] = snapped[w.address] or { x = w.size.x, y = w.size.y }
-		local half = math.floor(mw / 2)
-		local x = atLeft and mx or mx + mw - half
-		hl.dispatch(hl.dsp.window.resize({ x = half, y = mh, window = w }))
-		hl.dispatch(hl.dsp.window.move({ x = x, y = my, window = w }))
-	elseif c.y <= m.y + m.reserved.top + EDGE then -- dropping on the top bar counts as the edge
-		hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "set", window = w }))
-	elseif w.at.y < my then
-		-- Like the macOS menu bar: the title bar never stays under the top bar
-		hl.dispatch(hl.dsp.window.move({ x = w.at.x, y = my, window = w }))
-	end
-end
-
--- When starting to drag a half-screen window it gets its size back, with the
--- cursor at the same proportion of the bar so it doesn't end up outside it.
--- It must run before Hyprland "grabs" the window: hyprbars calls it
--- synchronously (on_drag_start_eval) and with Super the drag_threshold below gives margin.
-function DesktopUnsnap()
-	local w = snapTarget()
-	if w then
-		confineTicks = 0
-		confine:set_enabled(true)
-	end
-	local old = w and snapped[w.address]
-	local c = hl.get_cursor_pos()
-	if not (old and c) then
-		return
-	end
-	snapped[w.address] = nil
-	-- computed before the resize: Hyprland resizes keeping the centre and w.at changes
-	local x, y = math.floor(c.x - (c.x - w.at.x) * old.x / w.size.x), w.at.y
-	hl.dispatch(hl.dsp.window.resize({ x = old.x, y = old.y, window = w }))
-	hl.dispatch(hl.dsp.window.move({ x = x, y = y, window = w }))
-end
-
-hl.config({ binds = { drag_threshold = 4 } })
-hl.bind("SUPER + mouse:272", DesktopUnsnap, { non_consuming = true, transparent = true })
-
-hl.on("window.close", function(w)
-	snapped[w.address] = nil
-end)
-
-hl.bind("mouse:272", function()
-	local w, from = snapTarget(), pressedAt
-	pressedAt = nil
-	confine:set_enabled(false)
-	if w and from and (w.at.x ~= from.x or w.at.y ~= from.y) then -- a drag, not a click
-		DesktopSnap()
-	end
-end, { release = true, non_consuming = true, transparent = true, ignore_mods = true })
 
 -- Title bar (close, minimize and maximize) on floating windows.
 -- It is the hyprbars plugin from hyprwm/hyprland-plugins with the local patches
--- (hypr/hyprbars-*.patch: on_drag_end and on_drag_start_eval, used by snap,
--- bar_resize_edge to resize from the top edge and hover_bg_color in add_button), packaged as wasdjy-hyprbars and rebuilt by CI for each
+-- (hypr/hyprbars-*.patch: bar_resize_edge to resize from the top edge and hover_bg_color in add_button), packaged as wasdjy-hyprbars and rebuilt by CI for each
 -- Hyprland version: if it says "version mismatch", sudo pacman -Syu.
 -- The package goes first; ~/.local/lib/hyprland is an old build by hand (before the package)
 local HYPRBARS = "/usr/lib/wasdjy/hyprbars.so"
@@ -456,8 +351,6 @@ if hl.plugin.hyprbars then
 				-- (border_size + extend_border_grab_area) resize like the other edges
 				bar_resize_edge = 6,
 				on_double_click = MAXIMIZE,
-				on_drag_end = [[hyprctl eval 'DesktopSnap()']],
-				on_drag_start_eval = "DesktopUnsnap()",
 			},
 		},
 	})

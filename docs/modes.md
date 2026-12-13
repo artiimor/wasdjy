@@ -3,7 +3,7 @@
 Every workspace has its own **layout**. The desktop is a plain Quickshell bar and launcher, with tiling by default.
 
 - [Layouts per workspace](#layouts-per-workspace)
-- [Desktop mode: titlebars, minimize, snapping, dock](#desktop-mode-titlebars-minimize-snapping-dock)
+- [Desktop mode: titlebars, minimize, dock](#desktop-mode-titlebars-minimize-dock)
 - [The bar](#the-bar)
 - [Light and dark](#light-and-dark)
 - [Customize](#customize)
@@ -30,7 +30,7 @@ Per-workspace exceptions are saved in `~/.local/state/desktop-workspaces-default
 
 The bar shows each workspace's layout: floating workspaces have their number inside a box, and an icon after the workspaces shows the active one's layout. Moving a window to a tiling or scrolling workspace puts it back into tiling (windows that float because of a window rule stay floating).
 
-## Desktop mode: titlebars, minimize, snapping, dock
+## Desktop mode: titlebars, minimize, dock
 
 Desktop mode is a floating workspace.
 
@@ -43,7 +43,6 @@ Desktop mode is a floating workspace.
 
   The buttons are on the right: minimize, maximize, close.
 - **Minimize** moves the window to a hidden workspace (`special:minimized`). Restore it from the dock.
-- **Snapping**: drop a window against the left or right screen edge for half the screen, or against the top for maximize. Dragging a half-screen window away restores its size.
 - **The dock**, like macOS's, shows on any desktop-mode workspace: pinned apps, then running apps (a dot below the ones with windows on this workspace), a separator and the minimized windows. Icons grow under the mouse.
 
   - Click a pinned app to launch it.
@@ -52,7 +51,7 @@ Desktop mode is a floating workspace.
   - Right-click an icon for *Keep in Dock* or *Remove from Dock* (saved in `~/.local/state/dock-apps`).
   - It auto-hides (hover the bottom edge). Turn that off with *Dock auto-hide* in the Style menu and it stays shown; windows then leave its space.
 
-The titlebars need the patched `hyprbars` plugin, packaged as `wasdjy-hyprbars` in the [wasdjy repo](install.md#the-wasdjy-repo) and rebuilt for each Hyprland version. The patches add the drag hooks used by snapping, the symbol on hover, resizing from the top edge and the square highlight behind a button. Without the plugin everything else still works, just without titlebars.
+The titlebars need the patched `hyprbars` plugin, packaged as `wasdjy-hyprbars` in the [wasdjy repo](install.md#the-wasdjy-repo) and rebuilt for each Hyprland version. The patches add the symbol on hover, resizing from the top edge and the square highlight behind a button. Without the plugin everything else still works, just without titlebars.
 
 ## The bar
 

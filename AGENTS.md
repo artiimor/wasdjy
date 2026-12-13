@@ -41,7 +41,7 @@ Piezas principales:
 - Un solo modo (no hay perfiles ni Modo Mac). Claro u oscuro lo decide el tema de color (`light` en su `theme.json`);
   `wasdjy-theme` llama a `wasdjy-config`, que escribe GTK, Qt y KDE (iconos Papirus-Dark/Light, estilo Fusion, colores del tema).
   `whitesur-icon-theme` solo queda para el greeter.
-- Disposición por workspace (`config/desktopmode.lua`): tiling, floating (modo escritorio, con snap) o scrolling; Super+Alt+D rota, base con `DesktopSetDefaultLayout(name)`.
+- Disposición por workspace (`config/desktopmode.lua`): tiling, floating (modo escritorio) o scrolling; Super+Alt+D rota, base con `DesktopSetDefaultLayout(name)`.
   `save()` publica las listas `desktop-workspaces` (floating) y `desktop-scrolling` en `~/.local/state` (el resto, tiling); las lee `services/DesktopMode.qml` (`layoutOf(name)`).
 
 ### Huecos y tamaño de fuente
@@ -53,7 +53,7 @@ Piezas principales:
   (en orden alfabético). Lo compila la CI en el paquete `wasdjy-hyprbars` para cada versión de Hyprland.
 - Se instala en `/usr/lib/wasdjy/hyprbars.so`; `desktopmode.lua` lo carga de ahí o, si no está, de
   `~/.local/lib/hyprland/hyprbars.so` (compilación a mano antigua; la migración `20261128-pacman-repo` la borra).
-- Opciones propias de los parches: `on_drag_end`, fondo cuadrado (`hover_bg_color`) al pasar el ratón y `bar_resize_edge`. `hyprbars-hover-icon.patch` (`hover_icon`) ya no lo usa nada (lo usaba el Modo Mac).
+- Opciones propias de los parches: fondo cuadrado (`hover_bg_color`) al pasar el ratón y `bar_resize_edge`. `hyprbars-hover-icon.patch` (`hover_icon`) ya no lo usa nada (lo usaba el Modo Mac).
 - Para cambiar un parche: árbol limpio (`git archive v0.57.0`), aplicar los anteriores, editar,
   regenerar, comprobar que todos aplican y `make -C hyprbars all` sin warnings. Para probarlo, copiar el `.so`
   a una ruta temporal y `hyprctl plugin unload` del cargado + `hyprctl plugin load <ruta>`. Al subir el parche, la CI

@@ -65,7 +65,7 @@ Es solo una lista de `require`. **El orden importa**:
 | 11 | `monitors` | Pantallas |
 | 12 | `windowrules` | Reglas de ventana y de capa |
 | 13 | `workspaces` | Reglas de workspace |
-| 14 | `desktopmode` | Layout por workspace, snap, y **carga hyprbars** |
+| 14 | `desktopmode` | Layout por workspace y **carga hyprbars** |
 | 15 | `user` | Tus cambios, al final para poder pisar lo anterior |
 
 `config/util.lua` no está en la lista: lo importan los demás (`HOME`, `exists()`, `TERMINAL_CLASSES`).
@@ -152,43 +152,19 @@ Las ventanas que *nosotros* hacemos flotar llevan la etiqueta `desktop`. Así, a
 
 `fitOnScreen()` mete la ventana en el área útil del monitor (sin barras reservadas y dejando sitio a la barra de título) cada vez que cambia a flotante. Las ventanas nuevas ocupan el 65 % de la pantalla (`OPEN_SIZE`).
 
-### 7.4 Snap tipo macOS
-
-Al soltar una ventana arrastrada con el cursor en el borde:
-
-| Dónde | Efecto |
-|---|---|
-| Borde izquierdo / derecho | Mitad de pantalla |
-| Borde superior | Maximizar |
-| Barra de título bajo la barra superior | Se recoloca debajo |
-
-Cómo se detecta: no hay evento "fin de arrastre", así que hay dos vías:
-- Con **Super**: se escucha el clic izquierdo sin consumirlo y se compara la posición de pulsar y soltar.
-- Con la **barra de título**: hyprbars llama a `hyprctl eval 'DesktopSnap()'` (opción `on_drag_end`, parche local).
-
-Funciones globales (llamables con `hyprctl eval`):
-
-| Función | Para qué |
-|---|---|
-| `DesktopSnap()` | Aplica el snap al soltar |
-| `DesktopUnsnap()` | Al empezar a arrastrar una ventana en mitad de pantalla, recupera su tamaño anterior |
-| `DesktopSetDefaultLayout(name)` | Cambia el layout base (menú de Quickshell) |
-
-Mientras se arrastra, un temporizador (cada 16 ms, máximo 30 s) impide que el cursor suba a la barra superior.
-
-### 7.5 Subir ventana al hacer clic
+### 7.4 Subir ventana al hacer clic
 
 `raise()` sube las flotantes al pulsar. Con `follow_mouse = 1` pasar el ratón enfoca pero no sube. Las maximizadas se "desmaximizan y maximizan" para que las flotantes abiertas encima no queden detrás.
 
-### 7.6 Minimizar
+### 7.5 Minimizar
 
 Mueve la ventana al workspace especial `special:minimized` sin seguirla; se recupera desde el dock.
 
-### 7.7 Eventos (`hl.on`)
+### 7.6 Eventos (`hl.on`)
 
-`workspace.created_early` (aplica layout), `window.open` (flota si el workspace es de escritorio), `window.move_to_workspace` (se adapta al destino), `window.update_state` (ajusta a pantalla), `window.close` (limpia el snap).
+`workspace.created_early` (aplica layout), `window.open` (flota si el workspace es de escritorio), `window.move_to_workspace` (se adapta al destino), `window.update_state` (ajusta a pantalla).
 
-### 7.8 Carga de hyprbars
+### 7.7 Carga de hyprbars
 
 Al final del fichero: se carga el plugin y se configuran barra y botones. Todo eso está explicado en `GUIA-HYPRBARS.md`.
 
@@ -266,7 +242,7 @@ Solo respaldo si Quickshell no está. Sus colores salen de `hyprlock-colors.conf
 ```bash
 hyprctl reload                       # recarga la config (tras editar un .lua)
 hyprctl dispatch 'hl.dsp.window.close()'   # ejecutar una acción
-hyprctl eval 'DesktopSnap()'         # ejecutar Lua (funciones globales)
+hyprctl eval 'print("hola")'          # ejecutar Lua
 hyprctl clients                      # ventanas abiertas (class, title…)
 hyprctl monitors                     # pantallas y su nombre
 hyprctl workspaces                   # workspaces y su layout
