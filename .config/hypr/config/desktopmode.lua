@@ -273,19 +273,10 @@ hl.bind("mouse:272", function()
 end, { non_consuming = true, transparent = true, ignore_mods = true })
 
 -- Title bar (close and maximize) on floating windows.
--- It is the hyprbars plugin from hyprwm/hyprland-plugins with the local patches
--- (hypr/hyprbars-*.patch: bar_resize_edge to resize from the top edge and hover_bg_color in add_button), packaged as wasdjy-hyprbars and rebuilt by CI for each
--- Hyprland version: if it says "version mismatch", sudo pacman -Syu.
--- The package goes first; ~/.local/lib/hyprland is an old build by hand (before the package)
-local HYPRBARS = "/usr/lib/wasdjy/hyprbars.so"
-if not util.exists(HYPRBARS) then
-	HYPRBARS = util.HOME .. "/.local/lib/hyprland/hyprbars.so"
-end
+-- The official hyprbars plugin (hyprwm/hyprland-plugins), built by hyprpm and loaded at startup
+-- (autostart.lua); Hyprland reloads the config once it is in. After a Hyprland upgrade it has to
+-- be rebuilt: wasdjy-update does it (or `hyprpm update`).
 local MAXIMIZE = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']]
-
-if util.exists(HYPRBARS) then
-	hl.plugin.load(HYPRBARS)
-end
 
 -- Bar font: the one chosen with wasdjy-font (the line in
 -- hypr/font.conf that isn't a comment) or, if there is none, JetBrains Mono
@@ -305,7 +296,7 @@ if hl.plugin.hyprbars then
 			hyprbars = {
 				bar_height = TITLEBAR,
 				-- the color theme's background and text and the wasdjy-font font;
-				-- minimal icons (x, square, -) on the right, always visible, in the title color
+				-- minimal icons (x, square) on the right, always visible, in the title color
 				bar_color = THEME_BG,
 				col = { text = BAR_TEXT },
 				bar_text_font = barFont(),
@@ -316,20 +307,15 @@ if hl.plugin.hyprbars then
 				inactive_button_color = "rgba(00000000)",
 				bar_part_of_window = true,
 				bar_precedence_over_border = true,
-				-- Local patch: the top 6 px of the bar and what sticks out above it
-				-- (border_size + extend_border_grab_area) resize like the other edges
-				bar_resize_edge = 6,
 				on_double_click = MAXIMIZE,
 			},
 		},
 	})
 	local CLOSE = [[hyprctl dispatch 'hl.dsp.window.close()']]
 	-- Right-aligned buttons are added right to left: close, maximize.
-	-- Just the glyph (Nerd Font): transparent button background, and a square behind it
-	-- on hover (local patch)
-	local HOVER = BAR_TEXT:gsub("%x%x%)$", "2e)")
-	for _, button in ipairs({ { "󰅖", CLOSE, HOVER }, { "󰝣", MAXIMIZE, HOVER } }) do
-		hl.plugin.hyprbars.add_button({ bg_color = "rgba(00000000)", hover_bg_color = button[3], fg_color = BAR_TEXT, size = 24, icon = button[1], action = button[2] })
+	-- Just the glyph (Nerd Font) on a transparent background
+	for _, button in ipairs({ { "󰅖", CLOSE }, { "󰝣", MAXIMIZE } }) do
+		hl.plugin.hyprbars.add_button({ bg_color = "rgba(00000000)", fg_color = BAR_TEXT, size = 24, icon = button[1], action = button[2] })
 	end
 	-- Bar on every floating window, whether in desktop mode or not
 	hl.window_rule({ match = { float = false }, ["hyprbars:no_bar"] = true })

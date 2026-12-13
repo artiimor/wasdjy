@@ -9,7 +9,7 @@
 #   PACKAGER_GPG_KEY   armored private key; without it, build only (nothing is signed or uploaded)
 #   GH_TOKEN           for gh (CI); locally, gh's own login
 #   OUT                where to leave everything (default: a new temp dir)
-# Needs base-devel, git, github-cli and hyprland (wasdjy-hyprbars takes its version from it).
+# Needs base-devel, git and github-cli.
 set -euo pipefail
 
 PKG="$(dirname "$(realpath "$0")")"

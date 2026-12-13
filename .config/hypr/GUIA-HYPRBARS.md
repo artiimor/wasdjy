@@ -1,117 +1,26 @@
 # Guía de hyprbars (wasdjy)
 
-**hyprbars** es el plugin de Hyprland que dibuja la barra de título de cada ventana flotante (botones de cerrar y maximizar, y el título). Es el de `hyprwm/hyprland-plugins` con **4 parches locales**, empaquetado como `wasdjy-hyprbars`.
+**hyprbars** es el plugin oficial de [`hyprwm/hyprland-plugins`](https://github.com/hyprwm/hyprland-plugins) que dibuja la barra de título de las ventanas flotantes (título y botones de cerrar y maximizar).
 
-Guías relacionadas: `GUIA.md` (Hyprland), `../quickshell/GUIA.md`.
+## Instalación y actualización
 
----
+Lo compila `hyprpm` en tu máquina para la versión de Hyprland instalada (lo hacen `install.sh` y `wasdjy-update`). A mano:
 
-## 1. Mapa rápido (¿dónde toco para…?)
-
-| Quiero… | Dónde |
-|---|---|
-| Cambiar colores, altura o fuente de la barra | `config/desktopmode.lua`, bloque `hl.config({ plugin = { hyprbars = {…} } })` |
-| Cambiar o añadir botones | `config/desktopmode.lua`, llamadas a `hl.plugin.hyprbars.add_button` |
-| Cambiar la fuente  | `wasdjy-font` (escribe `hypr/font.conf`) |
-| Quitar la barra a una ventana | `hl.window_rule({ match = {…}, ["hyprbars:no_bar"] = true })` |
-| Modificar el plugin (C++) | un `hyprbars-*.patch` de esta carpeta |
-| Reconstruir el plugin | `pkg/wasdjy-hyprbars/PKGBUILD` (lo hace la CI) |
-
----
-
-## 2. Cómo se carga
-
-En `config/desktopmode.lua`, al final:
-
-1. Busca `/usr/lib/wasdjy/hyprbars.so` (el paquete). Si no existe, `~/.local/lib/hyprland/hyprbars.so` (compilación manual antigua).
-2. `hl.plugin.load(HYPRBARS)` si existe alguno.
-3. `if hl.plugin.hyprbars then …` configura y añade botones. Sin el plugin no hay barras, pero no hay error.
-4. Regla final: `match = { float = false }` → `hyprbars:no_bar`. **Solo las ventanas flotantes llevan barra**, estén o no en un workspace de modo escritorio.
-
-Un plugin solo carga en la **misma versión de Hyprland** con la que se compiló. Si aparece *"version mismatch"*: `sudo pacman -Syu` (la CI publica el paquete nuevo con cada versión de Hyprland).
-
----
-
-## 3. Opciones (`plugin:hyprbars:*`)
-
-Se pasan en `hl.config({ plugin = { hyprbars = { … } } })`:
-
-| Opción | Valor |
-|---|---|
-| `bar_height` | 28 |
-| `bar_color` | `THEME_BG` (fondo del tema) |
-| `col.text` | `THEME_FG` (texto del tema) |
-| `bar_text_font` | la de `hypr/font.conf` (JetBrainsMono Nerd Font Propo por defecto) |
-| `bar_text_size` | 11 |
-| `bar_padding` | 10 |
-| `bar_button_padding` | 8 |
-| `bar_buttons_alignment` | `right` |
-| `inactive_button_color` | transparente |
-
-| Botón | Acción |
-|---|---|
-| Cerrar | `hyprctl dispatch 'hl.dsp.window.close()'` |
-| Maximizar | `fullscreen({ mode = "maximized", action = "toggle" })` |
-
-Iconos: glifos de Nerd Font (`󰅖` cerrar, `󰝣` maximizar).
-
-### Botones
-
-Solo el glifo (sin círculo), 24 px, a la derecha: cerrar, maximizar (de derecha a izquierda). Color del título. Al pasar por encima se dibuja un cuadrado translúcido detrás (`hover_bg_color`).
-
----
-
-## 5. Los 4 parches locales (`hyprbars-*.patch`)
-
-Se aplican en **orden alfabético** sobre `hyprwm/hyprland-plugins` (etiqueta `v<versión de Hyprland>`, o `v<mayor.menor>.0` si esa versión no tiene etiqueta). Tocan `hyprbars/barDeco.cpp`, `barDeco.hpp`, `globals.hpp` y `main.cpp`.
-
-| Parche | Qué añade | Quién lo usa |
-|---|---|---|
-| `hyprbars-hover-icon.patch` | `hover_icon` en `add_button`: icono distinto mientras el cursor está sobre el grupo de botones | Nadie (lo usaba el antiguo Modo Mac) |
-| `hyprbars-on-drag-end.patch` | Opciones para ejecutar algo al empezar y al terminar de arrastrar por la barra | Nadie |
-| `hyprbars-resize-top-edge.patch` | Opción `bar_resize_edge`: la franja superior de la barra, lo que sobresale por encima (`border_size` + `extend_border_grab_area`) y los lados de la barra redimensionan como los demás bordes. Muestra el cursor de redimensionar, ignora otros botones del ratón mientras se redimensiona y limpia el estado si se suelta sobre una capa top/overlay | Redimensionar desde arriba |
-| `hyprbars-square-hover.patch` | Opción `hover_bg_color` en `add_button`: cuadrado detrás del glifo al pasar el ratón | Botones de `desktopmode.lua` |
-
-
-### Cómo cambiar el plugin
-
-1. Edita (o añade) un `hyprbars-*.patch` en `~/.local/share/wasdjy/.config/hypr/`. Se generan con `git diff` sobre un clon de `hyprland-plugins` en la etiqueta correcta.
-2. Si añade una opción, registra su valor en `main.cpp` y declara el campo en `globals.hpp`.
-3. Commit: el `pkgrel` del paquete cuenta los commits que tocan los parches o `pkg/wasdjy-hyprbars/`, así que un cambio publica una versión nueva solo.
-4. La CI (`.github/workflows/packages.yml`) compila y publica en el repo pacman `[wasdjy]`.
-5. En el equipo: `wasdjy-update` o `sudo pacman -Syu`, y reiniciar sesión (un plugin cargado no se recarga en caliente de forma fiable).
-
----
-
-## 6. Paquete (`pkg/wasdjy-hyprbars/PKGBUILD`)
-
-- `pkgver` = versión instalada de Hyprland (sin época ni `pkgrel`); `pkgrel` = commits que tocaron los parches o el directorio.
-- `prepare()`: clona `hyprland-plugins`, hace checkout de la etiqueta y `git apply` de todos los parches.
-- `build()`: `make -C hyprland-plugins/hyprbars all`.
-- `package()`: instala `/usr/lib/wasdjy/hyprbars.so` y la licencia BSD-3-Clause.
-- Dependencia: `hyprland`. Compilar uno nuevo con `pkg/build.sh` (ver `pkg/README.md`).
-
-Instalado ahora: `wasdjy-hyprbars 0.57.2-7` sobre `hyprland 0.57.2-2.1`.
-
----
-
-## 7. Cómo encaja con el resto
-
-```
-Tema y fuente ──► tamaños, colores y botones (desktopmode.lua)
-                                     │
+```sh
+hyprpm update
+hyprpm add https://github.com/hyprwm/hyprland-plugins
+hyprpm enable hyprbars
+hyprpm reload
 ```
 
-La altura de la barra (`TITLEBAR`: 28) se usa también para calcular el área útil de las ventanas flotantes, así que si la cambias, cámbiala en un solo sitio: la constante `TITLEBAR` de `desktopmode.lua` (alimenta `bar_height` y `usableArea()`).
+Se carga al arrancar (`config/autostart.lua`). Tras actualizar Hyprland: `hyprpm update`.
 
----
+## Configuración
 
-## 8. Si algo falla
+En `config/desktopmode.lua`, al final: opciones (`hl.config({ plugin = { hyprbars = {…} } })`), botones (`add_button`) y la regla que quita la barra a las ventanas en tiling. Los colores salen del tema y la fuente de `wasdjy-font`. La altura es la constante `TITLEBAR` (se usa también para el área útil de las ventanas flotantes).
 
-| Síntoma | Causa probable |
-|---|---|
-| No hay barras de título | Plugin no cargado: ¿existe `/usr/lib/wasdjy/hyprbars.so`? `hyprctl configerrors`; `pacman -Q wasdjy-hyprbars` |
-| "version mismatch" | Hyprland se actualizó y el paquete aún no: `sudo pacman -Syu` |
-| Botones sin icono | Falta la fuente Nerd Font (`bar_text_font` también se usa para los iconos) |
-| No se puede redimensionar desde arriba | Parche `resize-top-edge` ausente o `bar_resize_edge = 0` |
-| Ventanas de tiling con barra | La regla `float = false → no_bar` no se aplicó: revisa el final de `desktopmode.lua` |
+Para quitar la barra a una ventana: `hl.window_rule({ match = {…}, ["hyprbars:no_bar"] = true })`.
+
+## Si no hay barras
+
+`hyprpm list` (¿`hyprbars` activado?), `hyprpm update && hyprpm reload` y `hyprctl configerrors`.

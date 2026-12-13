@@ -5,7 +5,7 @@
 
 # Desktop: Hyprland + Quickshell and what the binds and the bar use
 DESKTOP=(
-	hyprland quickshell uwsm xdg-desktop-portal-hyprland
+	hyprland hyprpm quickshell uwsm xdg-desktop-portal-hyprland
 	hypridle hyprlock hyprsunset hyprshot hyprpicker grim slurp
 	cliphist wl-clipboard brightnessctl playerctl cava ddcutil
 	pipewire-pulse wireplumber pavucontrol power-profiles-daemon upower
@@ -33,6 +33,6 @@ SYSTEM=(greetd greetd-regreet cage plymouth keyd)
 # Served by the wasdjy pacman repo: our own packages (the ones with a pkg/<name> dir)
 # and the rest mirrored from AUR by pkg/build.sh
 # (whitesur-icon-theme: the greeter's icons; qview, swash: CachyOS only, not in Arch)
-WASDJY=(wasdjy-cursor wasdjy-plymouth wasdjy-hyprbars bzmenu whitesur-icon-theme qview swash)
+WASDJY=(wasdjy-cursor wasdjy-plymouth bzmenu whitesur-icon-theme qview swash)
 # Opcionales
 APPS=(firefox brave-bin spotify-launcher proton-pass proton-vpn-gtk-app claude-code github-cli)

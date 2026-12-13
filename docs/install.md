@@ -13,7 +13,7 @@ to revert it. The short version is in the [README](../README.md#install).
 - A normal user with `sudo`. Don't run the installer as root (it refuses).
 - Internet access for the packages. The installer adds the **wasdjy pacman repo** to `/etc/pacman.conf` (signed with
   [`pkg/wasdjy.gpg`](../pkg/wasdjy.gpg), served from this repo's GitHub releases) and installs the `wasdjy-desktop`
-  metapackage, which pulls in the whole desktop plus our own packages (`wasdjy-hyprbars`, `wasdjy-cursor`,
+  metapackage, which pulls in the whole desktop plus our own packages (`wasdjy-cursor`,
   `wasdjy-plymouth`) and prebuilt AUR ones (`bzmenu`, `whitesur-icon-theme`…). Nothing is downloaded or built by hand.
 
 When it finishes, reboot and pick the **Hyprland (uwsm-managed)** session. The repo stays in `~/.local/share/wasdjy`
@@ -40,7 +40,7 @@ Super+/ shows the [keybindings](keybindings.md) and [`wasdjy-update`](maintenanc
 | **3. Configuration files** | Links `~/.local/share/wasdjy` to the repo if it was cloned elsewhere, runs the pending [migrations](maintenance.md#migrations) (`wasdjy-migrate`; on a fresh install they're only marked as applied), replaces the old `~/.config/themes/*-set` copies with symlinks to `bin/wasdjy-*`, copies `.config/` → `~/.config/`, `.local/share/applications/` (web apps) → `~/.local/share/applications/`, and `.bashrc`, `.bash_profile`, `.profile` → `~`. [Details below](#step-3-in-detail). |
 | **3b. Shell** | If your login shell isn't bash (CachyOS defaults to fish), offers `chsh -s /bin/bash`. |
 | **4. Theme** | Runs `wasdjy-theme <theme>` (your current theme if you already had one, otherwise **srcery**) and `wasdjy-config` (light or dark GTK, Qt and icons to match it). |
-| **5. Window buttons** | The title bars are `hyprbars` from the `wasdjy-hyprbars` package (step 1). Offers to remove the apps' own window buttons (GTK `button-layout`, and Brave's "use system title bar", only if Brave is closed). |
+| **5. Window buttons** | Builds the title bar plugin (`hyprbars`, from [hyprland-plugins](https://github.com/hyprwm/hyprland-plugins)) with `hyprpm`, which needs a running Hyprland: installing from the ISO or a TTY, run `wasdjy-update` after the first login. Offers to remove the apps' own window buttons (GTK `button-layout`, and Brave's "use system title bar", only if Brave is closed). |
 | **6. System (sudo)** | Each part is asked separately: **wasdjy name** (writes `/etc/os-release` from the base system's with `NAME="wasdjy"` and `PRETTY_NAME="wasdjy (based on CachyOS)"`, or Arch Linux, keeping `ID`, `ID_LIKE`, `LOGO` and the base URLs that tools rely on (`HOME_URL` points to wasdjy); the generator `/usr/lib/wasdjy/os-release` and the pacman hook `/etc/pacman.d/hooks/wasdjy-os-release.hook` redo it after upgrades that rewrite it); **greetd + ReGreet** (installs `system/etc/greetd/*` (the desktop's GTK theme, WhiteSur icons and macOS cursor) and the greeter background, sets the greeting to your hostname and the clock's locale and date format to the system's date locale (`LC_TIME`, or else `LANG`, from `localectl`), disables whatever display manager is active and enables greetd, and uninstalls `noctalia-greeter` if the CachyOS Hyprland edition left it); **Limine** (puts the logo as wallpaper and "wasdjy" branding in a marked block at the top of `limine.conf`, copying `wasdjy.png` to the ESP; entries are untouched); **Plymouth "sobrio"** (installs `wasdjy-plymouth`, sets it as default and regenerates the initramfs with `limine-mkinitcpio` or `mkinitcpio -P`); **keyd** (installs `system/etc/keyd/thinkpad.conf`: Alt/Super swap and CapsLock as Control; enables keyd and adds you to the `keyd` group. The default answer depends on the hardware: yes if a ThinkPad is detected via DMI, no otherwise, and `--yes` follows that default; see [keyd](keybindings.md#keyboard-remapping-keyd)); **automatic time zone** (installs the NetworkManager dispatcher script `system/etc/NetworkManager/dispatcher.d/90-timezone` and enables `NetworkManager-dispatcher`: on each connection it sends your public IP to ipinfo.io and sets the time zone it returns; it does nothing while a VPN is active); **password attempts** (installs `system/etc/security/faillock.conf` with `deny = 10`: 10 failed passwords lock the account for 10 minutes, instead of 3; it affects sudo and the lock screen); **power profile** (laptops only: installs `system/etc/udev/rules.d/90-power-profile.rules` and reloads udev; unplugging switches power-profiles-daemon to `power-saver` and plugging in to `balanced`. It only acts on plug/unplug events, so at boot the last profile stays, and if the daemon isn't running the rule just fails silently); **less RAM** (installs `system/etc/tmpfiles.d/wasdjy-memory.conf` and applies it now: transparent huge pages only for programs that request them, `madvise` instead of the kernel's `always`, which bloats every Qt/Electron program by tens of MB; and `system/etc/modprobe.d/wasdjy-ttm.conf`, which caps the TTM GPU page pool at 128 MB instead of half the RAM, regenerating the initramfs because it only applies when the module loads; it does nothing on GPUs without TTM); **services** (enables NetworkManager, bluetooth and power-profiles-daemon). Files it replaces under `/etc` are backed up to `~/.local/state/wasdjy/backup/<timestamp>/system/etc/...`. |
 
 The script is safe to re-run: `pacman` uses `--needed`, overwritten files are backed up, and the machine and user
@@ -111,7 +111,6 @@ Server = https://github.com/artiimor/wasdjy/releases/download/repo
 | Package | What it is |
 |---|---|
 | `wasdjy-desktop` | Metapackage: everything in the lists above (`APPS` as optional) |
-| `wasdjy-hyprbars` | `hyprbars` with the local patches, in `/usr/lib/wasdjy/hyprbars.so`, rebuilt for each Hyprland version |
 | `wasdjy-cursor` | The macOS cursor, in `/usr/share/icons/macOS` |
 | `wasdjy-plymouth` | The Plymouth theme `sobrio` (doesn't set it as default: step 6 does) |
 
@@ -152,8 +151,9 @@ There's no uninstall script. To go back:
    - wasdjy name: `sudo rm /etc/pacman.d/hooks/wasdjy-os-release.hook /usr/lib/wasdjy/os-release` and restore `/etc/os-release` from the backup.
    - Login screen: `sudo systemctl disable greetd` and re-enable your previous display manager (e.g. `sudo systemctl enable sddm`).
    - Plymouth: `sudo plymouth-set-default-theme <another theme>` and regenerate the initramfs (`sudo limine-mkinitcpio` or `sudo mkinitcpio -P`).
-   - Packages and repo: `sudo pacman -R wasdjy-desktop wasdjy-hyprbars wasdjy-cursor wasdjy-plymouth` (the rest of the
+   - Packages and repo: `sudo pacman -R wasdjy-desktop wasdjy-cursor wasdjy-plymouth` (the rest of the
      desktop becomes orphans: `pacman -Qdtq`), then remove the `[wasdjy]` block from `/etc/pacman.conf`.
+   - Title bars: `hyprpm remove hyprland-plugins`.
    - keyd: `sudo rm /etc/keyd/thinkpad.conf && sudo systemctl restart keyd` (or `sudo systemctl disable --now keyd`).
    - Automatic time zone: `sudo rm /etc/NetworkManager/dispatcher.d/90-timezone`.
    - Password attempts: restore `/etc/security/faillock.conf` from the backup (or set `deny = 3` again).

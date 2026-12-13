@@ -27,8 +27,8 @@ It does three things, in order:
 1. `git pull --ff-only` in `~/.local/share/wasdjy` and lists the new commits. Local commits or changes in the repo
    make the pull fail, and then nothing is updated.
 2. Offers `sudo pacman -Syu`. CachyOS's snap-pac already takes a snapper snapshot around every pacman transaction
-   (on plain Arch, install snap-pac if you want that). It also updates the wasdjy packages, e.g. `wasdjy-hyprbars`
-   for a new Hyprland.
+   (on plain Arch, install snap-pac if you want that). Then `hyprpm` rebuilds the title bar plugin if Hyprland
+   changed.
 3. If the repo changed (or a migration that failed last time is still pending), runs `install.sh --update`: only
    steps 3 and 4 of the [installer](install.md), without asking. That runs the pending [migrations](#migrations),
    copies the files (keeping [yours](customizing.md)) and re-applies your theme and profile, which reloads Hyprland
@@ -78,8 +78,8 @@ wasdjy-config             # light or dark GTK, Qt and icons for the theme
 hyprctl reload             # Hyprland config
 ```
 
-`hyprbars` must match the Hyprland version: `wasdjy-hyprbars` is rebuilt for each Hyprland release, so
-`sudo pacman -Syu` updates both together.
+`hyprbars` must match the Hyprland version: after upgrading Hyprland with `pacman` alone, run
+`hyprpm update`.
 
 ## Checking the install: `wasdjy-doctor`
 
@@ -142,7 +142,7 @@ Start with [`wasdjy-doctor`](#checking-the-install-wasdjy-doctor). If it doesn't
 
 | Problem | Fix |
 |---|---|
-| No titlebars / `hyprbars` version mismatch after updating Hyprland | `sudo pacman -Syu`: `wasdjy-hyprbars` is rebuilt for each Hyprland release (a brand-new one may take a while). Without it, everything else works. |
+| No titlebars / `hyprbars` version mismatch after updating Hyprland | `hyprpm update && hyprpm reload` (log out and in if Hyprland itself was upgraded). Without it, everything else works. |
 | An app's config is broken after editing it | `wasdjy-refresh <app>` restores it from the repo (your old copy goes to the backup). |
 | Super shortcuts do nothing, or Alt and Super are swapped on a non-ThinkPad keyboard | `hypr/config/keyd.lua` rebinds keyd at startup, only when `/etc/keyd/thinkpad.conf` exists. If you don't want the swap, remove that file and run `keyd bind reset`; if you run keyd with your own configs that include `thinkpad.conf`, remove `require("config.keyd")` from `hyprland.lua`. If you're not in the `keyd` group, log out and back in after the installer adds you. |
 | Bar, launcher or wallpaper missing | Start Quickshell by hand to see errors: `qs`. |

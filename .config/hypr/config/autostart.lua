@@ -12,6 +12,8 @@ hl.on("hyprland.start", function()
 	-- swaync, swayosd-server, wofi, hyprlock and hyprpolkitagent
 	hl.exec_cmd("qs & hypridle")
 	hl.exec_cmd("hyprsunset")
+	-- Title bars: loads the hyprbars built by hyprpm (desktopmode.lua configures it)
+	hl.exec_cmd("hyprpm reload")
 	-- Bluetooth pairing agent: without one BlueZ rejects pair() from the bar ("No agent available")
 	hl.exec_cmd("bt-agent -c NoInputNoOutput")
 	hl.exec_cmd("wl-paste --type text --watch cliphist store & wl-paste --type image --watch cliphist store")

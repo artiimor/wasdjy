@@ -82,7 +82,7 @@ aur_install() {
 }
 
 # Our signed pacman repo [wasdjy]: the packages of pkg/ (wasdjy-desktop, wasdjy-cursor,
-# wasdjy-hyprbars...), built by CI into the "repo" release
+# wasdjy-plymouth...), built by CI into the "repo" release
 # (not grep -q: with pipefail, pacman-conf's SIGPIPE would hide the match)
 repo_configured() { pacman-conf --repo-list 2>/dev/null | grep -x wasdjy >/dev/null; }
 
@@ -115,4 +115,33 @@ repo_setup() {
 os_release_setup() {
 	local s="$REPO/system" gen=/usr/lib/wasdjy/os-release hook=/etc/pacman.d/hooks/wasdjy-os-release.hook
 	sudo install -Dm755 "$s$gen" "$gen" && sudo install -Dm644 "$s$hook" "$hook" && sudo "$gen"
+}
+
+# The official hyprbars (hyprwm/hyprland-plugins), built by hyprpm for the installed Hyprland
+HYPRBARS_SO="/var/cache/hyprpm/$(id -un)/hyprland-plugins/hyprbars.so"
+
+# hyprbars_ready: built for the installed Hyprland (the hash hyprpm saved) and enabled
+hyprbars_ready() {
+	local abi
+	abi="$(Hyprland --version-json | python3 -c 'import json, sys; print(json.load(sys.stdin)["abiHash"])')"
+	[[ -n "$abi" && -f "$HYPRBARS_SO" ]] && grep -qF "$abi" "${HYPRBARS_SO%/*/*}/state.toml" &&
+		hyprpm list | grep -A1 'Plugin hyprbars' | grep 'enabled:.*true' >/dev/null
+}
+
+# hyprbars_setup: installs hyprpm and builds and enables hyprbars; after a Hyprland upgrade it
+# rebuilds it (install.sh, wasdjy-update, migrations). The first time it needs a running Hyprland
+# of the installed version (hyprpm add asks it), so not in the ISO installer or a TTY
+hyprbars_setup() {
+	local added=0
+	command -v hyprpm >/dev/null || sudo pacman -S --needed --noconfirm hyprpm base-devel git || return 1
+	# hyprpm asks for the sudo password even with nothing to do
+	hyprbars_ready && return 0
+	hyprpm list | grep hyprland-plugins >/dev/null && added=1
+	((added)) || [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] || return 1
+	# Its exit code also fails when it only can't load the plugin: hyprbars_ready decides
+	hyprpm update || true
+	# Its "Are you sure?" takes the default (yes) with no input
+	((added)) || hyprpm add https://github.com/hyprwm/hyprland-plugins </dev/null || true
+	hyprpm enable hyprbars || true
+	hyprbars_ready
 }

@@ -38,7 +38,7 @@ Desktop mode is a floating workspace.
 - **Titlebars** come from the `hyprbars` plugin and only appear on floating windows. Double-click one to toggle maximize.
   The buttons are on the right: maximize, close.
 
-The titlebars need the patched `hyprbars` plugin, packaged as `wasdjy-hyprbars` in the [wasdjy repo](install.md#the-wasdjy-repo) and rebuilt for each Hyprland version. The patches add the symbol on hover, resizing from the top edge and the square highlight behind a button. Without the plugin everything else still works, just without titlebars.
+The titlebars need the official `hyprbars` plugin, built on your machine by `hyprpm` for the installed Hyprland version (`wasdjy-update` rebuilds it after an upgrade). Without the plugin everything else still works, just without titlebars.
 
 ## The bar
 
@@ -72,5 +72,5 @@ Light or dark is decided by the **color theme** (`"light": true` in its `theme.j
 
 ## If something doesn't work
 
-- **No titlebars**: the `wasdjy-hyprbars` plugin isn't loaded. Run `wasdjy-doctor` (see [maintenance.md](maintenance.md)) and `wasdjy-update`. Tiling windows never have titlebars.
+- **No titlebars**: the `hyprbars` plugin isn't loaded. Run `hyprpm update && hyprpm reload`, or `wasdjy-doctor` (see [maintenance.md](maintenance.md)). Tiling windows never have titlebars.
 - **Old icons or Qt style after changing the theme**: reopen the app.

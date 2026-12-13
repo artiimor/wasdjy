@@ -9,6 +9,7 @@
 #   1. git pull --ff-only in ~/.local/share/wasdjy and the new commits (git log)
 #   2. sudo pacman -Syu. No snapshot of its own: on CachyOS snap-pac already takes a
 #      snapper one before and after every pacman transaction (on plain Arch: install snap-pac)
+#      Then the title bar plugin is rebuilt if Hyprland changed (hyprpm)
 #   3. If the repo changed or a migration is still pending: install.sh --update, which runs the pending migrations
 #      (wasdjy-migrate), copies the files and re-applies the theme.
 #      That re-apply already reloads Hyprland and Quickshell (wasdjy-theme, wasdjy-config)
@@ -49,6 +50,10 @@ main() {
 	((YES)) && noconfirm=(--noconfirm)
 	if ask "$(t "Update the system packages (pacman -Syu)?")"; then
 		sudo pacman -Syu "${noconfirm[@]}" || warn "$(t "could not update the system, continuing")"
+	fi
+	# A new Hyprland needs the title bar plugin rebuilt
+	if command -v hyprpm >/dev/null; then
+		hyprbars_setup || warn "$(t "no title bars: run wasdjy-update from inside Hyprland (after upgrading it, log in again first)")"
 	fi
 
 	# Also with no new commits if a migration is pending: it failed last time, and

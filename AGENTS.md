@@ -10,7 +10,7 @@ Piezas principales:
 
 | Ruta | Qué es |
 |---|---|
-| `.config/hypr/` | Hyprland con config en **Lua** (`hyprland.lua` + `config/*.lua`) y parches locales de hyprbars (`hyprbars-*.patch`) |
+| `.config/hypr/` | Hyprland con config en **Lua** (`hyprland.lua` + `config/*.lua`) |
 | `.config/quickshell/` | Barra, lanzador, notificaciones y bloqueo (QML). `Theme.qml` es el singleton de estilo |
 | `bin/` | Scripts `wasdjy-theme`, `wasdjy-config`, `wasdjy-background`, `wasdjy-font` (fuente y tamaño de la terminal), `wasdjy-gaps` (huecos entre ventanas), `wasdjy-welcome` (backend del asistente de primer arranque) (Python) y `wasdjy-screenshot` (captura de una zona, Super+Shift+P), `wasdjy-update`, `wasdjy-migrate`, `wasdjy-doctor` (comprueba la instalación y ofrece arreglar paquetes, servicios, migraciones y Quickshell; `--yes` sin preguntar), `wasdjy-refresh` (restaura una app de `~/.config`), `wasdjy-apps` (instalador de apps opcionales con fzf; su lista, en el propio script) (bash), en el `PATH` |
 | `lib/` | `themelib.py` (librería común de `bin/`) y sus traducciones `i18n/`; `wasdjy.sh` (`t`, `tl`, `ask`, `step`…, `KEEP`, `copy_tree`, `fix_home`, `aur_install`, `repo_setup` de los scripts bash); `packages.sh` (listas de paquetes de `install.sh`, `wasdjy-doctor` y el metapaquete) |
@@ -48,15 +48,12 @@ Piezas principales:
 - `wasdjy-font --size N` guarda `~/.local/state/font-size`; familia y tamaño van juntos en `ghostty/font.ghostty` (generado). Sin elegir no se escribe `font-size`; un `font-size` en `user.ghostty` gana.
 
 ### hyprbars
-- Plugin de hyprwm/hyprland-plugins **v0.57.0** con los parches `.config/hypr/hyprbars-*.patch`
-  (en orden alfabético). Lo compila la CI en el paquete `wasdjy-hyprbars` para cada versión de Hyprland.
-- Se instala en `/usr/lib/wasdjy/hyprbars.so`; `desktopmode.lua` lo carga de ahí o, si no está, de
-  `~/.local/lib/hyprland/hyprbars.so` (compilación a mano antigua; la migración `20261128-pacman-repo` la borra).
-- Opciones propias de los parches: fondo cuadrado (`hover_bg_color`) al pasar el ratón y `bar_resize_edge`. `hyprbars-hover-icon.patch` (`hover_icon`) ya no lo usa nada (lo usaba el Modo Mac).
-- Para cambiar un parche: árbol limpio (`git archive v0.57.0`), aplicar los anteriores, editar,
-  regenerar, comprobar que todos aplican y `make -C hyprbars all` sin warnings. Para probarlo, copiar el `.so`
-  a una ruta temporal y `hyprctl plugin unload` del cargado + `hyprctl plugin load <ruta>`. Al subir el parche, la CI
-  publica el nuevo `wasdjy-hyprbars`.
+- El plugin **oficial** de hyprwm/hyprland-plugins, sin parches. Lo compila `hyprpm` en cada máquina
+  (`hyprbars_setup` en `lib/wasdjy.sh`: install.sh paso 5, `wasdjy-update` y la migración) y queda en
+  `/var/cache/hyprpm/<usuario>/`. `autostart.lua` lo carga con `hyprpm reload`; `desktopmode.lua` solo lo configura.
+- Tras actualizar Hyprland hace falta `hyprpm update` (lo hace `wasdjy-update`).
+- `hyprpm add` necesita un Hyprland en marcha: en la ISO o desde TTY no hay barras hasta el primer
+  `wasdjy-update` dentro de la sesión.
 
 ### Temas de color
 - Cada tema es `~/.config/themes/<nombre>/theme.json` (claves `name`, `ui`, `hypr`, `term`, `gtk`,
@@ -83,7 +80,7 @@ Piezas principales:
 - Paquetes: repo pacman firmado `[wasdjy]` (release `repo` de GitHub, al final de `/etc/pacman.conf`, clave `pkg/wasdjy.gpg`).
   `repo_setup` (`lib/wasdjy.sh`, idempotente) lo añade; lo usan `install.sh` (paso 1), `wasdjy-doctor` y las migraciones.
   `wasdjy-desktop` es el metapaquete (listas de `lib/packages.sh`, `APPS` como opcionales); `wasdjy-cursor`,
-  `wasdjy-plymouth` y `wasdjy-hyprbars` sustituyen lo que antes se descargaba o compilaba a mano. Un paquete nuevo
+  `wasdjy-plymouth` sustituyen lo que antes se descargaba o compilaba a mano. Un paquete nuevo
   del escritorio va a `lib/packages.sh` (y al metapaquete) con una migración. Sin repo, `install.sh` cae a
   `pacman_install` + AUR (sin los `wasdjy-*`).
 
@@ -137,7 +134,6 @@ Piezas principales:
 - No tocar los archivos locales por máquina (`KEEP` en `lib/wasdjy.sh`):
   `hypr/config/{monitors,variables,inputs}.lua` y `themes/current`. No meter lógica compartida en ellos.
   Lo mismo con los de usuario, plantillas que se cargan al final: `hypr/config/user.lua`, `ghostty/user.ghostty` y `nvim/lua/user.lua`.
-- `hyprbars.so` está cargado por Hyprland: nunca sobrescribirlo en su sitio (pacman ya instala a un nombre temporal y renombra).
 - No cambiar el tema ni las ventanas del usuario para probar. Usar un `HOME` temporal.
 - No hacer commit ni push sin que lo pida el usuario, salvo el caso de abajo.
 - **Cambios hechos a mano por el usuario**: si dice qué ha cambiado en `~/.config` (o `~/.local`) y que lo suba,

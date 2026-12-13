@@ -1,5 +1,5 @@
 # Builds the wasdjy pacman repo (pkg/build.sh) and publishes it to the release "repo".
-# Daily too: a new Hyprland rebuilds wasdjy-hyprbars and AUR updates reach the mirrors.
+# Daily too, so AUR updates reach the mirrors.
 # Pull requests and forks (no PACKAGER_GPG_KEY) only build; what's already published is skipped.
 name: Packages
 on:
@@ -8,7 +8,6 @@ on:
     paths:
       - pkg/**
       - lib/packages.sh
-      - .config/hypr/hyprbars-*.patch
       - system/usr/share/plymouth/**
       - .github/workflows/packages.yml
   pull_request:
@@ -30,7 +29,7 @@ jobs:
       # makepkg refuses to run as root: a build user that can only run pacman (makepkg -s)
       - name: Build dependencies
         run: |
-          pacman -Syu --noconfirm --needed base-devel git github-cli hyprland sudo
+          pacman -Syu --noconfirm --needed base-devel git github-cli sudo
           useradd -m builder
           echo 'builder ALL=(root) NOPASSWD: /usr/bin/pacman' >/etc/sudoers.d/builder
       # Full history: the pkgver/pkgrel of our packages count commits

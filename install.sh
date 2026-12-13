@@ -19,7 +19,7 @@
 #   2. Extra apps (Firefox, Brave, Spotify, Proton...)
 #   3. Files: ~/.local/share/wasdjy, pending migrations (bin/wasdjy-migrate), .config, .bashrc, webapps -> ~ (whatever gets replaced goes to ~/.local/state/wasdjy/backup/<date>) and bash as shell
 #   4. Color theme (wasdjy-theme) and its light or dark GTK/Qt look (wasdjy-config)
-#   5. Removes GTK/Brave's own window buttons (the title bars are hyprbars, package wasdjy-hyprbars)
+#   5. Removes GTK/Brave's own window buttons (the title bars are hyprbars, built here with hyprpm)
 #   6. System (sudo): wasdjy name (os-release), greetd + ReGreet, Plymouth "sobrio", keyd (ThinkPad), automatic
 #      time zone, more password attempts before lockout (faillock), power profile
 #      based on the power source (udev), services
@@ -69,7 +69,7 @@ ME="$(id -un)"
 # Not with --update: steps 3 and 4 hardly need it
 if ((!UPDATE)); then
 	sudo -v
-	while sleep 60; do sudo -n true; done 2>/dev/null &
+	while sleep 60; do sudo -n true || :; done 2>/dev/null &
 	SUDO_KEEPALIVE=$!
 	trap 'kill "$SUDO_KEEPALIVE" 2>/dev/null' EXIT
 fi
@@ -424,7 +424,10 @@ fi
 
 # ---------------------------------------------------------------- 5. window buttons
 
-step "$(t "5. Title bars (patched hyprbars)")"
+step "$(t "5. Title bars (hyprbars)")"
+if ask "$(t "Build the title bar plugin (hyprbars) with hyprpm?")"; then
+	hyprbars_setup || warn "$(t "no title bars: run wasdjy-update from inside Hyprland (after upgrading it, log in again first)")"
+fi
 # The close and maximize buttons come from hyprbars (macOS style):
 # the ones drawn by the apps themselves are removed so they don't show twice
 if ask "$(t "Remove the window buttons drawn by GTK and Brave (keeping only the hyprbars ones)?")"; then

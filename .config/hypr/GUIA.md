@@ -33,7 +33,6 @@ Las otras dos guías: `GUIA-HYPRBARS.md` (barra de título de las ventanas) y `.
 ~/.config/hypr/
 ├── hyprland.lua            punto de entrada: solo hace require() de config/*
 ├── config/                 un módulo por tema (ver abajo)
-├── hyprbars-*.patch        4 parches locales del plugin hyprbars (ver GUIA-HYPRBARS.md)
 ├── hypridle.conf           inactividad: atenuar, bloquear, apagar pantalla, suspender
 ├── hyprlock.conf           bloqueo de reserva (el normal es el de Quickshell)
 ├── hyprlock-colors.conf    colores del anterior (generado por wasdjy-theme)
@@ -253,7 +252,7 @@ Desde un script o QML, los dispatchers van con `hl.dsp.*` (`Hypr.dispatch("hl.ds
 
 | Síntoma | Qué mirar |
 |---|---|
-| Sin barras de título | `hyprctl configerrors`; `pacman -Q wasdjy-hyprbars`; "version mismatch" → `sudo pacman -Syu` (ver `GUIA-HYPRBARS.md`) |
+| Sin barras de título | `hyprctl configerrors`; `hyprpm list`; tras actualizar Hyprland → `hyprpm update` (ver `GUIA-HYPRBARS.md`) |
 | Un atajo con Super no responde | keyd se traga Super: añadir mapeo explícito en `config/keyd.lua` |
 | Los colores no cambian | `config/theme.lua` es generado: usa `wasdjy-theme`, no lo edites |
 | Una ventana flota y no debería (o al revés) | `desktopmode.lua`: mira el layout del workspace con `hyprctl workspaces` y las reglas de `windowrules.lua` |

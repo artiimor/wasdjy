@@ -42,7 +42,7 @@ More: **[Customizing](docs/customizing.md)** (what an update keeps and what it o
 - **Quickshell** replaces waybar, wofi, swaync, swayosd, hyprpaper, hyprlock and the polkit agent. Laptop or desktop is
   detected at runtime (battery and brightness only show when the hardware has them).
 - A **[per-workspace layout](docs/modes.md)**: tiling, scrolling or desktop mode.
-- **Titlebars** on floating windows with a patched `hyprbars` (package `wasdjy-hyprbars`, rebuilt for every Hyprland release).
+- **Titlebars** on floating windows with the official `hyprbars` plugin (built locally by `hyprpm`).
 - **[17 color themes](docs/themes.md)**, a monospace font picker, window gaps and per-theme backgrounds.
 - **[Launcher and system menu](docs/launcher.md)**: update, doctor, install optional apps, style, layout and power in one place.
 - **[Terminal setup](docs/terminal.md)**: Ghostty, bash + starship, Neovim (mini.nvim; LazyVim as `lazyvim`), btop, fastfetch, eza/bat/fzf.
@@ -63,7 +63,7 @@ in `.config/quickshell`.
 
 ## Credits and third-party assets
 
-- [Hyprland](https://hypr.land), [hyprland-plugins / hyprbars](https://github.com/hyprwm/hyprland-plugins) (built with local patches into `wasdjy-hyprbars`),
+- [Hyprland](https://hypr.land), [hyprland-plugins / hyprbars](https://github.com/hyprwm/hyprland-plugins) (built by `hyprpm`),
   [Quickshell](https://quickshell.org), [uwsm](https://github.com/Vladimir-csp/uwsm).
 - [Omarchy](https://omarchy.org): inspiration for desktop mode, the theme switcher and per-theme backgrounds.
 - Color palettes are based on their original projects: Catppuccin, Dracula, Everforest, Gruvbox, Kanagawa, Rosé Pine and Tokyo Night.

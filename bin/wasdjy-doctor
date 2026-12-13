@@ -17,7 +17,7 @@
 #                and files that differ from the repo (warning: wasdjy-refresh <app>), without
 #                KEEP, the user.* files and the ones wasdjy-theme and wasdjy-config write
 #   Migrations   wasdjy-migrate --pending
-#   Desktop      inside Hyprland: hyprctl configerrors and hyprbars.so loaded; Quickshell running
+#   Desktop      inside Hyprland: hyprctl configerrors and hyprbars loaded; Quickshell running
 #
 # What it fixes: the repo (repo_setup), missing packages (sudo pacman -S --needed; without the
 # repo, the WASDJY AUR mirrors with aur_install), services
@@ -155,11 +155,10 @@ check() {
 		else
 			fail "$(t "Hyprland config errors:")"$'\n'"$errors" "hyprctl configerrors"
 		fi
-		# The package, or an old build by hand (see desktopmode.lua)
-		if [[ ! -f /usr/lib/wasdjy/hyprbars.so && ! -f "$HOME/.local/lib/hyprland/hyprbars.so" ]]; then
-			fail "$(t "hyprbars is not installed (no title bars)")" "sudo pacman -S wasdjy-hyprbars"
+		if [[ ! -f "$HYPRBARS_SO" ]]; then
+			fail "$(t "hyprbars is not installed (no title bars)")" "wasdjy-update"
 		elif ! hyprctl plugin list 2>/dev/null | grep -q hyprbars; then
-			fail "$(t "hyprbars is not loaded (built for another Hyprland version?)")" "$(t "%1 (wasdjy-hyprbars is rebuilt for each Hyprland version)" "sudo pacman -Syu")"
+			fail "$(t "hyprbars is not loaded (built for another Hyprland version?)")" "hyprpm update && hyprpm reload"
 		else
 			ok "$(t "hyprbars loaded")"
 		fi
