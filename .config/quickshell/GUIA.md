@@ -17,7 +17,7 @@ El shell es `shell.qml` + `Bar.qml` + `modules/ components/ services/`.
 | Añadir una entrada a un menú del lanzador | `services/Launcher.qml` |
 | Cambiar el aspecto del lanzador | `modules/LauncherWindow.qml` |
 | Textos / traducciones | `i18n/es.json` (en el código los textos están en inglés: `I18n.tr("Text")`) |
-| Un botón/slider/tooltip reutilizable | `components/` |
+| Un botón/slider reutilizable | `components/` |
 
 ### Vista general: la barra
 
@@ -59,17 +59,16 @@ quickshell/
 1. Se crea **una `Bar` por pantalla** (`Variants` sobre `Quickshell.screens`), solo si `TopBar.shown` (Super+B la oculta y la destruye).
 2. Siempre: `Wallpaper`, `Osd`, `LauncherWindow`, `PolkitDialog`, `LockScreen`.
 3. Las notificaciones las sirve wasdjy-bar: aquí no hay servidor.
-4. `WelcomeWindow` solo mientras `Welcome.open`.
-5. Fuerza la creación de los singletons `Idle` y `Battery` aunque nadie los use (necesitan existir por su IPC y por el aviso de batería baja).
+4. Fuerza la creación de los singletons `Idle` y `Battery` aunque nadie los use (necesitan existir por su IPC y por el aviso de batería baja).
 
 ---
 
 ## 4. `Theme.qml` (singleton)
 
-Se usa desde cualquier archivo como `Theme.accent`, `Theme.barHeight`…
+Se usa desde cualquier archivo como `Theme.accent`, `Theme.radius`…
 
-- **Colores:** `bgSolid`, `surface`, `fg`, `muted`, `accent`, `accent2`, `accentDim`, `onAccent`, `frame`, `border`, `red`, `yellow`, pasteles (`pink`, `cyan`, `peach`, `butter`, `mint`), `launcherBg`, `launcherSel`.
-- **Medidas:** `font`, `fontSize` 13, `iconSize` 12, `iconCell` 30, `barHeight` 26, `gap` 8, `radius` 10, `popupGap` 10, `anim` 250 ms, `drawerAnim` 400 ms.
+- **Colores:** `bgSolid`, `surface`, `fg`, `muted`, `accent`, `accentDim`, `onAccent`, `frame`, `border`, `red`, `yellow`.
+- **Medidas:** `font`, `fontSize` 13, `gap` 8, `radius` 10, `anim` 250 ms.
 - **Fondos:** `wallpaper`, `desktopWallpaper`.
 - **Utilidades:** `withAlpha(color, a)`, `wheelStep(v, d)` (paso de rueda 0–1; el volumen puede pasar de 1), `focusedScreen`.
 - **IPC:** `qs ipc call theme reload` → relee `theme.json` y se recolorea todo (lo llama `wasdjy-theme`).
@@ -80,17 +79,9 @@ Se usa desde cualquier archivo como `Theme.accent`, `Theme.barHeight`…
 
 | Componente | Qué es | Uso típico |
 |---|---|---|
-| `BarIcon` | Icono/texto clicable con tooltip y rueda. Centra glifos Nerd Font por su tinta | `BarIcon { icon:"󰕾"; tooltip:…; onClicked:…; onScrolledUp:… }` |
-| `BarPopup` | Ventana que cae bajo un elemento de la barra. Se cierra con Esc o clic fuera | `popup.toggle()`; `open()`, `close()` |
-| `PopupBox` | La caja (fondo+borde) de popups y tooltips | dentro de BarPopup/Tooltip |
-| `ReopenGuard` | Evita que el clic que cierra un popup lo reabra (300 ms) | `guard.closed()` / `guard.canOpen()` |
-| `Tooltip` | Tooltip bajo (o sobre) un `target`, con pequeño retardo | `show: hover` |
 | `Drawer` | Fila que se desliza al pasar el ratón (como waybar drawer) | lo usa `Status` |
-| `Island` | Agrupa módulos de la barra en fila (sin marco) | `padding` |
 | `Slider` | Slider 0–1: arrastrar, clic, rueda. Señal `moved(v)` | OSD, mezclador |
-| `SliderRow` | Icono + slider + porcentaje | volumen, brillo |
 | `TextButton` | Botón de texto (`primary` = color acento) | paneles, diálogos |
-| `TrayMenu` | Menú clic derecho de la bandeja (submenús in-place con "Back") | `Tray` |
 
 ---
 
@@ -101,14 +92,9 @@ Se usa desde cualquier archivo como `Theme.accent`, `Theme.barHeight`…
 | `Audio` | Salida de audio por defecto (Pipewire) | `volume`, `muted`, `icon`, `bluetooth`, `toggleMute()`, `setVolume()`, `step()` |
 | `Battery` | Batería (UPower) + avisos al 15 % y 5 % con `notify-send` | `present`, `percent`, `charging`, `plugged` |
 | `Brightness` | Brillo con `brightnessctl`; lee `/sys/class/backlight` (script `backlight-device`) | `available`, `percent`, `icon`, `raise/lower/set` |
-| `NightLight` | Luz nocturna; delega en `scripts/nightlight.sh` | `state`, `temperature`, `toggle/warmer/cooler` |
-| `Net` | Red: wifi/cable, señal, IP, velocidad de bajada/subida | `wifi`, `wired`, `signal`, `ip`, `down`, `up`, `wifiMenu()`, `bluetoothMenu()` |
-| `Player` | Reproductor MPRIS (el que suena o el primero) | `playing`, `player` |
 | `Idle` | "Cafeína": inhibe hypridle con una ventana 1×1 invisible | `inhibited` (guarda en `$XDG_RUNTIME_DIR/qs-idle-inhibited`) |
 | `Lock` | Lógica del bloqueo: verifica contraseña con **PAM** | `locked`, `password`, `checking`, `failed`, `attempts`, `capsLock` |
-| `TopBar` | Mostrar/ocultar barra (Super+B) y fondo "definido" (doble clic); colores según brillo del fondo (ffmpeg) | `shown`, `solidBackground`, `belowBar`, `fg/muted/accent` |
 | `Launcher` | **Cerebro del lanzador**: modos, listas, qué pasa al elegir | `open`, `mode`, `items`, `toggle(mode)` |
-| `Welcome` | Estado del asistente de bienvenida | `open`, `firstRun` |
 
 ### Modos del lanzador (`Launcher.qml`)
 
@@ -147,10 +133,6 @@ Cada modo define ancho, título, de dónde salen las filas (`items` o `proc`), p
 
 ### Ventanas / overlays
 
-`WelcomeWindow` (asistente de bienvenida, página de tema y modo):
-
-![Bienvenida](capturas/bienvenida.png)
-
 | Módulo | Función |
 |---|---|
 | `LauncherWindow` | Ventana del lanzador (la lógica está en `Launcher`). Teclas: ↑↓ / Ctrl+J/K / Tab, Enter, Esc |
@@ -158,7 +140,6 @@ Cada modo define ancho, título, de dónde salen las filas (`items` o `proc`), p
 | `Wallpaper` | Fondo en cada pantalla (sustituye hyprpaper) |
 | `LockScreen` + `LockSurface` | Bloqueo de sesión Wayland; `LockSurface` dibuja hora, fecha, usuario y campo de contraseña |
 | `PolkitDialog` | Pide contraseña para pkexec, montar discos… (sustituye hyprpolkitagent) |
-| `WelcomeWindow` | Asistente de primer arranque: tema/modo, idioma/teclado, red, atajos |
 
 ---
 
@@ -167,7 +148,6 @@ Cada modo define ancho, título, de dónde salen las filas (`items` o `proc`), p
 | Script | Qué hace |
 |---|---|
 | `backlight-device` | Imprime la ruta del panel en `/sys/class/backlight` (prioridad raw > platform > firmware). Vacío en sobremesa |
-| `nightlight.sh` | Habla con `hyprsunset`. Sin args: estado en JSON. `toggle`, `up` (más frío), `down` (más cálido) |
 | `dmenu-qs` | dmenu hecho con Quickshell: opciones por stdin, elección por stdout. Flags `-p` prompt, `-P` contraseña, `-c` centrado. Usa un FIFO y llama a `qs ipc call launcher dmenu` |
 | `wmenu` | Enlace a `dmenu-qs` (para `networkmanager_dmenu`, que solo reconoce ciertos lanzadores) |
 | `webapp` | Crea/borra webapps (`.desktop` con `--app=URL` + icono). `--remove` para borrar. Pregunta con `dmenu-qs` |
@@ -186,81 +166,6 @@ for t in raw platform firmware; do
         [ -r "$d/brightness" ] && [ "$(cat "$d/type" 2>/dev/null)" = "$t" ] && { echo "$d"; exit; }
     done
 done
-```
-
-**`scripts/nightlight.sh`**
-
-```bash
-#!/usr/bin/env bash
-# Night light for the Quickshell bar, talks to hyprsunset over IPC
-#   no arguments:   state as JSON: class ("on" | "off" | "unavailable"),
-#                   temperature and next (epoch of the next schedule change).
-#                   The texts are set (and translated) by Quickshell
-#   toggle:         turn on/off
-#   up / down:      cooler / warmer
-#
-# hyprsunset can't be asked whether it is in "identity" (off), so
-# turning it off by hand is saved in $state. It lasts until the next change of the
-# schedule in ~/.config/hypr/hyprsunset.conf, which overrides the button.
-
-warm=4000
-step=250
-state="${XDG_RUNTIME_DIR:-/tmp}/nightlight-off"
-conf="$HOME/.config/hypr/hyprsunset.conf"
-
-# Quickshell (services/NightLight.qml) reads the state again after each action
-
-current() {
-    hyprctl hyprsunset temperature 2>/dev/null | grep -oE '^[0-9]+$'
-}
-
-# Epoch of the last and next profile change of the schedule: "last next"
-profile_changes() {
-    local now last=0 next=0 t ts day
-    now=$(date +%s)
-    for t in $(sed -nE 's/^\s*time\s*=\s*([0-9]{1,2}:[0-9]{2}).*/\1/p' "$conf"); do
-        for day in yesterday today tomorrow; do
-            ts=$(date -d "$day $t" +%s)
-            (( ts <= now && ts > last )) && last=$ts
-            (( ts > now && (next == 0 || ts < next) )) && next=$ts
-        done
-    done
-    echo "$last $next"
-}
-
-is_on() {
-    local t=$1 changes
-    [ "$t" -lt 6000 ] || return 1
-    [ -f "$state" ] || return 0
-    read -ra changes < <(profile_changes)
-    (( $(stat -c %Y "$state") <= changes[0] ))
-}
-
-t=$(current)
-
-case "$1" in
-    toggle)
-        [ -n "$t" ] || exit 0
-        if is_on "$t"; then
-            hyprctl hyprsunset identity >/dev/null
-            touch "$state"
-        else
-            hyprctl hyprsunset temperature "$warm" >/dev/null
-            rm -f "$state"
-        fi ;;
-    up|down)
-        [ -n "$t" ] && is_on "$t" || exit 0
-        [ "$1" = up ] && t=$((t + step)) || t=$((t - step))
-        t=$(( t < 2500 ? 2500 : t > 5750 ? 5750 : t ))
-        hyprctl hyprsunset temperature "$t" >/dev/null ;;
-    *)
-        if [ -z "$t" ]; then class=unavailable
-        elif is_on "$t"; then class=on
-        else class=off
-        fi
-        read -ra changes < <(profile_changes)
-        echo "{\"class\": \"$class\", \"temperature\": ${t:-0}, \"next\": ${changes[1]}}" ;;
-esac
 ```
 
 **`scripts/dmenu-qs`**
@@ -460,7 +365,6 @@ Los atajos de Hyprland usan estos comandos.
 | `brightness` | `up`, `down` |
 | `idle` | `toggle`, `get` |
 | `lock` | `lock` (sin forma de desbloquear desde fuera, solo contraseña) |
-| `welcome` | `open` |
 | `theme` | `reload` |
 
 ---

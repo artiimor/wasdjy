@@ -1,6 +1,6 @@
 # Keybindings
 
-**Super+/** shows the cheatsheet on screen (its labels follow your [language](welcome-languages.md)).
+**Super+/** shows the cheatsheet on screen (its labels follow your [language](languages.md)).
 Everything here comes from [`binds.lua`](../.config/hypr/config/binds.lua) and
 [`desktopmode.lua`](../.config/hypr/config/desktopmode.lua); gestures from
 [`inputs.lua`](../.config/hypr/config/inputs.lua). Add your own in `~/.config/hypr/config/user.lua`
@@ -24,7 +24,7 @@ left **Alt** key ([below](#keyboard-remapping-keyd)).
 | Super+Ctrl+T | Text editor (GNOME Text Editor) |
 | Super+Shift+C / XF86Calculator | Calculator (GNOME Calculator) |
 | Ctrl+Shift+Esc | System monitor (btop in a terminal) |
-| Super+M | System menu: Update, Doctor, Install apps, Style ›, Layout ›, Welcome, Power › |
+| Super+M | System menu: Update, Doctor, Install apps, Style ›, Layout ›, Power › |
 | Super+Esc | Power menu |
 | Super+B | Show / hide the top bar |
 | Super+Ctrl+V | Clipboard history |

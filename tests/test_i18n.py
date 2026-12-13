@@ -43,19 +43,6 @@ def qml_texts(root):
             for s in re.findall(r"I18n\.tr\(" + STR, f.read_text())}
 
 
-def bind_texts():
-    # Hyprland bind descriptions (translated by the root Launcher with I18n.tr):
-    # the "description = ..." literals and the last argument of bindDigits(..., end, "X")
-    # and resizeBind("H", -50, 0, "X"), which pass it through the desc variable
-    out = set()
-    for f in (CONFIG / "hypr/config").glob("*.lua"):
-        text = lines(f, "--")
-        for expr in re.findall(r"description = ([^}\n]*)", text):
-            out |= {json.loads(f'"{s}"') for s in re.findall(STR, expr)}
-        out |= {json.loads(f'"{s}"') for s in re.findall(r"(?:end|\d), " + STR + r"\)\s*$", text, re.M)}
-    return out
-
-
 def is_python(path):
     return path.read_text().startswith("#!/usr/bin/env python3")
 
@@ -89,7 +76,7 @@ def bash_texts():
 
 
 CASES = {
-    "quickshell": (QS / "i18n/es.json", qml_texts(QS) | bind_texts()),
+    "quickshell": (QS / "i18n/es.json", qml_texts(QS)),
     "themes": (LIB / "i18n/es.json", python_texts() | bash_texts()),
 }
 

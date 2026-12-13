@@ -7,7 +7,7 @@
 //   }
 // primary: true is the main button (accent background). The rest is changed
 // like in any Rectangle (implicitHeight, color, border...) and the text
-// with font and textColor.
+// with font.
 import QtQuick
 import qs
 
@@ -16,7 +16,6 @@ Rectangle {
 
     property alias text: label.text
     property alias font: label.font
-    property alias textColor: label.color
     property bool primary: false
     property color hoverColor: Theme.accentDim
     property int padding: 20

@@ -4,8 +4,8 @@
 // Structure:
 //   Theme.qml     colors and sizes (the first thing to touch)
 //   modules/      windows and islands (launcher, OSD, lock...)
-//   components/   reusable pieces (island, icon with tooltip, drawer)
-//   services/     shared data (memory, brightness, night light...)
+//   components/   reusable pieces (button, slider)
+//   services/     shared data (audio, brightness, battery...)
 //   scripts/      shell scripts used by the modules
 
 import QtQuick
@@ -34,9 +34,6 @@ ShellRoot {
     // These only go on the focused screen
     Osd {}
     PolkitDialog {}
-
-    // First-start wizard (and from the system menu): nothing loaded while closed
-    LazyLoader { active: Welcome.open; WelcomeWindow {} }
 
     // Lock screen (on all of them, only while locked)
     LockScreen {}

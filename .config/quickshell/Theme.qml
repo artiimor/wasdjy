@@ -2,7 +2,7 @@
 // ("ui" section). Change theme: Super+Ctrl+T or `wasdjy-theme <theme>`,
 // which notifies with `qs ipc call theme reload` and everything is recolored at once.
 // The fallback values below are Miami night's.
-// Used from any file as Theme.accent, Theme.barHeight...
+// Used from any file as Theme.accent, Theme.radius...
 pragma Singleton
 
 import QtQuick
@@ -15,7 +15,7 @@ Singleton {
 
     // "ui" section of the active theme's theme.json
     property var ui: ({})
-    // "light": true in theme.json: light theme (e.g. the bar is more opaque)
+    // "light": true in theme.json: light theme (e.g. primary buttons)
     property bool themeLight: false
 
     FileView {
@@ -62,40 +62,23 @@ Singleton {
     readonly property color fg: ui.fg ?? "#f0eff1"
     readonly property color muted: ui.muted ?? "#5d6088"
     readonly property color accent: ui.accent ?? "#848bbd"
-    readonly property color accent2: ui.accent2 ?? "#36f9f6"
     readonly property color accentDim: ui.accentDim ?? "#6b6789" // for borders and gradients
     // Text and symbols on the selected row / primary button
     readonly property color onAccent: bgSolid
-    // Border of windows and popups (launcher menus, bar popups, OSD, polkit,
-    // notifications...): the strong high-contrast one
+    // Border of windows and popups (OSD, polkit...): the strong high-contrast one
     readonly property color frame: withAlpha(fg, 0.75)
     readonly property color red: ui.red ?? "#fe4450"
     readonly property color yellow: ui.yellow ?? "#fede5d"
 
-    // Pastels: one color per function
-    readonly property color pink: ui.pink ?? "#e89bd0"
-    readonly property color cyan: ui.cyan ?? "#86d4dc"
-    readonly property color peach: ui.peach ?? "#f2b8a0"
-    readonly property color butter: ui.butter ?? "#f0d99a"
-    readonly property color mint: ui.mint ?? "#9fdcc0"
-
-    // Launcher background and its selected row
-    readonly property color launcherBg: ui.launcherBg ?? "#1c2030"
-    readonly property color launcherSel: ui.launcherSel ?? "#2a3045"
-
-    // Thin border of the islands
+    // Thin border
     readonly property color borderBase: ui.border ?? "#b893ce"
     readonly property color border: withAlpha(borderBase, 0.25)
 
     readonly property string font: "Inter"
     readonly property int fontSize: 13
-    readonly property int iconSize: 12
-    readonly property int iconCell: 30 // fixed width of each bar icon (glyphs and tray)
 
-    readonly property int barHeight: 26
-    readonly property int gap: 8      // spacing between islands and bar margin
+    readonly property int gap: 8      // spacing and screen margin
     readonly property int radius: 10
-    readonly property int popupGap: 10 // spacing between the bar and its popups and tooltips
 
     // Wallpaper (also used, sharp and barely darkened, on the lock screen)
     readonly property string wallpaper: "file://" + Quickshell.env("HOME") + "/.config/backgrounds/wallpaper.jpg"
@@ -112,5 +95,4 @@ Singleton {
     }
 
     readonly property int anim: 250   // animation duration (ms)
-    readonly property int drawerAnim: 400
 }

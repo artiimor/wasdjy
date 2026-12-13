@@ -23,7 +23,7 @@ and the small pieces that talk to you: notifications, OSD, night light, lock scr
 
 One search window with several modes. Every mode is a Super shortcut; press it again to close the window.
 Everything it lists is read live (apps from the `.desktop` files, themes from `~/.config/themes`, shortcuts from Hyprland),
-and the labels follow your [language](welcome-languages.md).
+and the labels follow your [language](languages.md).
 
 | Mode | Open it | You can also run |
 |---|---|---|
@@ -103,7 +103,7 @@ You can also run `~/.config/quickshell/scripts/webapp` or `webapp --remove` from
 
 ## System menu
 
-![The system menu: update, doctor, install apps, style, layout, welcome, power](../screenshots/system-menu.png)
+![The system menu: update, doctor, install apps, style, layout, power](../screenshots/system-menu.png)
 
 **Super+M** opens one menu for what you maintain or restyle:
 
@@ -114,7 +114,6 @@ You can also run `~/.config/quickshell/scripts/webapp` or `webapp --remove` from
 | Install apps | runs `wasdjy-apps`, the optional-apps installer ([install.md](install.md#optional-apps)) |
 | Style › | submenu, below |
 | Layout › | tiling, floating or scrolling as the default for workspaces |
-| Welcome | opens the [first-run wizard](welcome-languages.md) again |
 | Power › | the power menu |
 
 **Right** or **l** opens a submenu, **Left** or **h** goes back to where you were.
@@ -176,4 +175,4 @@ battery indicator and get no warnings.
 ## Related
 
 [modes.md](modes.md) · [themes.md](themes.md) · [keybindings.md](keybindings.md) · [maintenance.md](maintenance.md) ·
-[welcome-languages.md](welcome-languages.md) · [customizing.md](customizing.md) · [install.md](install.md)
+[languages.md](languages.md) · [customizing.md](customizing.md) · [install.md](install.md)

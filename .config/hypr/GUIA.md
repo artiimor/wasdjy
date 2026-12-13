@@ -203,7 +203,7 @@ API: `hl.window_rule({ match = {…}, <efecto> = … })`. Los criterios `class`,
 
 ## 11. Entorno y arranque
 
-- **`environment.lua`:** lee las líneas `export K=V` de `~/.config/uwsm/env`, `env.d/gpu` (lo genera `install.sh` según la GPU) y `env.d/locale` (lo genera `wasdjy-welcome`). Así la sesión sin uwsm queda igual que con uwsm. Expande `$HOME`, `$PATH` y elimina entradas repetidas de `PATH` en cada recarga.
+- **`environment.lua`:** lee las líneas `export K=V` de `~/.config/uwsm/env`, `env.d/gpu` (lo genera `install.sh` según la GPU) y `env.d/locale` (opcional, a mano). Así la sesión sin uwsm queda igual que con uwsm. Expande `$HOME`, `$PATH` y elimina entradas repetidas de `PATH` en cada recarga.
 - **`autostart.lua`** (evento `hyprland.start`): `qs` (barra, fondo, lanzador, OSD, bloqueo, polkit), `hypridle`, `hyprsunset`, y el historial del portapapeles (`wl-paste … | cliphist store`). Con uwsm no ejecuta `dbus-update-activation-environment`.
 
 ---
@@ -223,7 +223,7 @@ Antes de dormir bloquea. `lock_cmd` intenta `qs ipc call lock lock`, y si no, `h
 
 ### hyprsunset (`hyprsunset.conf`)
 
-Colores normales desde las 7:00; 4000 K desde las 21:00. El botón de la barra lo controla con `scripts/nightlight.sh`.
+Colores normales desde las 7:00; 4000 K desde las 21:00.
 
 ### hyprlock
 

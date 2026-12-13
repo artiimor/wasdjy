@@ -20,7 +20,7 @@ When it finishes, reboot and pick the **Hyprland (uwsm-managed)** session. The r
 (like Omarchy): its `bin/` holds the `wasdjy-*` commands and is added to the `PATH` by `~/.config/uwsm/env` (Hyprland
 session) and `~/.profile` (TTY/ssh). Cloned somewhere else, the installer links `~/.local/share/wasdjy` to your clone.
 
-After installing, log in: the first-run wizard ([Welcome and languages](welcome-languages.md)) opens by itself,
+After installing, log in: the desktop follows your system [language](languages.md),
 Super+/ shows the [keybindings](keybindings.md) and [`wasdjy-update`](maintenance.md#updating) keeps it up to date.
 
 ```sh
@@ -46,7 +46,7 @@ Super+/ shows the [keybindings](keybindings.md) and [`wasdjy-update`](maintenanc
 The script is safe to re-run: `pacman` uses `--needed`, overwritten files are backed up, and the machine and user
 files are kept ([Customizing](customizing.md)). It asks for `sudo` once at the start and keeps it alive (not with
 `--update`). A failed package or AUR build is only a warning. Its prompts follow your
-[language](welcome-languages.md) (`[Y/n]`: `y`/`s` or Enter means yes).
+[language](languages.md) (`[Y/n]`: `y`/`s` or Enter means yes).
 
 ### Step 3 in detail
 

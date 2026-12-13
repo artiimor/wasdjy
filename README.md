@@ -27,10 +27,10 @@ Each part has its own tutorial, with screenshots and the commands behind it.
 | [![System menu](screenshots/system-menu.png)](docs/launcher.md) | **[Launcher, menus and notifications](docs/launcher.md)**<br>App launcher, clipboard, emoji, power menu, the system menu, notifications, OSD and lock screen. |
 | [![fastfetch with the wasdjy logo](screenshots/terminal-fastfetch.png)](docs/terminal.md) | **[The terminal](docs/terminal.md)**<br>Ghostty, starship, Neovim on mini.nvim, btop and fastfetch with the wasdjy logo, all following the theme. |
 | [![Keybinding cheatsheet](screenshots/launcher-keys.png)](docs/keybindings.md) | **[Keybindings](docs/keybindings.md)**<br>Every shortcut, and the keyd remapping. Super+/ shows the cheatsheet on screen. |
-| [![First-run welcome](screenshots/welcome-1.png)](docs/welcome-languages.md) | **[First run and languages](docs/welcome-languages.md)**<br>The welcome wizard, and how to translate the desktop (Spanish is included). |
 | [![wasdjy-doctor](screenshots/doctor-terminal.png)](docs/maintenance.md) | **[Updating and troubleshooting](docs/maintenance.md)**<br>`wasdjy-update`, `wasdjy-doctor`, `wasdjy-refresh`, migrations and the fixes for common problems. |
 
-More: **[Customizing](docs/customizing.md)** (what an update keeps and what it overwrites) and
+More: **[Customizing](docs/customizing.md)** (what an update keeps and what it overwrites),
+**[Languages](docs/languages.md)** (Spanish is included) and
 **[Development](docs/development.md)** (repository layout, tests and the developer guides).
 
 "Super" in the docs is whatever key Hyprland receives as Super. With the bundled keyd config it's the physical left

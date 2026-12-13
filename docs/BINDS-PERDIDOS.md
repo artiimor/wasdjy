@@ -1,7 +1,7 @@
 # Binds perdidos al quitar el lanzador y los menús de Quickshell
 
 Se eliminaron `modules/LauncherWindow.qml` y casi todo `services/Launcher.qml`
-(queda solo `binDir`, `lines` y `rows`, que usa el Welcome).
+(más tarde se quitó también el asistente de bienvenida).
 Backup del Launcher.qml original: está en git (`git log -- .config/quickshell/services/Launcher.qml`).
 
 ## Binds eliminados
@@ -37,7 +37,5 @@ Backup del Launcher.qml original: está en git (`git log -- .config/quickshell/s
 
 - `scripts/dmenu-qs`, `scripts/wmenu`, `scripts/webapp` y `networkmanager-dmenu/config.ini`
   hablaban con el lanzador (`ipc call launcher dmenu`): ya no funcionan.
-  Afecta a: botón wifi/bluetooth del asistente Welcome (`Net.wifiMenu`/`bluetoothMenu`)
-  y a crear webapps.
-- `services/TopBar.qml`: su IPC `bar` sigue existiendo pero ya nadie lo llama.
+  Afecta a crear webapps.
 - `GUIA.md` / `docs/launcher.md` siguen describiendo el lanzador.

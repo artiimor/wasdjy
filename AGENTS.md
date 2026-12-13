@@ -12,7 +12,7 @@ Piezas principales:
 |---|---|
 | `.config/hypr/` | Hyprland con config en **Lua** (`hyprland.lua` + `config/*.lua`) |
 | `.config/quickshell/` | Barra, lanzador, notificaciones y bloqueo (QML). `Theme.qml` es el singleton de estilo |
-| `bin/` | Scripts `wasdjy-theme`, `wasdjy-config`, `wasdjy-background`, `wasdjy-font` (fuente y tamaño de la terminal), `wasdjy-gaps` (huecos entre ventanas), `wasdjy-welcome` (backend del asistente de primer arranque) (Python) y `wasdjy-screenshot` (captura de una zona, Super+Shift+P), `wasdjy-update`, `wasdjy-migrate`, `wasdjy-doctor` (comprueba la instalación y ofrece arreglar paquetes, servicios, migraciones y Quickshell; `--yes` sin preguntar), `wasdjy-refresh` (restaura una app de `~/.config`), `wasdjy-apps` (instalador de apps opcionales con fzf; su lista, en el propio script) (bash), en el `PATH` |
+| `bin/` | Scripts `wasdjy-theme`, `wasdjy-config`, `wasdjy-background`, `wasdjy-font` (fuente y tamaño de la terminal), `wasdjy-gaps` (huecos entre ventanas) (Python) y `wasdjy-screenshot` (captura de una zona, Super+Shift+P), `wasdjy-update`, `wasdjy-migrate`, `wasdjy-doctor` (comprueba la instalación y ofrece arreglar paquetes, servicios, migraciones y Quickshell; `--yes` sin preguntar), `wasdjy-refresh` (restaura una app de `~/.config`), `wasdjy-apps` (instalador de apps opcionales con fzf; su lista, en el propio script) (bash), en el `PATH` |
 | `lib/` | `themelib.py` (librería común de `bin/`) y sus traducciones `i18n/`; `wasdjy.sh` (`t`, `tl`, `ask`, `step`…, `KEEP`, `copy_tree`, `fix_home`, `aur_install`, `repo_setup` de los scripts bash); `packages.sh` (listas de paquetes de `install.sh`, `wasdjy-doctor` y el metapaquete) |
 | `pkg/` | Repo pacman propio `[wasdjy]`: PKGBUILDs que compila la CI (`.github/workflows/packages.yml`) y su clave `wasdjy.gpg` |
 | `migrations/` | Migraciones: scripts que se ejecutan una vez por máquina (ver su `README.md`) |
@@ -34,7 +34,7 @@ Piezas principales:
   `hl.get_active_window()`, `hl.exec_cmd(…)`. Copiar el patrón de un archivo vecino.
 - Utilidades comunes en `config/util.lua` (`HOME`, `exists`, `TERMINAL_CLASSES`).
 - `config/theme.lua` lo **genera** `wasdjy-theme`: no se edita a mano.
-- Las variables de entorno solo se definen en `.config/uwsm/env` (y `env.d/gpu`, que genera install.sh si NVIDIA es la gráfica principal, y `env.d/locale`, que escribe `wasdjy-welcome`); `environment.lua` las lee de ahí (uwsm lee `env.d/*` solo).
+- Las variables de entorno solo se definen en `.config/uwsm/env` (y `env.d/gpu`, que genera install.sh si NVIDIA es la gráfica principal, y `env.d/locale`, opcional y a mano); `environment.lua` las lee de ahí (uwsm lee `env.d/*` solo).
 - `keyd.lua` reajusta keyd en caliente al arrancar (intercambio Alt/Super), solo si existe `/etc/keyd/thinkpad.conf`. Ver su cabecera.
 
 ### Escritorio
@@ -87,12 +87,9 @@ Piezas principales:
 ### Quickshell
 - `shell.qml` es la raíz; `Theme.qml` es el singleton con colores
   y helpers (`withAlpha`). Los módulos usan `import qs`.
-- Datos compartidos en `services/` (Audio, Player, Battery, Net…).
-- Menú de sistema: modo `menu` de `services/Launcher.qml` (Update, Doctor, Install apps, Style, Layout, Welcome, Power; Super+M y botón ⏻ de
+- Datos compartidos en `services/` (SinkAudio, Battery, Brightness…).
+- Menú de sistema: modo `menu` de `services/Launcher.qml` (Update, Doctor, Install apps, Style, Layout, Power; Super+M y botón ⏻ de
   `modules/Status.qml`).
-- Asistente de primer arranque (`modules/WelcomeWindow.qml` + `services/Welcome.qml`; tema, idioma y teclado, red, atajos; issue #11): sale mientras no exista `~/.local/state/wasdjy/welcome`
-  (instalación nueva; la migración `20261129-welcome` lo crea en las existentes). Datos y escritura con `wasdjy-welcome`.
-  Se reabre con *Welcome* del menú de sistema o `qs ipc call welcome open`.
 - Recarga sola al guardar. Se avisa con `qs ipc call theme reload`.
 - Añadir un `component X:` en línea a un archivo ya cargado rompe la recarga en caliente
   ("X is not a type") hasta reiniciar qs: mejor un archivo aparte.

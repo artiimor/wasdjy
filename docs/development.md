@@ -46,7 +46,7 @@ wasdjy/                           (~/.local/share/wasdjy)
 │   ├── etc/udev/rules.d/         power saver profile on battery, balanced on AC
 │   └── usr/share/                greeter background, Plymouth "sobrio" theme (packaged as wasdjy-plymouth)
 ├── docs/                         the manuals linked from the README: install, keybindings, customizing, modes, themes,
-│                                 launcher, terminal, welcome-languages, maintenance, development
+│                                 launcher, terminal, languages, maintenance, development
 ├── tests/                        pytest tests + run.sh (linters); CI in .github/workflows/ci.yml
 └── screenshots/                  the images in the README
 ```
