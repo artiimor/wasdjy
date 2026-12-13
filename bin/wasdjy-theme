@@ -359,16 +359,21 @@ def apply(name):
 
 def print_list():
     # --list: the Quickshell theme menu (Super+T). Each row has its palette
-    # (terminal background and text, accent and 6 ANSI colors) and whether it is light; the
+    # (terminal background and text, accent and 6 ANSI colors), whether it is light and its
+    # background image (the chosen one or the first in its backgrounds/ folder, "" if none); the
     # theme.json files that can't be read are skipped
     cur = current_theme()
+    bgs = load_script("wasdjy-background")
+    chosen = bgs.load()
     for d in list_themes():
         try:
             j = load_theme(d)
+            files = {n: p for n, p in bgs.backgrounds(d).items() if n != "pepes"}  # the theme's own folder only
+            image = files.get(chosen.get(d)) or next(iter(files.values()), "")
             term, c = j["term"], j["term"]["colors"]
             print(json.dumps({"dir": d, "name": j.get("name", d), "cur": d == cur,
                               "light": bool(j.get("light")),
-                              "bg": term["background"], "fg": term["foreground"],
+                              "bg": term["background"], "fg": term["foreground"], "image": image,
                               "colors": [j["ui"]["accent"]] + c[1:7]}))
         except (OSError, ValueError, KeyError, IndexError):
             pass

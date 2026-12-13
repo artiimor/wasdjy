@@ -151,6 +151,7 @@ hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd(shellCmd("spotlight toggle", "qs 
 if PROFILE_MAC then
 	hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd(macshell .. "power toggle"), { description = "Power menu" })
 end
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(shellCmd("spotlight toggle", "qs ipc call panel toggle themes")), { description = "themes" })
 hl.bind(mainMod .. " + CTRL + SHIFT + B", hl.dsp.exec_cmd("~/.local/share/wasdjy/bin/wasdjy-background --next"), { description = "Next wallpaper" })
 -- System menu (update, doctor, Style → theme, font, background..., power); in Mac Mode it
 -- opens macshell's Appearance window directly (the rest is in the bar's System popup)
