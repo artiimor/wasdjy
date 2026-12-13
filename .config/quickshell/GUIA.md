@@ -1,6 +1,6 @@
 # Guía de Quickshell (wasdjy)
 
-Quickshell (`qs`) dibuja toda la interfaz: barra, lanzador, notificaciones, OSD, bloqueo, dock, fondo de pantalla…
+Quickshell (`qs`) dibuja toda la interfaz: barra, lanzador, notificaciones, OSD, bloqueo, fondo de pantalla…
 Está escrito en **QML**. Al guardar cualquier `.qml` de esta carpeta, `qs` se recarga solo.
 
 El shell es `shell.qml` + `Bar.qml` + `modules/ components/ services/`.
@@ -57,7 +57,7 @@ quickshell/
 ## 3. Cómo arranca todo (`shell.qml`)
 
 1. Se crea **una `Bar` por pantalla** (`Variants` sobre `Quickshell.screens`), solo si `TopBar.shown` (Super+B la oculta y la destruye).
-2. Siempre: `Dock`, `Wallpaper`, `Osd`, `LauncherWindow`, `PolkitDialog`, `LockScreen`.
+2. Siempre: `Wallpaper`, `Osd`, `LauncherWindow`, `PolkitDialog`, `LockScreen`.
 3. Las notificaciones las sirve wasdjy-bar: aquí no hay servidor.
 4. `WelcomeWindow` solo mientras `Welcome.open`.
 5. Fuerza la creación de los singletons `Idle` y `Battery` aunque nadie los use (necesitan existir por su IPC y por el aviso de batería baja).
@@ -91,7 +91,6 @@ Se usa desde cualquier archivo como `Theme.accent`, `Theme.barHeight`…
 | `SliderRow` | Icono + slider + porcentaje | volumen, brillo |
 | `TextButton` | Botón de texto (`primary` = color acento) | paneles, diálogos |
 | `TrayMenu` | Menú clic derecho de la bandeja (submenús in-place con "Back") | `Tray` |
-| `StateList` | Líneas de un fichero `~/.local/state/...` siempre actualizadas | dock-apps, desktopmode |
 
 ---
 
@@ -109,8 +108,6 @@ Se usa desde cualquier archivo como `Theme.accent`, `Theme.barHeight`…
 | `Lock` | Lógica del bloqueo: verifica contraseña con **PAM** | `locked`, `password`, `checking`, `failed`, `attempts`, `capsLock` |
 | `TopBar` | Mostrar/ocultar barra (Super+B) y fondo "definido" (doble clic); colores según brillo del fondo (ffmpeg) | `shown`, `solidBackground`, `belowBar`, `fg/muted/accent` |
 | `Launcher` | **Cerebro del lanzador**: modos, listas, qué pasa al elegir | `open`, `mode`, `items`, `toggle(mode)` |
-| `DesktopMode` | Layout de cada workspace (flotante/tiling/scrolling) | `layoutOf(name)` |
-| `Hypr` | Manda comandos a Hyprland (Lua `hl.dsp.…`) | `dispatch(...cmds)` |
 | `Welcome` | Estado del asistente de bienvenida | `open`, `firstRun` |
 
 ### Modos del lanzador (`Launcher.qml`)
@@ -158,7 +155,6 @@ Cada modo define ancho, título, de dónde salen las filas (`items` o `proc`), p
 |---|---|
 | `LauncherWindow` | Ventana del lanzador (la lógica está en `Launcher`). Teclas: ↑↓ / Ctrl+J/K / Tab, Enter, Esc |
 | `Osd` | Aviso de volumen / micro / brillo (sustituye swayosd) |
-| `Dock` | Dock en workspaces flotantes: apps ancladas (`~/.local/state/dock-apps`), en ejecución, minimizadas, magnificación, autohide |
 | `Wallpaper` | Fondo en cada pantalla (sustituye hyprpaper) |
 | `LockScreen` + `LockSurface` | Bloqueo de sesión Wayland; `LockSurface` dibuja hora, fecha, usuario y campo de contraseña |
 | `PolkitDialog` | Pide contraseña para pkexec, montar discos… (sustituye hyprpolkitagent) |

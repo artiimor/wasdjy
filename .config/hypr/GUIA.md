@@ -142,7 +142,6 @@ Cada workspace es `tiling` (dwindle), `floating` o `scrolling`.
 
 - Los numerados usan el layout base elegido en el menú (`DesktopSetDefaultLayout(nombre)`; por defecto tiling). Los que tienen nombre (p. ej. `gaming`) son tiling.
 - Solo se guardan **las excepciones** a la base, una por línea `"<workspace> <layout>"`, en `desktop-workspaces-default`.
-- Salida pública que lee Quickshell (dock, números, icono del layout): `desktop-workspaces` (flotantes) y `desktop-scrolling`.
 
 ### 7.2 Etiqueta `desktop`
 
@@ -156,15 +155,11 @@ Las ventanas que *nosotros* hacemos flotar llevan la etiqueta `desktop`. Así, a
 
 `raise()` sube las flotantes al pulsar. Con `follow_mouse = 1` pasar el ratón enfoca pero no sube. Las maximizadas se "desmaximizan y maximizan" para que las flotantes abiertas encima no queden detrás.
 
-### 7.5 Minimizar
-
-Mueve la ventana al workspace especial `special:minimized` sin seguirla; se recupera desde el dock.
-
-### 7.6 Eventos (`hl.on`)
+### 7.5 Eventos (`hl.on`)
 
 `workspace.created_early` (aplica layout), `window.open` (flota si el workspace es de escritorio), `window.move_to_workspace` (se adapta al destino), `window.update_state` (ajusta a pantalla).
 
-### 7.7 Carga de hyprbars
+### 7.6 Carga de hyprbars
 
 Al final del fichero: se carga el plugin y se configuran barra y botones. Todo eso está explicado en `GUIA-HYPRBARS.md`.
 

@@ -1,6 +1,6 @@
 # Guía de hyprbars (wasdjy)
 
-**hyprbars** es el plugin de Hyprland que dibuja la barra de título de cada ventana flotante (botones de cerrar, minimizar y maximizar, y el título). Es el de `hyprwm/hyprland-plugins` con **4 parches locales**, empaquetado como `wasdjy-hyprbars`.
+**hyprbars** es el plugin de Hyprland que dibuja la barra de título de cada ventana flotante (botones de cerrar y maximizar, y el título). Es el de `hyprwm/hyprland-plugins` con **4 parches locales**, empaquetado como `wasdjy-hyprbars`.
 
 Guías relacionadas: `GUIA.md` (Hyprland), `../quickshell/GUIA.md`.
 
@@ -51,14 +51,13 @@ Se pasan en `hl.config({ plugin = { hyprbars = { … } } })`:
 | Botón | Acción |
 |---|---|
 | Cerrar | `hyprctl dispatch 'hl.dsp.window.close()'` |
-| Minimizar | mueve la ventana a `special:minimized` sin seguirla (se recupera desde el dock) |
 | Maximizar | `fullscreen({ mode = "maximized", action = "toggle" })` |
 
-Iconos: glifos de Nerd Font (`󰅖` cerrar, `󰍴` minimizar, `󰝣` maximizar).
+Iconos: glifos de Nerd Font (`󰅖` cerrar, `󰝣` maximizar).
 
 ### Botones
 
-Solo el glifo (sin círculo), 24 px, a la derecha: cerrar, maximizar, minimizar (de derecha a izquierda). Color del título. Al pasar por encima se dibuja un cuadrado translúcido detrás (`hover_bg_color`).
+Solo el glifo (sin círculo), 24 px, a la derecha: cerrar, maximizar (de derecha a izquierda). Color del título. Al pasar por encima se dibuja un cuadrado translúcido detrás (`hover_bg_color`).
 
 ---
 
@@ -101,7 +100,6 @@ Instalado ahora: `wasdjy-hyprbars 0.57.2-7` sobre `hyprland 0.57.2-2.1`.
 ```
 Tema y fuente ──► tamaños, colores y botones (desktopmode.lua)
                                      │
-Minimizar ──► special:minimized ──► dock de Quickshell
 ```
 
 La altura de la barra (`TITLEBAR`: 28) se usa también para calcular el área útil de las ventanas flotantes, así que si la cambias, cámbiala en un solo sitio: la constante `TITLEBAR` de `desktopmode.lua` (alimenta `bar_height` y `usableArea()`).

@@ -1,10 +1,8 @@
 # wasdjy
 
 My **Hyprland** desktop for **CachyOS / Arch Linux**: Hyprland with a Lua config, and **Quickshell** for everything else
-(bar, launcher, menus, notifications, OSD, wallpaper, lock screen, polkit dialog and dock).
+(bar, launcher, menus, notifications, OSD, wallpaper, lock screen, and polkit dialog).
 A tiling desktop with scrolling and floating (desktop mode) workspaces on demand, and 17 color themes on top.
-
-![Desktop mode: floating windows with titlebars and the dock](screenshots/mode-normal-desktop.png)
 
 Designed by me and implemented with help from [Claude Code](https://claude.com/claude-code).
 [Omarchy](https://omarchy.org) inspired the desktop mode, the theme switcher and the per-theme backgrounds.
@@ -24,7 +22,7 @@ Each part has its own tutorial, with screenshots and the commands behind it.
 
 | | |
 |---|---|
-| [![Normal mode, tiling](screenshots/mode-normal-tiling.png)](docs/modes.md) | **[Layouts](docs/modes.md)**<br>Tiling, scrolling or floating workspaces, titlebars, a dock and the bar. Super+Alt+D cycles a workspace's layout. |
+| [![Normal mode, tiling](screenshots/mode-normal-tiling.png)](docs/modes.md) | **[Layouts](docs/modes.md)**<br>Tiling, scrolling or floating workspaces, titlebars and the bar. Super+Alt+D cycles a workspace's layout. |
 | [![The same desktop in four themes](screenshots/themes-collage.png)](docs/themes.md) | **[Themes, fonts and backgrounds](docs/themes.md)**<br>17 themes (6 of them light) recolor Hyprland, Quickshell, terminals, Neovim, GTK and Qt at once. Fonts, gaps and a wallpaper per theme. |
 | [![System menu](screenshots/system-menu.png)](docs/launcher.md) | **[Launcher, menus and notifications](docs/launcher.md)**<br>App launcher, clipboard, emoji, power menu, the system menu, notifications, OSD and lock screen. |
 | [![fastfetch with the wasdjy logo](screenshots/terminal-fastfetch.png)](docs/terminal.md) | **[The terminal](docs/terminal.md)**<br>Ghostty, starship, Neovim on mini.nvim, btop and fastfetch with the wasdjy logo, all following the theme. |

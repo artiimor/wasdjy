@@ -121,8 +121,7 @@ You can also run `~/.config/quickshell/scripts/webapp` or `webapp --remove` from
 
 ![The Style submenu: theme, font, font size, gaps, background](../screenshots/style-menu.png)
 
-**Style ›** has: Theme › (Dark / Light), Font ›, Font size ›, Gaps ›, Background ›, Dock
-auto-hide and Hide bar. Rows with a current value show it on the right; picking a theme, font or gap value applies it
+**Style ›** has: Theme › (Dark / Light), Font ›, Font size ›, Gaps ›, Background › and Hide bar. Rows with a current value show it on the right; picking a theme, font or gap value applies it
 immediately.
 
 ## Notifications

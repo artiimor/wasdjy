@@ -33,19 +33,6 @@ Singleton {
         }
     }
 
-    // Desktop-mode dock: auto-hides ("auto", default if missing) or always shown
-    // ("always", reserving its space)
-    FileView {
-        id: dockFile
-        path: Quickshell.env("HOME") + "/.local/state/dock-autohide"
-        blockLoading: true
-        printErrors: false
-        watchChanges: true
-        onFileChanged: reload()
-    }
-    readonly property bool dockAutohide: !(dockFile.loaded && dockFile.text().trim() === "always")
-    function setDockAutohide(on) { dockFile.setText(on ? "auto\n" : "always\n"); }
-
     IpcHandler {
         target: "theme"
         function reload(): void {

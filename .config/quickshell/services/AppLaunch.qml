@@ -1,10 +1,9 @@
 // What is left of the old Quickshell launcher (the launcher itself now lives in wasdjy-bar):
-// just the helpers that the Dock and the Welcome wizard still use.
+// just the helpers that the Welcome wizard still uses.
 pragma Singleton
 
 import QtQuick
 import Quickshell
-import qs
 
 Singleton {
     id: root
@@ -24,16 +23,5 @@ Singleton {
             keys.forEach((k, i) => row[k] = k === "cur" ? v[i] === "1" : v[i]);
             return row;
         });
-    }
-
-    // Launches a desktop entry. `float`: opens floating, centered, at 65% of the screen
-    function launch(e, float) {
-        const cmd = ["uwsm-app", "--", ...(e.runInTerminal ? ["ghostty", "-e", ...e.command] : e.command)];
-        if (float) {
-            const q = a => "'" + String(a).replace(/'/g, "'\\''") + "'";
-            Hypr.dispatch(`hl.dsp.exec_cmd(${JSON.stringify(cmd.map(q).join(" "))}, { float = true, size = { "monitor_w*0.65", "monitor_h*0.65" }, center = true })`);
-        } else {
-            Quickshell.execDetached(cmd);
-        }
     }
 }

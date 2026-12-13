@@ -425,7 +425,7 @@ fi
 # ---------------------------------------------------------------- 5. window buttons
 
 step "$(t "5. Title bars (patched hyprbars)")"
-# The close/minimize/maximize buttons come from hyprbars (macOS style):
+# The close and maximize buttons come from hyprbars (macOS style):
 # the ones drawn by the apps themselves are removed so they don't show twice
 if ask "$(t "Remove the window buttons drawn by GTK and Brave (keeping only the hyprbars ones)?")"; then
 	# GTK 4 / libadwaita reads it from here; GTK 3 from gtk-3.0/settings.ini (step 3)

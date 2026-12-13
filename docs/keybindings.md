@@ -54,7 +54,7 @@ submenu, ← / h goes back. In menus with tabs (Super+T), ←/→ and Tab switch
 | Super+D | Toggle floating / tiling |
 | Super+Shift+M | Maximize (toggle) |
 | Super+Ctrl+J | Toggle split direction |
-| Super+Alt+D | Cycle this workspace's layout: tiling → [floating](modes.md#desktop-mode-titlebars-minimize-dock) → scrolling |
+| Super+Alt+D | Cycle this workspace's layout: tiling → [floating](modes.md#desktop-mode-titlebars) → scrolling |
 | Alt+Tab | Next window (brings it to the front) |
 | Super+Left drag | Move window |
 | Super+Right drag | Resize window |
@@ -91,7 +91,7 @@ on another monitor is brought to the current one. Number keys are bound by keyco
 | 3-finger swipe left | Toggle floating |
 
 In desktop mode, clicking a window raises it and double-clicking the
-titlebar toggles maximize ([details](modes.md#desktop-mode-titlebars-minimize-dock)).
+titlebar toggles maximize ([details](modes.md#desktop-mode-titlebars)).
 
 Mouse in the bar: clicking the volume icon opens pavucontrol (right click mutes, wheel changes volume), the network icon
 opens the Wi-Fi menu, the Bluetooth icon opens `bzmenu`, the battery percentage opens the power profile menu, and the

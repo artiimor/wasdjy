@@ -1,7 +1,7 @@
 # Binds perdidos al quitar el lanzador y los menús de Quickshell
 
 Se eliminaron `modules/LauncherWindow.qml` y casi todo `services/Launcher.qml`
-(queda solo `binDir`, `lines`, `rows` y `launch`, que usan el Dock y el Welcome).
+(queda solo `binDir`, `lines` y `rows`, que usa el Welcome).
 Backup del Launcher.qml original: está en git (`git log -- .config/quickshell/services/Launcher.qml`).
 
 ## Binds eliminados

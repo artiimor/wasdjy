@@ -1,25 +1,16 @@
 -- Per-workspace layout: tiling, floating or scrolling (Hyprland's scrolling layout).
--- Floating is the desktop mode: windows float, can be minimized and Quickshell
--- shows a dock at the bottom.
+-- Floating is the desktop mode: windows float, with a title bar to drag them.
 --   Super+Alt+D   cycle the current workspace: tiling -> floating -> scrolling -> tiling
---   minimize with the hyprbars button (goes to special:minimized; restored from the dock)
 --
 -- The base layout of the numbered workspaces is the one chosen in the menu
 -- (desktop-layout-default, tiling if missing), set with DesktopSetDefaultLayout(name);
 -- named ones (e.g. gaming) start tiling.
 -- Only the exceptions are stored, one "<workspace> <layout>" per line (so they
--- survive reloads; an old line with just the name means the opposite of the base), and the final lists of floating and scrolling workspaces are
--- written to desktop-workspaces and desktop-scrolling (the rest are tiling), which is what
--- Quickshell (dock, bar numbers, layout icon) reads.
+-- survive reloads; an old line with just the name means the opposite of the base).
 local util = require("config.util")
 local STATE = util.HOME .. "/.local/state/"
--- Public lists, by layout
-local PUBLIC = { floating = STATE .. "desktop-workspaces", scrolling = STATE .. "desktop-scrolling" }
 local exceptionsFile = STATE .. "desktop-workspaces-default"
 local defaultFile = STATE .. "desktop-layout-default"
-local MAX_WS = 99 -- numbered workspaces listed when the base is floating or scrolling (monitor*10 + n)
--- Minimize = move to this special without following it (hyprbars button)
-local MINIMIZED = "special:minimized"
 
 local function readLines(path)
 	local set, fh = {}, io.open(path)
@@ -77,34 +68,12 @@ local function isDesktop(name)
 end
 
 local function save()
-	local ex, public = {}, {}
-	for layout in pairs(PUBLIC) do
-		public[layout] = {}
-	end
-	local function addPublic(name)
-		local list = public[layoutOf(name)]
-		if list then
-			list[#list + 1] = name
-		end
-	end
+	local lines = {}
 	for name, layout in pairs(exceptions) do
-		ex[#ex + 1] = name .. " " .. layout
-		addPublic(name)
+		lines[#lines + 1] = name .. " " .. layout
 	end
-	writeLines(exceptionsFile, ex)
-	-- the rest of the numbered ones, when their base is listed (exceptions are already in)
-	if public[base("1")] then
-		for i = 1, MAX_WS do
-			if not exceptions[tostring(i)] then
-				addPublic(tostring(i))
-			end
-		end
-	end
-	for layout, path in pairs(PUBLIC) do
-		writeLines(path, public[layout])
-	end
+	writeLines(exceptionsFile, lines)
 end
-save() -- on load: the public lists always reflect the current layouts
 
 -- Size of new windows: fraction of the screen (in logical pixels,
 -- hence the division by the scale)
@@ -227,7 +196,7 @@ hl.on("window.open", function(w)
 end)
 
 -- When a window moves between workspaces it adapts to the target's mode
--- (minimizing is moving it to a special: that one is left alone)
+-- (special workspaces are left alone)
 hl.on("window.move_to_workspace", function(w, ws)
 	ws = ws or w.workspace
 	if not ws or ws.special then
@@ -303,7 +272,7 @@ hl.bind("mouse:272", function()
 	end
 end, { non_consuming = true, transparent = true, ignore_mods = true })
 
--- Title bar (close, minimize and maximize) on floating windows.
+-- Title bar (close and maximize) on floating windows.
 -- It is the hyprbars plugin from hyprwm/hyprland-plugins with the local patches
 -- (hypr/hyprbars-*.patch: bar_resize_edge to resize from the top edge and hover_bg_color in add_button), packaged as wasdjy-hyprbars and rebuilt by CI for each
 -- Hyprland version: if it says "version mismatch", sudo pacman -Syu.
@@ -355,12 +324,11 @@ if hl.plugin.hyprbars then
 		},
 	})
 	local CLOSE = [[hyprctl dispatch 'hl.dsp.window.close()']]
-	local MINIMIZE = "hyprctl dispatch 'hl.dsp.window.move({ workspace = \"" .. MINIMIZED .. "\", follow = false })'"
-	-- Right-aligned buttons are added right to left: close, maximize, minimize.
+	-- Right-aligned buttons are added right to left: close, maximize.
 	-- Just the glyph (Nerd Font): transparent button background, and a square behind it
 	-- on hover (local patch)
 	local HOVER = BAR_TEXT:gsub("%x%x%)$", "2e)")
-	for _, button in ipairs({ { "󰅖", CLOSE, HOVER }, { "󰝣", MAXIMIZE, HOVER }, { "󰍴", MINIMIZE, HOVER } }) do
+	for _, button in ipairs({ { "󰅖", CLOSE, HOVER }, { "󰝣", MAXIMIZE, HOVER } }) do
 		hl.plugin.hyprbars.add_button({ bg_color = "rgba(00000000)", hover_bg_color = button[3], fg_color = BAR_TEXT, size = 24, icon = button[1], action = button[2] })
 	end
 	-- Bar on every floating window, whether in desktop mode or not

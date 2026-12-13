@@ -42,7 +42,6 @@ Piezas principales:
   `wasdjy-theme` llama a `wasdjy-config`, que escribe GTK, Qt y KDE (iconos Papirus-Dark/Light, estilo Fusion, colores del tema).
   `whitesur-icon-theme` solo queda para el greeter.
 - Disposición por workspace (`config/desktopmode.lua`): tiling, floating (modo escritorio) o scrolling; Super+Alt+D rota, base con `DesktopSetDefaultLayout(name)`.
-  `save()` publica las listas `desktop-workspaces` (floating) y `desktop-scrolling` en `~/.local/state` (el resto, tiling); las lee `services/DesktopMode.qml` (`layoutOf(name)`).
 
 ### Huecos y tamaño de fuente
 - `wasdjy-gaps none|small|large` guarda `~/.local/state/gaps` y hace `hyprctl reload`: `decorations.lua` lo lee y tiene los valores (small por defecto; `user.lua` gana).
@@ -91,8 +90,7 @@ Piezas principales:
 ### Quickshell
 - `shell.qml` es la raíz; `Theme.qml` es el singleton con colores
   y helpers (`withAlpha`). Los módulos usan `import qs`.
-- Datos compartidos en `services/` (Audio, Player, Battery, Net…). Las órdenes a Hyprland van por
-  `Hypr.dispatch("hl.dsp.…")`, no con `hyprctl` a mano.
+- Datos compartidos en `services/` (Audio, Player, Battery, Net…).
 - Menú de sistema: modo `menu` de `services/Launcher.qml` (Update, Doctor, Install apps, Style, Layout, Welcome, Power; Super+M y botón ⏻ de
   `modules/Status.qml`).
 - Asistente de primer arranque (`modules/WelcomeWindow.qml` + `services/Welcome.qml`; tema, idioma y teclado, red, atajos; issue #11): sale mientras no exista `~/.local/state/wasdjy/welcome`

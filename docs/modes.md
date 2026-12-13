@@ -3,7 +3,7 @@
 Every workspace has its own **layout**. The desktop is a plain Quickshell bar and launcher, with tiling by default.
 
 - [Layouts per workspace](#layouts-per-workspace)
-- [Desktop mode: titlebars, minimize, dock](#desktop-mode-titlebars-minimize-dock)
+- [Desktop mode: titlebars](#desktop-mode-titlebars)
 - [The bar](#the-bar)
 - [Light and dark](#light-and-dark)
 - [Customize](#customize)
@@ -17,7 +17,7 @@ Every workspace has its own **layout**. The desktop is a plain Quickshell bar an
 Every workspace has its own layout:
 
 - **Tiling**: windows split the screen (Hyprland's dwindle layout).
-- **Floating** (desktop mode): windows float, with titlebars, minimize and a dock.
+- **Floating** (desktop mode): windows float, with titlebars.
 - **Scrolling**: windows are columns on a horizontal strip (Hyprland's scrolling layout). On a scrolling workspace, Super+left/right moves the whole column.
 
 **Super+Alt+D** cycles the current workspace: tiling → floating → scrolling → tiling.
@@ -26,30 +26,17 @@ Every workspace has its own layout:
 
 **Super+M › Layout** sets the layout for every workspace at once (and drops any per-workspace exceptions). The choice is saved in `~/.local/state/desktop-layout-default`; tiling if missing. Named workspaces (such as `gaming`) always start tiling.
 
-Per-workspace exceptions are saved in `~/.local/state/desktop-workspaces-default`. The resulting lists of floating and scrolling workspaces are written to `~/.local/state/desktop-workspaces` and `desktop-scrolling` for Quickshell. Any workspace in neither list is tiling.
+Per-workspace exceptions are saved in `~/.local/state/desktop-workspaces-default`.
 
 The bar shows each workspace's layout: floating workspaces have their number inside a box, and an icon after the workspaces shows the active one's layout. Moving a window to a tiling or scrolling workspace puts it back into tiling (windows that float because of a window rule stay floating).
 
-## Desktop mode: titlebars, minimize, dock
+## Desktop mode: titlebars
 
 Desktop mode is a floating workspace.
 
-![Desktop workspace: floating windows with titlebars and the dock](../screenshots/mode-normal-desktop.png)
-
 - New windows open floating, centered, at 65% of the screen.
 - **Titlebars** come from the `hyprbars` plugin and only appear on floating windows. Double-click one to toggle maximize.
-
-  ![Titlebar: minimize, maximize and close on the right](../screenshots/titlebars-normal.png)
-
-  The buttons are on the right: minimize, maximize, close.
-- **Minimize** moves the window to a hidden workspace (`special:minimized`). Restore it from the dock.
-- **The dock**, like macOS's, shows on any desktop-mode workspace: pinned apps, then running apps (a dot below the ones with windows on this workspace), a separator and the minimized windows. Icons grow under the mouse.
-
-  - Click a pinned app to launch it.
-  - Click a running app to bring its window to the front. With several windows it cycles; on the active one it minimizes it.
-  - Click a minimized window to restore it.
-  - Right-click an icon for *Keep in Dock* or *Remove from Dock* (saved in `~/.local/state/dock-apps`).
-  - It auto-hides (hover the bottom edge). Turn that off with *Dock auto-hide* in the Style menu and it stays shown; windows then leave its space.
+  The buttons are on the right: maximize, close.
 
 The titlebars need the patched `hyprbars` plugin, packaged as `wasdjy-hyprbars` in the [wasdjy repo](install.md#the-wasdjy-repo) and rebuilt for each Hyprland version. The patches add the symbol on hover, resizing from the top edge and the square highlight behind a button. Without the plugin everything else still works, just without titlebars.
 
@@ -75,9 +62,9 @@ Light or dark is decided by the **color theme** (`"light": true` in its `theme.j
 
 ## Customize
 
-- Layouts, dock pins and dock auto-hide are state files in `~/.local/state/` (named above); they are not overwritten by updates.
+- Layouts are state files in `~/.local/state/` (named above); they are not overwritten by updates.
 - Your own Hyprland changes (window rules, binds, bar tweaks) go in `~/.config/hypr/config/user.lua`. Edits to `desktopmode.lua` or the Quickshell files are overwritten by `wasdjy-update`. See [customizing.md](customizing.md#your-own-files-user).
-- Code: [`desktopmode.lua`](../.config/hypr/config/desktopmode.lua), [`Dock.qml`](../.config/quickshell/modules/Dock.qml), [`bin/wasdjy-config`](../bin/wasdjy-config).
+- Code: [`desktopmode.lua`](../.config/hypr/config/desktopmode.lua), [`bin/wasdjy-config`](../bin/wasdjy-config).
 
 ## Related
 
@@ -87,4 +74,3 @@ Light or dark is decided by the **color theme** (`"light": true` in its `theme.j
 
 - **No titlebars**: the `wasdjy-hyprbars` plugin isn't loaded. Run `wasdjy-doctor` (see [maintenance.md](maintenance.md)) and `wasdjy-update`. Tiling windows never have titlebars.
 - **Old icons or Qt style after changing the theme**: reopen the app.
-- **Dock missing**: it only shows on floating (desktop-mode) workspaces. Press Super+Alt+D.

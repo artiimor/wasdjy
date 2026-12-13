@@ -28,9 +28,6 @@ ShellRoot {
     // LazyLoader so a missing Bar.qml (sync failed) doesn't stop the rest of the shell
     LazyLoader { active: true; source: "Bar.qml" }
 
-    // Desktop-mode dock (only on floating workspaces)
-    Dock {}
-
     // Wallpaper (on every screen)
     Wallpaper {}
 
