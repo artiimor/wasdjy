@@ -8,7 +8,7 @@ Every folder with a `theme.json` is a theme. `current` is a link to the active o
 
 ## Creating a new one
 
-1. Copy a folder: `cp -r basalt my-theme`
+1. Copy a folder: `cp -r srcery my-theme`
 2. Change `name` (what the picker shows) and the colors in `theme.json`
 3. Pick it with Super+T
 
@@ -61,8 +61,8 @@ written to `ghostty/font.ghostty` too.
 
 ## Light themes
 
-`catppuccin-latte`, `snow`, `terminal-clasico`, `flexoki-light` and `lupine` are light (`"light": true`), with the 16
-ANSI colors of their original palettes (`snow`, all grays; `terminal-clasico`, Terminal.app "Basic" with Vim's `default` syntax, darkened to read on its window-grey background; `flexoki-light` and `lupine`, Omarchy's palettes, MIT). In light themes wasdjy-theme doesn't use
+`catppuccin-latte`, `snow` and `terminal-clasico` are light (`"light": true`), with the 16
+ANSI colors of their original palettes (`snow`, all grays; `terminal-clasico`, Terminal.app "Basic" with Vim's `default` syntax, darkened to read on its window-grey background). In light themes wasdjy-theme doesn't use
 `colors[0]`/`colors[15]` for the selected row of fzf and btop (it uses
 `term.selection_background` and `ui.fg`) nor for Qt's bevels (it computes them
 from the buttons); dark themes are unchanged. Open Neovims get

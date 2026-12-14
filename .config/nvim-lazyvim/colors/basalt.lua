@@ -1,4 +1,4 @@
--- Basalt: almost monochrome, matching ~/.config/themes/basalt.
+-- Basalt: almost monochrome (used by the matte-black and obsidian themes).
 -- Greys for almost everything; only strings, constants and diagnostics get a muted tone.
 -- The groups are in lua/scheme.lua.
 require("scheme").apply("basalt", {

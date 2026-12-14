@@ -1,6 +1,6 @@
 # Themes, fonts and backgrounds
 
-wasdjy has 17 color themes (6 of them light). One command recolors the bar, window borders, terminal, Neovim, GTK/Qt apps and the wallpaper at once. The monospace font, window gaps and the wallpaper are separate settings that work with any theme.
+wasdjy has 11 color themes (3 of them light). One command recolors the bar, window borders, terminal, Neovim, GTK/Qt apps and the wallpaper at once. The monospace font, window gaps and the wallpaper are separate settings that work with any theme.
 
 ![The same desktop in four different color themes](../screenshots/themes-collage.png)
 
@@ -33,14 +33,10 @@ After editing the active theme's `theme.json`: `wasdjy-theme --reapply`.
 
 | Folder | Name | Type | Neovim colorscheme |
 |---|---|---|---|
-| `basalt` | Basalt | dark | basalt |
 | `catppuccin-latte` | Catppuccin Latte | **light** | catppuccin-latte |
 | `catppuccin-mocha` | Catppuccin Mocha | dark | catppuccin-mocha |
 | `dracula` | Dracula | dark | dracula |
-| `everforest` | Everforest | dark | everforest |
-| `flexoki-light` | Flexoki Light (Omarchy's) | **light** | default |
 | `gruvbox` | Gruvbox | dark | gruvbox |
-| `lupine` | Lupine (Omarchy's) | **light** | default |
 | `matte-black` | Matte Black (Omarchy's, amber on black) | dark | basalt |
 | `obsidian` | Obsidian (greyscale) | dark | basalt |
 | `snow` | Snow (greyscale) | **light** | default |
@@ -72,7 +68,7 @@ The login screen (ReGreet, macOS-style dark gray) and Plymouth ("sobrio") are ou
 
 ## Create your own theme
 
-1. Copy a shipped theme: `cp -r ~/.config/themes/basalt ~/.config/themes/my-theme`
+1. Copy a shipped theme: `cp -r ~/.config/themes/srcery ~/.config/themes/my-theme`
 2. In `my-theme/theme.json`, change `name` (what the picker shows) and the colors. Add `"light": true` for a light theme (it decides light or dark GTK, icons and Qt).
 3. Open Super+T and pick it (the list is read when `qs` starts: restart it if the new theme is missing).
 4. After later edits to the active theme: `wasdjy-theme --reapply`.

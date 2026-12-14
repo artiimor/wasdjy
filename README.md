@@ -2,7 +2,7 @@
 
 My **Hyprland** desktop for **CachyOS / Arch Linux**: Hyprland with a Lua config, and **Quickshell** for everything else
 (bar, launcher, panels, notifications, OSD, wallpaper, lock screen and polkit dialog).
-A tiling desktop with scrolling and floating (desktop mode) workspaces on demand, and 17 color themes on top.
+A tiling desktop with scrolling and floating (desktop mode) workspaces on demand, and 11 color themes on top.
 
 Designed by me and implemented with help from [Claude Code](https://claude.com/claude-code).
 [Omarchy](https://omarchy.org) inspired the desktop mode, the theme switcher and the per-theme backgrounds.
@@ -23,7 +23,7 @@ Each part has its own tutorial, with screenshots and the commands behind it.
 | | |
 |---|---|
 | [![Three tiled terminals](screenshots/mode-normal-tiling.png)](docs/modes.md) | **[Layouts](docs/modes.md)**<br>Tiling, scrolling or floating workspaces, with titlebars on floating windows. Super+Alt+D cycles a workspace's layout. |
-| [![The same desktop in four themes](screenshots/themes-collage.png)](docs/themes.md) | **[Themes, fonts and backgrounds](docs/themes.md)**<br>17 themes (6 of them light) recolor Hyprland, Quickshell, terminals, Neovim, GTK and Qt at once. Fonts, gaps and a wallpaper per theme. |
+| [![The same desktop in four themes](screenshots/themes-collage.png)](docs/themes.md) | **[Themes, fonts and backgrounds](docs/themes.md)**<br>11 themes (3 of them light) recolor Hyprland, Quickshell, terminals, Neovim, GTK and Qt at once. Fonts, gaps and a wallpaper per theme. |
 | [![The volume OSD](screenshots/osd-volume.png)](docs/bar.md) | **[Bar, launcher and shell](docs/bar.md)**<br>App launcher, theme picker, audio, brightness, Wi-Fi, Bluetooth and notification panels, OSD and lock screen. |
 | [![fastfetch with the wasdjy logo](screenshots/terminal-fastfetch.png)](docs/terminal.md) | **[The terminal](docs/terminal.md)**<br>Ghostty, starship, Neovim on mini.nvim, btop and fastfetch with the wasdjy logo, all following the theme. |
 | [![wasdjy-doctor](screenshots/doctor-terminal.png)](docs/maintenance.md) | **[Updating and troubleshooting](docs/maintenance.md)**<br>`wasdjy-update`, `wasdjy-doctor`, `wasdjy-refresh`, migrations and the fixes for common problems. |
@@ -42,7 +42,7 @@ More: **[Keybindings](docs/keybindings.md)** (every shortcut and the keyd remapp
 - **Quickshell** replaces waybar, wofi, swaync, swayosd, hyprpaper, hyprlock and the polkit agent.
 - A **[per-workspace layout](docs/modes.md)**: tiling, scrolling or desktop mode.
 - **Titlebars** on floating windows with the official `hyprbars` plugin (built locally by `hyprpm`).
-- **[17 color themes](docs/themes.md)**, monospace fonts, window gaps and per-theme backgrounds.
+- **[11 color themes](docs/themes.md)**, monospace fonts, window gaps and per-theme backgrounds.
 - **[Bar and launcher](docs/bar.md)**: apps, themes, audio, brightness, network, Bluetooth, notifications and music.
 - **[Terminal setup](docs/terminal.md)**: Ghostty, bash + starship, Neovim (mini.nvim; LazyVim as `lazyvim`), btop, fastfetch, eza/bat/fzf.
 - **[Maintenance commands](docs/maintenance.md)**: `wasdjy-update`, `wasdjy-doctor`, `wasdjy-refresh`, `wasdjy-apps`.
@@ -60,7 +60,7 @@ into `~/.config/quickshell`, so a single `qs` runs everything. How to work on it
 - [Hyprland](https://hypr.land), [hyprland-plugins / hyprbars](https://github.com/hyprwm/hyprland-plugins) (built by `hyprpm`),
   [Quickshell](https://quickshell.org), [uwsm](https://github.com/Vladimir-csp/uwsm).
 - [Omarchy](https://omarchy.org): inspiration for desktop mode, the theme switcher and per-theme backgrounds.
-- Color palettes are based on their original projects: Catppuccin, Dracula, Everforest, Gruvbox, Kanagawa, Rosé Pine and Tokyo Night.
+- Color palettes are based on their original projects: Catppuccin, Dracula, Gruvbox, Kanagawa, Rosé Pine and Tokyo Night.
 - [apple_cursor](https://github.com/ful1e5/apple_cursor) (macOS cursor), packaged as `wasdjy-cursor`.
 - Papirus icons, Breeze and adw-gtk3 come from the distribution packages.
 - [mini.nvim](https://github.com/nvim-mini/mini.nvim) for the default Neovim setup and [LazyVim](https://www.lazyvim.org) for `lazyvim`.
