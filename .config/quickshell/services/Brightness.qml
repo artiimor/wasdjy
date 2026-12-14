@@ -1,7 +1,6 @@
 // Screen brightness (reads /sys, changes with brightnessctl). There's only something
 // to control if a backlit panel exists (/sys/class/backlight):
-// on a desktop there's none and `available` stays false, so the bar, the
-// notification panel and the OSD hide brightness.
+// on a desktop there's none, `available` stays false and the keys do nothing.
 pragma Singleton
 
 import QtQuick
@@ -16,20 +15,18 @@ Singleton {
     property string device: ""
     readonly property bool available: device !== ""
     property int percent: 0
-    // Icon by level (three ranges, like the volume one)
-    readonly property string icon: ["󰃞", "󰃟", "󰃠"][Math.min(2, Math.floor(percent / 100 * 3))]
 
     function raise() { set(percent + 5); }
     function lower() { set(percent - 5); }
 
-    // Value (in %) still to apply: while dragging, values arrive while
+    // Value (in %) still to apply: with key repeat, values arrive while
     // brightnessctl is still running; the last one is kept and applied when it finishes
     property int pending: -1
 
     function set(p) {
         if (!available)
             return;
-        // percent changes right away, so the bar follows the mouse and key presses add up
+        // percent changes right away, so key presses add up
         percent = pending = Math.max(1, Math.min(100, Math.round(p)));
         if (!setter.running)
             apply();
@@ -70,7 +67,7 @@ Singleton {
         running: root.available
         command: ["udevadm", "monitor", "-k", "-s", "backlight"]
         stdout: SplitParser {
-            // Not while a change is being applied (when dragging, percent is ahead);
+            // Not while a change is being applied (percent is ahead);
             // setter re-reads when done
             onRead: if (!setter.running) current.reload()
         }

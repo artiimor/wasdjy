@@ -1,7 +1,7 @@
 # wasdjy
 
 My **Hyprland** desktop for **CachyOS / Arch Linux**: Hyprland with a Lua config, and **Quickshell** for everything else
-(bar, launcher, panels, notifications, OSD, wallpaper, lock screen and polkit dialog).
+(bar, launcher, panels, notifications, wallpaper, lock screen and polkit dialog).
 A tiling desktop with scrolling and floating (desktop mode) workspaces on demand, and 11 color themes on top.
 
 Designed by me and implemented with help from [Claude Code](https://claude.com/claude-code).
@@ -24,7 +24,7 @@ Each part has its own tutorial, with screenshots and the commands behind it.
 |---|---|
 | [![Three tiled terminals](screenshots/mode-normal-tiling.png)](docs/modes.md) | **[Layouts](docs/modes.md)**<br>Tiling, scrolling or floating workspaces, with titlebars on floating windows. Super+Alt+D cycles a workspace's layout. |
 | [![The same desktop in four themes](screenshots/themes-collage.png)](docs/themes.md) | **[Themes, fonts and backgrounds](docs/themes.md)**<br>11 themes (3 of them light) recolor Hyprland, Quickshell, terminals, Neovim, GTK and Qt at once. Fonts, gaps and a wallpaper per theme. |
-| [![The volume OSD](screenshots/osd-volume.png)](docs/bar.md) | **[Bar, launcher and shell](docs/bar.md)**<br>App launcher, theme picker, audio, brightness, Wi-Fi, Bluetooth and notification panels, OSD and lock screen. |
+| | **[Bar, launcher and shell](docs/bar.md)**<br>App launcher, theme picker, audio, brightness, Wi-Fi, Bluetooth and notification panels and lock screen. |
 | [![fastfetch with the wasdjy logo](screenshots/terminal-fastfetch.png)](docs/terminal.md) | **[The terminal](docs/terminal.md)**<br>Ghostty, starship, Neovim on mini.nvim, btop and fastfetch with the wasdjy logo, all following the theme. |
 | [![wasdjy-doctor](screenshots/doctor-terminal.png)](docs/maintenance.md) | **[Updating and troubleshooting](docs/maintenance.md)**<br>`wasdjy-update`, `wasdjy-doctor`, `wasdjy-refresh`, migrations and the fixes for common problems. |
 

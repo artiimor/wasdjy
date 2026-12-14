@@ -46,13 +46,6 @@ Singleton {
         return Qt.rgba(c.r, c.g, c.b, a);
     }
 
-    // One wheel step on a 0 to 1 bar (d: +0.05 per step up).
-    // Volume can go above 1 (Pipewire allows it): above that, raising does
-    // nothing and lowering subtracts d without jumping to 1
-    function wheelStep(v: real, d: real): real {
-        return d > 0 ? (v < 1 ? Math.min(1, v + d) : v) : Math.max(0, v + d);
-    }
-
     // The focused screen (for windows that only show on one)
     readonly property ShellScreen focusedScreen: Quickshell.screens.find(s => s.name === Hyprland.focusedMonitor?.name)
         ?? Quickshell.screens[0]
@@ -65,7 +58,7 @@ Singleton {
     readonly property color accentDim: ui.accentDim ?? "#6b6789" // for borders and gradients
     // Text and symbols on the selected row / primary button
     readonly property color onAccent: bgSolid
-    // Border of windows and popups (OSD, polkit...): the strong high-contrast one
+    // Border of windows and popups (polkit...): the strong high-contrast one
     readonly property color frame: withAlpha(fg, 0.75)
     readonly property color red: ui.red ?? "#fe4450"
     readonly property color yellow: ui.yellow ?? "#fede5d"
@@ -77,7 +70,6 @@ Singleton {
     readonly property string font: "Inter"
     readonly property int fontSize: 13
 
-    readonly property int gap: 8      // spacing and screen margin
     readonly property int radius: 10
 
     // Wallpaper (also used, sharp and barely darkened, on the lock screen)

@@ -77,7 +77,7 @@ The login screen (ReGreet, macOS-style dark gray) and Plymouth ("sobrio") are ou
 
 | Section | What for | Programs |
 |---|---|---|
-| `ui` | Bar, panels, OSD, lock screen | Quickshell, hyprlock |
+| `ui` | Bar, panels, lock screen | Quickshell, hyprlock |
 | `hypr` | `border` (gradient of 2+ colors), `inactive` (accepts `#rrggbbaa`), `group` | Hyprland |
 | `term` | Background, text, cursor, selection and the 16 ANSI colors (`colors[0..15]`) | Ghostty, btop, fzf, starship |
 | `gtk` | Windows, header bars, cards and accent | GTK3/GTK4 apps |

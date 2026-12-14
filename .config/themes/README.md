@@ -16,9 +16,9 @@ Every folder with a `theme.json` is a theme. `current` is a link to the active o
 
 | Section | What for | Programs |
 |---|---|---|
-| `ui` | Bar, panels, OSD, lock screen | Quickshell, hyprlock |
+| `ui` | Bar, panels, lock screen | Quickshell, hyprlock |
 | `ui.launcherBg` / `ui.launcherSel` | Background of the launcher, panels and theme cards, and their selected or hovered row | Quickshell |
-| `ui.border` | Thin border (used at 25 % in the OSD and dialogs) | Quickshell |
+| `ui.border` | Thin border (used at 25 % in dialogs) | Quickshell |
 | `hypr.border` | Gradient of the active window border (2 or more colors) | Hyprland |
 | `hypr.inactive` | Border of inactive windows, accepts transparency `#rrggbbaa` | Hyprland |
 | `hypr.group` | Border of window groups | Hyprland |

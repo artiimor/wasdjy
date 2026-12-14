@@ -3,8 +3,8 @@
 //
 // Structure:
 //   Theme.qml     colors and sizes (the first thing to touch)
-//   modules/      windows and islands (launcher, OSD, lock...)
-//   components/   reusable pieces (button, slider)
+//   modules/      windows and islands (wallpaper, lock...)
+//   components/   reusable pieces (button)
 //   services/     shared data (audio, brightness, battery...)
 //   scripts/      shell scripts used by the modules
 
@@ -23,6 +23,8 @@ ShellRoot {
     readonly property bool idleInhibited: Idle.inhibited
     // Same with Battery, which is what warns about low battery
     readonly property bool batteryPresent: Battery.present
+    // And Brightness, for the brightness keys (`qs ipc call brightness up/down`)
+    readonly property bool backlight: Brightness.available
 
     // The bar (wasdjy-bar, its own repo merged here by bin/wasdjy-bar-sync as Bar.qml).
     // LazyLoader so a missing Bar.qml (sync failed) doesn't stop the rest of the shell
@@ -32,7 +34,6 @@ ShellRoot {
     Wallpaper {}
 
     // These only go on the focused screen
-    Osd {}
     PolkitDialog {}
 
     // Lock screen (on all of them, only while locked)

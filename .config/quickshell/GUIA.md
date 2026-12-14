@@ -4,7 +4,7 @@ Un solo proceso `qs` dibuja toda la interfaz. Está escrito en **QML** y se reca
 
 Tiene dos partes, de dos repos distintos, que acaban juntas en `~/.config/quickshell`:
 
-- **Este repo**: fondo de pantalla, OSD, bloqueo, diálogo de polkit y avisos de batería.
+- **Este repo**: fondo de pantalla, bloqueo, diálogo de polkit y avisos de batería.
 - **[wasdjy-bar](https://github.com/artiimor/wasdjy-bar)**: barra, lanzador, paneles y notificaciones.
   `bin/wasdjy-bar-sync` lo clona en `~/.local/share/wasdjy-bar` y copia sus archivos aquí (su `shell.qml`
   pasa a ser `Bar.qml`).
@@ -17,7 +17,7 @@ Tiene dos partes, de dos repos distintos, que acaban juntas en `~/.config/quicks
 |---|---|
 | Colores, fuente, radios | `Theme.qml` (los colores vienen de `~/.config/themes/current/theme.json`) |
 | Barra, lanzador, paneles, notificaciones | el clon `~/.local/share/wasdjy-bar`, luego `wasdjy-bar-sync --no-pull` |
-| OSD, bloqueo, polkit, fondo | `modules/` |
+| Bloqueo, polkit, fondo | `modules/` |
 | Textos / traducciones (solo lo de este repo) | `i18n/es.json` (en el código, en inglés: `I18n.tr("Text")`) |
 
 Lo que venga de la barra no se edita en `~/.config/quickshell`: la próxima sincronización lo pisa.
@@ -31,15 +31,15 @@ quickshell/
 ├── shell.qml        Punto de entrada: decide qué se crea
 ├── Theme.qml        Singleton: colores y tamaños
 ├── I18n.qml         Singleton: traducciones (tr) y formato de fecha
-├── components/      Slider, TextButton
-├── modules/         Wallpaper, Osd, LockScreen + LockSurface, PolkitDialog
-├── services/        Battery, Brightness, Idle, Lock, SinkAudio
+├── components/      TextButton
+├── modules/         Wallpaper, LockScreen + LockSurface, PolkitDialog
+├── services/        Battery, Brightness, Idle, Lock
 ├── scripts/         backlight-device (y dmenu-qs, wmenu, webapp: rotos, ver docs/BINDS-PERDIDOS.md)
 └── i18n/es.json
 ```
 
 `shell.qml` carga `Bar.qml` con un `LazyLoader` (si la sincronización falló, el resto arranca igual), el fondo,
-el OSD, el diálogo de polkit y el bloqueo, y crea los singletons `Idle` y `Battery`, que nadie más usa.
+el diálogo de polkit y el bloqueo, y crea los singletons `Idle`, `Battery` y `Brightness`, que nadie más usa.
 Las notificaciones las sirve la barra: aquí no puede arrancar otro servidor.
 
 ## 3. `Theme.qml`
@@ -47,9 +47,9 @@ Las notificaciones las sirve la barra: aquí no puede arrancar otro servidor.
 Se usa desde cualquier archivo como `Theme.accent`, `Theme.radius`…
 
 - **Colores:** `bgSolid`, `surface`, `fg`, `muted`, `accent`, `accentDim`, `onAccent`, `frame`, `border`, `red`, `yellow`.
-- **Medidas:** `font`, `fontSize` 13, `gap` 8, `radius` 10, `anim` 250 ms.
+- **Medidas:** `font`, `fontSize` 13, `radius` 10, `anim` 250 ms.
 - **Fondos:** `wallpaper`, `desktopWallpaper`.
-- **Utilidades:** `withAlpha(color, a)`, `wheelStep(v, d)`, `focusedScreen`.
+- **Utilidades:** `withAlpha(color, a)`, `focusedScreen`.
 
 La barra tiene su propio tema (`config/Theme.qml`), que lee `ui` del mismo `theme.json`.
 
@@ -57,7 +57,6 @@ La barra tiene su propio tema (`config/Theme.qml`), que lee `ui` del mismo `them
 
 | Servicio | Qué hace |
 |---|---|
-| `SinkAudio` | Volumen, silencio e icono de la salida por defecto, para el OSD |
 | `Battery` | Batería (UPower) y avisos al 15 % y 5 % con `notify-send` |
 | `Brightness` | Brillo con `brightnessctl`; busca el panel con `scripts/backlight-device` |
 | `Idle` | "Cafeína": inhibe hypridle con una ventana 1×1 invisible |

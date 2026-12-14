@@ -1,13 +1,13 @@
 # Bar, launcher and shell
 
 One Quickshell process (`qs`) draws the whole interface. The bar, launcher, panels and notifications come from
-[wasdjy-bar](https://github.com/artiimor/wasdjy-bar), a separate repo; this one adds the wallpaper, OSD, lock screen,
+[wasdjy-bar](https://github.com/artiimor/wasdjy-bar), a separate repo; this one adds the wallpaper, lock screen,
 polkit dialog and battery warnings.
 
 - [The bar](#the-bar)
 - [App launcher](#app-launcher)
 - [Panels](#panels)
-- [OSD, lock screen, polkit, battery](#osd-lock-screen-polkit-battery)
+- [Lock screen, polkit, battery](#lock-screen-polkit-battery)
 - [Without a menu: from a terminal](#without-a-menu-from-a-terminal)
 - [Web apps](#web-apps)
 - [Working on the bar](#working-on-the-bar)
@@ -42,11 +42,10 @@ Clicking outside an open panel closes it.
 
 The launcher and themes panels also open from a terminal: `qs ipc call panel toggle launcher` (or `themes`).
 
-## OSD, lock screen, polkit, battery
+## Lock screen, polkit, battery
 
-![The volume OSD at the top right](../screenshots/osd-volume.png)
-
-An OSD appears whenever the volume, the microphone or the brightness changes. The volume keys run `wpctl` (5% steps,
+When the volume or the brightness changes, the bar shows its panel for a moment (not on mute,
+and for brightness only with an `amdgpu_bl1` backlight). The volume keys run `wpctl` (5% steps,
 100% max); the brightness keys call `qs ipc call brightness up|down`, which does nothing without a backlight in
 `/sys/class/backlight`.
 

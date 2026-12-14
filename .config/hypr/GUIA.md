@@ -202,7 +202,7 @@ API: `hl.window_rule({ match = {…}, <efecto> = … })`. Los criterios `class`,
 ## 11. Entorno y arranque
 
 - **`environment.lua`:** lee las líneas `export K=V` de `~/.config/uwsm/env`, `env.d/gpu` (lo genera `install.sh` según la GPU) y `env.d/locale` (opcional, a mano). Así la sesión sin uwsm queda igual que con uwsm. Expande `$HOME`, `$PATH` y elimina entradas repetidas de `PATH` en cada recarga.
-- **`autostart.lua`** (evento `hyprland.start`): `qs` (barra, fondo, lanzador, OSD, bloqueo, polkit), `hypridle`, `hyprsunset`, `hyprpm reload` (barras de título), `bt-agent` (emparejado Bluetooth), y el historial del portapapeles (`wl-paste … | cliphist store`). Con uwsm no ejecuta `dbus-update-activation-environment`.
+- **`autostart.lua`** (evento `hyprland.start`): `qs` (barra, fondo, lanzador, bloqueo, polkit), `hypridle`, `hyprsunset`, `hyprpm reload` (barras de título), `bt-agent` (emparejado Bluetooth), y el historial del portapapeles (`wl-paste … | cliphist store`). Con uwsm no ejecuta `dbus-update-activation-environment`.
 
 ---
 

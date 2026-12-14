@@ -7,7 +7,7 @@ hl.on("hyprland.start", function()
 	if not UWSM then
 		hl.exec_cmd("dbus-update-activation-environment --systemd --all")
 	end
-	-- Quickshell (~/.config/quickshell): bar, wallpaper, notifications, OSD,
+	-- Quickshell (~/.config/quickshell): bar, wallpaper, notifications,
 	-- launcher, lock screen and polkit. Replaces waybar, hyprpaper,
 	-- swaync, swayosd-server, wofi, hyprlock and hyprpolkitagent
 	hl.exec_cmd("qs & hypridle")

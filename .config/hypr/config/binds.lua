@@ -148,7 +148,7 @@ hl.bind(mainMod .. " + CTRL + SHIFT + B", hl.dsp.exec_cmd("~/.local/share/wasdjy
 ---- HARDWARE CONTROLS ----
 ---------------------------
 
--- Audio (Quickshell shows the OSD on its own when it sees the volume change; -l 1 = 100 % max)
+-- Audio (the bar shows the volume on its own when it changes; -l 1 = 100 % max)
 hl.bind(
 	"XF86AudioRaiseVolume",
 	hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
