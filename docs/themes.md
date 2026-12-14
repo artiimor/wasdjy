@@ -38,7 +38,6 @@ After editing the active theme's `theme.json`: `wasdjy-theme --reapply`.
 | `catppuccin-mocha` | Catppuccin Mocha | dark | catppuccin-mocha |
 | `dracula` | Dracula | dark | dracula |
 | `everforest` | Everforest | dark | everforest |
-| `grafito` | Grafito | dark | dracula |
 | `flexoki-light` | Flexoki Light (Omarchy's) | **light** | default |
 | `gruvbox` | Gruvbox | dark | gruvbox |
 | `lupine` | Lupine (Omarchy's) | **light** | default |
@@ -49,7 +48,6 @@ After editing the active theme's `theme.json`: `wasdjy-theme --reapply`.
 | `terminal-clasico` | Terminal Clásico (macOS Terminal "Basic" + classic Vim syntax) | **light** | vim |
 | `terminal-clasico-oscuro` | Terminal Clásico Oscuro (same, black background + Vim dark syntax) | dark | vim |
 | `tokyo-night` | Tokyo Night | dark | tokyonight |
-| `white` | White (Omarchy's, black on white) | **light** | default |
 
 ## What a theme changes
 
