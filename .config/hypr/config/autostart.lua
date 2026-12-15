@@ -7,11 +7,12 @@ hl.on("hyprland.start", function()
 	if not UWSM then
 		hl.exec_cmd("dbus-update-activation-environment --systemd --all")
 	end
-	-- Quickshell (~/.config/quickshell): bar, wallpaper, notifications,
-	-- launcher, lock screen and polkit. Replaces waybar, hyprpaper,
-	-- swaync, swayosd-server, wofi, hyprlock and hyprpolkitagent
+	-- Quickshell (~/.config/quickshell = wasdjy-bar): bar, wallpaper, notifications,
+	-- launcher and lock screen. Replaces waybar, hyprpaper, swaync, swayosd-server, wofi and hyprlock
 	hl.exec_cmd("qs & hypridle")
 	hl.exec_cmd("hyprsunset")
+	-- Polkit agent (user unit shipped by hyprpolkitagent, run under uwsm's session)
+	hl.exec_cmd("systemctl --user start hyprpolkitagent.service")
 	-- Title bars: loads the hyprbars built by hyprpm (desktopmode.lua configures it)
 	hl.exec_cmd("hyprpm reload")
 	-- Bluetooth pairing agent: without one BlueZ rejects pair() from the bar ("No agent available")

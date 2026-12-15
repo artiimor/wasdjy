@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # wasdjy-bar is a separate repo (https://github.com/artiimor/wasdjy-bar), not part of this one.
 # This clones/updates it in ~/.local/share/wasdjy-bar and merges its files into
-# ~/.config/quickshell, so the single `qs` loads them (its shell.qml becomes Bar.qml).
+# ~/.config/quickshell: the bar is the only shell (its shell.qml is the one `qs` loads).
 # Files from an earlier sync that the bar no longer has are removed.
 #
 #   wasdjy-bar-sync              clone or git pull --ff-only, then copy
@@ -24,7 +24,7 @@ fi
 
 mkdir -p "$DST" "${LIST%/*}"
 new="$(mktemp)"
-(cd "$SRC" && git ls-files | grep -vx -e Makefile -e README.md -e LICENSE | sed 's|^shell\.qml$|Bar.qml|') | sort >"$new"
+(cd "$SRC" && git ls-files | grep -vx -e Makefile -e README.md -e LICENSE) | sort >"$new"
 
 # Remove what a previous sync installed and the bar no longer has
 if [[ -f "$LIST" ]]; then
@@ -32,9 +32,7 @@ if [[ -f "$LIST" ]]; then
 fi
 
 while read -r f; do
-	src="$f"
-	[[ "$f" == Bar.qml ]] && src=shell.qml
 	mkdir -p "$DST/$(dirname "$f")"
-	cp -f "$SRC/$src" "$DST/$f"
+	cp -f "$SRC/$f" "$DST/$f"
 done <"$new"
 mv "$new" "$LIST"

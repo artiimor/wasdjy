@@ -8,8 +8,7 @@ import pytest
 
 from conftest import BIN, CONFIG, LIB, REPO
 
-QS = CONFIG / "quickshell"
-I18N_DIRS = [QS / "i18n", LIB / "i18n"]
+I18N_DIRS = [LIB / "i18n"]
 JSONS = sorted(p for d in I18N_DIRS for p in d.glob("*.json"))
 
 # Double-quoted literal, with escapes (\n, \")
@@ -37,12 +36,6 @@ def lines(path, comment):
 
 # ── Texts translated in the code ──────────────────────
 
-def qml_texts(root):
-    # I18n.tr("...") literals in the QML files
-    return {json.loads(f'"{s}"') for f in root.rglob("*.qml")
-            for s in re.findall(r"I18n\.tr\(" + STR, f.read_text())}
-
-
 def is_python(path):
     return path.read_text().startswith("#!/usr/bin/env python3")
 
@@ -59,12 +52,12 @@ def python_texts():
 
 
 def bash_texts():
-    # t "Text %1" arg in install.sh, lib/wasdjy.sh, the bash bin/ scripts and quickshell/scripts
+    # t "Text %1" arg in install.sh, lib/wasdjy.sh, the bash bin/ scripts
     # (t calls themelib.py tr); also $(t No) without quotes. Those with variables ($1...) are skipped.
     # Plus the literals of tl "A" "B" and the descriptions of wasdjy-apps' CATALOG (translated with tl)
     out = set()
     bash_bin = [p for p in sorted(BIN.glob("wasdjy-*")) if not is_python(p)]
-    for f in [REPO / "install.sh", LIB / "wasdjy.sh", *bash_bin, *(QS / "scripts").iterdir()]:
+    for f in [REPO / "install.sh", LIB / "wasdjy.sh", *bash_bin]:
         for s, word in re.findall(r"(?<![\w$-])t (?:" + STR + r"|(\w+)\))", lines(f, "#")):
             s = re.sub(r'\\(["\\$`])', r"\1", s) or word
             if "$" not in s:
@@ -76,7 +69,6 @@ def bash_texts():
 
 
 CASES = {
-    "quickshell": (QS / "i18n/es.json", qml_texts(QS)),
     "themes": (LIB / "i18n/es.json", python_texts() | bash_texts()),
 }
 

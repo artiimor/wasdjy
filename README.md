@@ -1,7 +1,7 @@
 # wasdjy
 
 My **Hyprland** desktop for **CachyOS / Arch Linux**: Hyprland with a Lua config, and **Quickshell** for everything else
-(bar, launcher, panels, notifications, wallpaper, lock screen and polkit dialog).
+(bar, launcher, panels, notifications, wallpaper, lock screen and polkit dialog; the bar part is wasdjy-bar).
 A tiling desktop with scrolling and floating (desktop mode) workspaces on demand, and 11 color themes on top.
 
 Designed by me and implemented with help from [Claude Code](https://claude.com/claude-code).
@@ -39,7 +39,7 @@ More: **[Keybindings](docs/keybindings.md)** (every shortcut and the keyd remapp
 ## What's in it
 
 - **Hyprland 0.57+ with a Lua config**: dwindle tiling, 10 workspaces per monitor, touchpad gestures, gaming rules.
-- **Quickshell** replaces waybar, wofi, swaync, swayosd, hyprpaper, hyprlock and the polkit agent.
+- **Quickshell** replaces waybar, wofi, swaync, swayosd, hyprpaper, and hyprlock (the polkit agent is `hyprpolkitagent`).
 - A **[per-workspace layout](docs/modes.md)**: tiling, scrolling or desktop mode.
 - **Titlebars** on floating windows with the official `hyprbars` plugin (built locally by `hyprpm`).
 - **[11 color themes](docs/themes.md)**, monospace fonts, window gaps and per-theme backgrounds.
@@ -53,7 +53,7 @@ More: **[Keybindings](docs/keybindings.md)** (every shortcut and the keyd remapp
 ## The bar is a separate repo
 
 The bar is [wasdjy-bar](https://github.com/artiimor/wasdjy-bar). `install.sh` and `wasdjy-update` fetch it and merge it
-into `~/.config/quickshell`, so a single `qs` runs everything. How to work on it: [docs/bar.md](docs/bar.md#working-on-the-bar).
+into `~/.config/quickshell`, so a single `qs` runs everything (the bar is the only shell). How to work on it: [docs/bar.md](docs/bar.md#working-on-the-bar).
 
 ## Credits and third-party assets
 

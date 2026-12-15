@@ -1,13 +1,13 @@
 # Bar, launcher and shell
 
 One Quickshell process (`qs`) draws the whole interface. The bar, launcher, panels and notifications come from
-[wasdjy-bar](https://github.com/artiimor/wasdjy-bar), a separate repo; this one adds the wallpaper, lock screen,
+[wasdjy-bar](https://github.com/artiimor/wasdjy-bar), a separate repo; this one adds the lock screen,
 polkit dialog and battery warnings.
 
 - [The bar](#the-bar)
 - [App launcher](#app-launcher)
 - [Panels](#panels)
-- [Lock screen, polkit, battery](#lock-screen-polkit-battery)
+- [Lock screen, polkit](#lock-screen-polkit)
 - [Without a menu: from a terminal](#without-a-menu-from-a-terminal)
 - [Web apps](#web-apps)
 - [Working on the bar](#working-on-the-bar)
@@ -42,21 +42,18 @@ Clicking outside an open panel closes it.
 
 The launcher and themes panels also open from a terminal: `qs ipc call panel toggle launcher` (or `themes`).
 
-## Lock screen, polkit, battery
+## Lock screen, polkit
 
 When the volume or the brightness changes, the bar shows its panel for a moment (not on mute,
 and for brightness only with an `amdgpu_bl1` backlight). The volume keys run `wpctl` (5% steps,
-100% max); the brightness keys call `qs ipc call brightness up|down`, which does nothing without a backlight in
+100% max); the brightness keys run `brightnessctl -c backlight` (5% steps), which does nothing without a backlight in
 `/sys/class/backlight`.
 
 **Super+Ctrl+L** locks (`loginctl lock-session`). `hypridle` also dims the screen at 2.5 min, locks at 5 min, turns the
 screen off at 5.5 min and suspends at 15 min. The lock screen is a Wayland session lock checked with PAM. If Quickshell
 isn't running, `hyprlock` is the fallback.
 
-When something needs privileges (`pkexec`, mounting disks…), a dialog asks for the password: **Enter** authenticates,
-**Esc** cancels.
-
-On a laptop, a notification warns at 15% battery and a critical one at 5%, only while discharging.
+When something needs privileges (`pkexec`, mounting disks…), `hyprpolkitagent` shows a dialog asking for the password.
 
 ## Without a menu: from a terminal
 
@@ -66,7 +63,6 @@ On a laptop, a notification warns at 15% battery and a critical one at 5%, only 
 | Optional apps | `wasdjy-apps` |
 | Font, size, gaps, background | `wasdjy-font`, `wasdjy-gaps`, `wasdjy-background` ([themes.md](themes.md)) |
 | Clipboard history | `cliphist list \| fzf \| cliphist decode \| wl-copy` |
-| Keep the screen awake (toggle) | `qs ipc call idle toggle` |
 | Night light off / warmer now | `hyprctl hyprsunset identity` / `hyprctl hyprsunset temperature 4000` |
 | Suspend, restart, shut down, log out | `systemctl suspend`, `systemctl reboot`, `systemctl poweroff`, `uwsm stop` |
 
@@ -81,14 +77,13 @@ Proton Mail, Calendar and Drive, WhatsApp and YouTube ship as Brave app windows 
 ## Working on the bar
 
 `install.sh` and `wasdjy-update` run `bin/wasdjy-bar-sync`, which clones or pulls the bar into
-`~/.local/share/wasdjy-bar` and merges its files into `~/.config/quickshell` (its `shell.qml` becomes `Bar.qml`).
-Edit it in the clone, run `wasdjy-bar-sync --no-pull` (Quickshell reloads on save), and commit there. Keep names in
-`components/`, `services/` and `modules/` from clashing with the ones in this repo's `.config/quickshell`.
+`~/.local/share/wasdjy-bar` and merges its files into `~/.config/quickshell` (the bar is the only shell).
+Edit it in the clone, run `wasdjy-bar-sync --no-pull` (Quickshell reloads on save), and commit there.
 
 ## If something doesn't work
 
 - **No bar, launcher or wallpaper**: run `qs` in a terminal to see the errors, or `wasdjy-doctor`.
-- **The bar is missing but the wallpaper is there**: the sync failed; run `wasdjy-bar-sync`.
+- **The bar and the wallpaper are missing**: the sync failed; run `wasdjy-bar-sync`.
 - **Wi-Fi or Bluetooth panel is empty**: check that NetworkManager (`nmcli`) or BlueZ (`bluetoothctl`) is up.
 - **The brightness icon or slider does nothing**: the bar only reads the `amdgpu_bl1` backlight; the brightness keys work
   with any panel.

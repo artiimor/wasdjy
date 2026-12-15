@@ -28,7 +28,6 @@ wasdjy/                           (~/.local/share/wasdjy)
 │   │   │   ├── monitors.lua  workspaces.lua  windowrules.lua  util.lua
 │   │   │   └── animations.lua  autostart.lua  decorations.lua  environment.lua  misc.lua
 │   │   └── hypridle.conf  hyprlock.conf  hyprsunset.conf  xdph.conf
-│   ├── quickshell/               shell.qml, Bar.qml, Theme.qml, modules/, services/, components/, scripts/
 │   ├── themes/                   one folder per theme (theme.json, backgrounds/)
 │   ├── backgrounds/              default wallpapers (Pepes) and the script that made them
 │   ├── uwsm/env                  session environment (Qt, cursor, Electron); install.sh adds env.d/gpu (NVIDIA)
@@ -57,7 +56,6 @@ Longer notes on how each part works, written in Spanish:
 
 - [`.config/hypr/GUIA.md`](../.config/hypr/GUIA.md): the Hyprland config modules.
 - [`.config/hypr/GUIA-HYPRBARS.md`](../.config/hypr/GUIA-HYPRBARS.md): the hyprbars plugin.
-- [`.config/quickshell/GUIA.md`](../.config/quickshell/GUIA.md): the Quickshell shell.
 
 ## Runtime state
 

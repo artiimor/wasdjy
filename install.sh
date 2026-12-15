@@ -382,7 +382,7 @@ if ask "$(t "Copy them?")"; then
 	rsync -ac --backup --backup-dir="$BACKUP" "$REPO"/{.bashrc,.bash_profile,.profile} "$HOME/"
 	fix_home
 	compat_links
-	chmod +x "$REPO/bin/"* "$HOME/.config/quickshell/scripts/"* 2>/dev/null || true
+	chmod +x "$REPO/bin/"* 2>/dev/null || true
 	# Cursor: the black macOS arrow (package wasdjy-cursor); without it, Adwaita.
 	# ~/.icons/default is for X11 apps
 	cursor=macOS

@@ -9,14 +9,18 @@
 #     found by the text case).
 # Calls whose function is a variable are skipped (e.g. `"launcher", mode`).
 import re
+from pathlib import Path
+
+import pytest
 
 from conftest import CONFIG, REPO
 
-QS = CONFIG / "quickshell"
+# The handlers live in wasdjy-bar (its own repo, cloned by bin/wasdjy-bar-sync)
+BAR = Path.home() / ".local/share/wasdjy-bar"
 
-FILES = sorted({*CONFIG.glob("hypr/**/*.lua"), *CONFIG.glob("hypr/*.conf"), *QS.glob("**/*.qml"),
+FILES = sorted({*CONFIG.glob("hypr/**/*.lua"), *CONFIG.glob("hypr/*.conf"),
                 *(p for p in (CONFIG / "themes").iterdir() if p.is_file() and p.suffix != ".md"),
-                *(QS / "scripts").iterdir()})
+                REPO / "lib/themelib.py"})
 
 CALL = re.compile(r"\bqs ipc call (\w+) (\w+)")
 LIST = re.compile(r'\[\s*"qs"\s*,[^\]]*\]')
@@ -54,10 +58,12 @@ def handlers(qmls):
 
 
 def test_ipc_calls():
-    root = handlers(QS.glob("**/*.qml"))
+    if not BAR.is_dir():
+        pytest.skip("wasdjy-bar is not cloned (run bin/wasdjy-bar-sync)")
+    root = handlers(BAR.glob("**/*.qml"))
     found = calls()
     # If the regex breaks, don't pass without checking anything
-    assert len(found) > 20, found
+    assert found, found
     bad = [f"{p.relative_to(REPO)}: {t} {f}"
            for p, t, f in found if f not in root.get(t, ())]
     assert not bad, "llamadas IPC sin IpcHandler:\n" + "\n".join(bad)

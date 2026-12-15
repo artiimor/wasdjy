@@ -27,7 +27,6 @@ Copy the two `es.json` files to `<language>.json` (for example `fr.json`) and tr
 
 | Folder | Covers |
 |---|---|
-| `.config/quickshell/i18n/` | Lock screen, polkit dialog, battery warnings |
 | `lib/i18n/` | `wasdjy-*` scripts, `install.sh`, login screen clock format |
 
 Then make sure the locale exists (`locale -a`), run `wasdjy-update`, and select it as above. The repo has tests for the translations in `tests/test_i18n.py` (see [development](development.md)).

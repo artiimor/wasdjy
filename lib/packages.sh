@@ -6,7 +6,7 @@
 # Desktop: Hyprland + Quickshell and what the binds and the bar use
 DESKTOP=(
 	hyprland hyprpm quickshell uwsm xdg-desktop-portal-hyprland
-	hypridle hyprlock hyprsunset hyprshot hyprpicker grim slurp
+	hypridle hyprlock hyprsunset hyprshot hyprpicker grim slurp hyprpolkitagent
 	cliphist wl-clipboard brightnessctl playerctl cava ddcutil
 	pipewire-pulse wireplumber pavucontrol power-profiles-daemon upower
 	networkmanager bluez bluez-utils bluez-tools

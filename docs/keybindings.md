@@ -72,7 +72,7 @@ on another monitor is brought to the current one. Number keys are bound by keyco
 |---|---|
 | Volume up / down / mute, mic mute | `wpctl` (volume capped at 100%; the bar shows volume changes, not mute); also on the lock screen |
 | Play / pause / next / previous | `playerctl` |
-| Brightness up / down | Quickshell brightness service (the panel in `/sys/class/backlight`, does nothing on desktops without one) |
+| Brightness up / down | `brightnessctl` (the panel in `/sys/class/backlight`, does nothing on desktops without one) |
 | 4-finger horizontal swipe | Switch workspace |
 | 3-finger swipe down | Close window |
 | 3-finger swipe up | Fullscreen |

@@ -2,7 +2,7 @@
 
 Hyprland (0.57.x) es el compositor. Su configuración está escrita en **Lua**, no en `hyprland.conf`. Al guardar un `.lua`, recarga con `hyprctl reload`.
 
-Las otras dos guías: `GUIA-HYPRBARS.md` (barra de título de las ventanas) y `../quickshell/GUIA.md` (Quickshell).
+Las otras dos guías: `GUIA-HYPRBARS.md` (barra de título de las ventanas) .
 
 ---
 
@@ -123,7 +123,7 @@ Modificador principal: **Super**. Se enumeran con descripción (`{ description =
 | Super+Shift+P | Captura de zona |
 | Super+C / V / X | Copiar / pegar / cortar universal (envía Ctrl+Insert, Shift+Insert, Ctrl+X) |
 
-Teclas multimedia, volumen (`wpctl`) y brillo (`qs ipc call brightness`) usan `locked = true` (funcionan con pantalla bloqueada).
+Teclas multimedia, volumen (`wpctl`) y brillo (`brightnessctl`) usan `locked = true` (funcionan con pantalla bloqueada).
 
 **Teclado físico:** `keyd.lua` y `/etc/keyd/thinkpad.conf` intercambian Alt/Super en el ThinkPad. Si un atajo con Super no llega, es keyd: hay que mapearlo explícitamente en `config/keyd.lua`.
 

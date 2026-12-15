@@ -292,11 +292,11 @@ def test_nombres_viejos(home):
 
 
 def test_sin_rutas_viejas():
-    # Hyprland, Quickshell and the scripts call bin/wasdjy-*, never the old
+    # Hyprland and the scripts call bin/wasdjy-*, never the old
     # ~/.config/themes/*-set (only kept as temporary symlinks by install.sh)
     old = re.compile(r'themes/(theme|config|background|font)-set|themes/themelib|"/\.config/themes"')
     bad = []
-    for root in (CONFIG / "hypr", CONFIG / "quickshell", BIN, REPO / "lib"):
+    for root in (CONFIG / "hypr", BIN, REPO / "lib"):
         for f in root.rglob("*"):
             if f.is_file() and f.suffix not in (".png", ".jpg", ".svg", ".so"):
                 for i, line in enumerate(f.read_text(errors="ignore").splitlines(), 1):
