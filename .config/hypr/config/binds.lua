@@ -138,7 +138,7 @@ hl.bind(mainMod .. " + C", hl.dsp.send_shortcut({ mods = "CTRL", key = "Insert" 
 hl.bind(mainMod .. " + V", hl.dsp.send_shortcut({ mods = "SHIFT", key = "Insert" }), { description = "Paste" })
 hl.bind(mainMod .. " + X", hl.dsp.send_shortcut({ mods = "CTRL", key = "X" }), { description = "Cut" })
 
--- App launcher (wasdjy-bar); the old Quickshell launcher and its menus were removed: see docs/BINDS-PERDIDOS.md
+-- App launcher (wasdjy-bar)
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("qs ipc call panel toggle launcher"), { description = "App launcher" })
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("qs ipc call panel toggle themes"), { description = "themes" })
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("qs ipc call panel toggle powermenu"), { description = "Power menu" })

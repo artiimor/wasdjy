@@ -34,7 +34,7 @@ wasdjy/                           (~/.local/share/wasdjy)
 │   ├── uwsm/env                  session environment (Qt, cursor, Electron); install.sh adds env.d/gpu (NVIDIA)
 │   ├── ghostty/ nvim/ nvim-lazyvim/ btop/ fastfetch/ starship.toml micro/
 │   ├── gtk-3.0/ gtk-4.0/ fontconfig/ qt6ct/ kdeglobals dolphinrc
-│   └── networkmanager-dmenu/ mimeapps.list swash/ …
+│   └── mimeapps.list swash/ …
 ├── .local/share/applications/    web app launchers and their icons, Update / Check wasdjy
 ├── system/                       copied to / by the installer (sudo)
 │   ├── etc/greetd/               greetd + ReGreet config and style

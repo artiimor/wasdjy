@@ -370,9 +370,6 @@ def doctor(home):
     state = home / ".local/state/wasdjy"
     state.mkdir(parents=True)
     (state / "migrations").write_text("".join(f"{m.name}\n" for m in (REPO / "migrations").glob("*.sh")))
-    # Like install.sh: @HOME@ replaced in the copy
-    ini = home / ".config/networkmanager-dmenu/config.ini"
-    ini.write_text(ini.read_text().replace("@HOME@", str(home)))
     return lambda *args, input=None: run_sh(home, "wasdjy-doctor", *args, path=f"{stubs}:", input=input)
 
 

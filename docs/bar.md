@@ -78,9 +78,6 @@ entries in the app launcher.
 Proton Mail, Calendar and Drive, WhatsApp and YouTube ship as Brave app windows (`.desktop` files in
 `~/.local/share/applications`).
 
-**Known broken:** the *Create webapp* and *Remove webapp* entries don't work. Their questions used the previous
-launcher's menu mode, which no longer exists.
-
 ## Working on the bar
 
 `install.sh` and `wasdjy-update` run `bin/wasdjy-bar-sync`, which clones or pulls the bar into

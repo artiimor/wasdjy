@@ -4,7 +4,7 @@
 # sys.path, setting sys.dont_write_bytecode = True first so no __pycache__ shows up here.
 # The themes themselves (data, editable) stay in ~/.config/themes.
 #
-# Bash scripts (install.sh, quickshell/scripts/webapp...) translate with
+# Bash scripts (install.sh, wasdjy-* scripts...) translate with
 #   python3 ~/.local/share/wasdjy/lib/themelib.py tr "Text %1" arg
 
 import importlib.util

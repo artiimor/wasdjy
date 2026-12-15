@@ -34,7 +34,7 @@ quickshell/
 ├── components/      TextButton
 ├── modules/         Wallpaper, LockScreen + LockSurface, PolkitDialog
 ├── services/        Battery, Brightness, Idle, Lock
-├── scripts/         backlight-device (y dmenu-qs, wmenu, webapp: rotos, ver docs/BINDS-PERDIDOS.md)
+├── scripts/         backlight-device
 └── i18n/es.json
 ```
 

@@ -58,8 +58,6 @@ files are kept ([Customizing](customizing.md)). It asks for `sudo` once at the s
   resolution (internal panel ≥ 2560 wide → 1.6, ≥ 3200 → 2; external 4K → 1.5; `auto` if it wouldn't divide evenly),
   plus a catch-all rule (`preferred`, `auto`, scale `auto`) for anything plugged in later. If nothing is detected
   the repo's catch-all-only file stays, which works on any machine.
-- **Home path**: the few files that need an absolute path (`networkmanager-dmenu/config.ini` and the web app
-  `.desktop` files) contain an `@HOME@` placeholder. The installer replaces it with your `$HOME` in those files only.
 - **Cursor**: the black macOS cursor ([apple_cursor](https://github.com/ful1e5/apple_cursor)) comes from `wasdjy-cursor`
   (`/usr/share/icons/macOS`). If it isn't installed it switches GTK and `uwsm/env`
   (read by `hypr/config/environment.lua`) to Adwaita instead. It also writes `~/.icons/default/index.theme`
