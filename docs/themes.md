@@ -59,7 +59,7 @@ After editing the active theme's `theme.json`: `wasdjy-theme --reapply`.
 | GTK | `gtk-3.0/gtk.css`, `gtk-4.0/gtk.css` | next launch of the app |
 | Qt / KDE | `qt6ct/colors/current.conf`, `kdeglobals` | next launch of the app |
 | fzf | `themes/current-env.sh` (sourced by `~/.bashrc`) | new terminals |
-| fastfetch | `fastfetch/themed/pepe-*.txt` | new terminals |
+| fastfetch | `fastfetch/themed/logo.txt` | new terminals |
 | hyprlock | `hypr/hyprlock-colors.conf` | next lock (fallback only) |
 
 Generated files start with `Generado por wasdjy-theme`: don't edit them, edit the theme's `theme.json` and run `wasdjy-theme --reapply`.
@@ -104,10 +104,9 @@ wasdjy-background              # list: name, path, 1 if active
 wasdjy-background foo.jpg      # set a background by file name ("pepes" for the default)
 wasdjy-background --next       # next one
 wasdjy-background --path       # path of the active one
-wasdjy-background --add        # create and open the theme's backgrounds/ folder
 ```
 
-**Add wallpapers**: `wasdjy-background --add` creates and opens the current theme's `backgrounds/` folder; drop images in.
+**Add wallpapers**: copy the images into `~/.config/themes/<theme>/backgrounds/` (create the folder if it doesn't exist).
 
 The choice is remembered per theme in `~/.local/state/theme-backgrounds`. With nothing chosen (or if the chosen file is gone), the first one in the list is used.
 

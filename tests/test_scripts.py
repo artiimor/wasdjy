@@ -95,7 +95,7 @@ def test_theme_set(home, theme):
     # Deleted first: the repo already ships one theme's files
     for f in files:
         (home / f).unlink(missing_ok=True)
-    shutil.rmtree(home / ".config/fastfetch/themed")
+    shutil.rmtree(home / ".config/fastfetch/themed", ignore_errors=True)
 
     run(home, "wasdjy-theme", name)
 
@@ -106,10 +106,8 @@ def test_theme_set(home, theme):
         for c in colors:
             assert c in text, f"{f}: falta {c}"
     assert "[Colors:Window]" in read(home, ".config/kdeglobals")
-    pepes = sorted(p.name for p in (home / ".config/fastfetch").glob("pepe-*.txt"))
-    assert pepes and sorted(p.name for p in (home / ".config/fastfetch/themed").iterdir()) == pepes
-    # fastfetch shows the wasdjy ASCII logo (a fixed file: the tinted pepe-*.txt are no longer used)
-    assert '"source": "~/.config/fastfetch/logo.txt"' in read(home, ".config/fastfetch/config.jsonc")
+    assert (home / ".config/fastfetch/themed/logo.txt").is_file()
+    assert '"source": "~/.config/fastfetch/themed/logo.txt"' in read(home, ".config/fastfetch/config.jsonc")
 
 
 def test_theme_set_list(home):
@@ -221,38 +219,18 @@ def test_background_set_light_pepes(home):
     assert run(home, "wasdjy-background", "--path").stdout == day + "\n"
 
 
-# ── wasdjy layout: bin/, old names, references ───────────────
-
-OLD_NAMES = {"theme-set": "wasdjy-theme", "background-set": "wasdjy-background"}
-
+# ── wasdjy layout: bin/, references ───────────────
 
 def test_bin_ejecutables():
     # The scripts are in bin/ and executable (Quickshell, Hyprland and install.sh run them directly)
-    for new in [*OLD_NAMES.values(), "wasdjy-migrate", "wasdjy-update", "wasdjy-refresh",
+    for new in ["wasdjy-theme", "wasdjy-background", "wasdjy-migrate", "wasdjy-update", "wasdjy-refresh",
                 "wasdjy-doctor", "wasdjy-gaps"]:
         assert os.access(BIN / new, os.X_OK), new
 
 
-def test_nombres_viejos(home):
-    # install.sh leaves ~/.config/themes/<old> as a symlink to bin/: through the link
-    # the script still finds lib/ and the other scripts (realpath, not the link's folder)
-    for old, new in OLD_NAMES.items():
-        (home / ".config/themes" / old).symlink_to(BIN / new)
-    env = {**os.environ, "HOME": str(home), "PATH": f"{home}/stubs:{os.environ['PATH']}",
-           "XDG_RUNTIME_DIR": str(home / "run"), "LC_ALL": "C", "THEMES_NO_RELOAD": "1"}
-    old = subprocess.run([str(home / ".config/themes/theme-set"), "--list"],
-                         env=env, capture_output=True, text=True)
-    assert old.returncode == 0, old.stderr
-    assert old.stdout == run(home, "wasdjy-theme", "--list").stdout
-    # theme-set through the link
-    r = subprocess.run([str(home / ".config/themes/theme-set"), DARK[0]], env=env,
-                       capture_output=True, text=True)
-    assert r.returncode == 0, r.stderr
-
-
 def test_sin_rutas_viejas():
     # Hyprland and the scripts call bin/wasdjy-*, never the old
-    # ~/.config/themes/*-set (only kept as temporary symlinks by install.sh)
+    # ~/.config/themes/*-set (gone)
     old = re.compile(r'themes/(theme|config|background|font)-set|themes/themelib|"/\.config/themes"')
     bad = []
     for root in (CONFIG / "hypr", BIN, REPO / "lib"):

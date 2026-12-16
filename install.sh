@@ -141,24 +141,6 @@ link_repo() {
 	info "$(t "%1 -> %2" "~/.local/share/wasdjy" "$REPO")"
 }
 
-# Old names (~/.config/themes/theme-set...), still used by binds or scripts of your own:
-# symlinks to bin/wasdjy-*. The old copies (and their themelib.py and i18n/) go to $BACKUP.
-# Temporary, while migrating: they will be removed in a future version
-OLD_SCRIPTS=(theme config background font)
-compat_links() {
-	local d="$HOME/.config/themes" n f
-	mkdir -p "$d"
-	for f in "$d/themelib.py" "$d/i18n"; do
-		[[ -e "$f" && ! -L "$f" ]] && mkdir -p "$BACKUP/.config/themes" && mv "$f" "$BACKUP/.config/themes/"
-	done
-	for n in "${OLD_SCRIPTS[@]}"; do
-		f="$d/$n-set"
-		[[ -e "$f" && ! -L "$f" ]] && mkdir -p "$BACKUP/.config/themes" && mv "$f" "$BACKUP/.config/themes/"
-		ln -sfn "$WASDJY_DIR/bin/wasdjy-$n" "$f"
-	done
-	return 0
-}
-
 # gen_monitors FILE: writes a monitors.lua with one rule per connected screen.
 # Outputs come from hyprctl if Hyprland is running, otherwise from /sys/class/drm.
 # Scale guessed by resolution (internal eDP/LVDS/DSI panel = laptop); if it doesn't divide
@@ -381,7 +363,6 @@ if ask "$(t "Copy them?")"; then
 	# -c: like copy_tree, but a backup is only kept if the content changes (not the date)
 	rsync -ac --backup --backup-dir="$BACKUP" "$REPO"/{.bashrc,.bash_profile,.profile} "$HOME/"
 	fix_home
-	compat_links
 	chmod +x "$REPO/bin/"* 2>/dev/null || true
 	# Cursor (Adwaita): ~/.icons/default is for X11 apps
 	mkdir -p "$HOME/.icons/default"
@@ -483,8 +464,6 @@ if ask "$(t "Log in with greetd + ReGreet (replaces SDDM or whatever login manag
 fi
 
 if ask "$(t "Plymouth boot theme \"sobrio\" (neutral grey)?")"; then
-	# canalla: the old theme, copied by hand
-	sudo rm -rf /usr/share/plymouth/themes/canalla
 	if sudo pacman -S --needed --noconfirm wasdjy-plymouth; then
 		sudo plymouth-set-default-theme sobrio
 		grep -qw plymouth /etc/mkinitcpio.conf 2>/dev/null ||
@@ -504,6 +483,7 @@ if command -v limine &>/dev/null && ask "$(t "Limine boot menu with the wasdjy l
 		backup_sys "$ESP/limine.conf"
 		sudo install -Dm644 "$S/usr/share/backgrounds/limine.png" "$ESP/wasdjy.png"
 		tmp="$(mktemp)"
+		# shellcheck disable=SC2024  # sudo only for reading: the temp file belongs to the user
 		sudo sed '/^# wasdjy begin$/,/^# wasdjy end$/d' "$ESP/limine.conf" >"$tmp"
 		{
 			printf '# wasdjy begin\nwallpaper: boot():/wasdjy.png\nwallpaper_style: centered\nbackdrop: 000000\n'

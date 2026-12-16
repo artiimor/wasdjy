@@ -41,8 +41,8 @@ screen keeps the night Pepe.
 
 As in Omarchy, each theme can bring its backgrounds in `<theme>/backgrounds/`
 (jpg, png, webp...). `wasdjy-background` lists them (plus the usual Pepes),
-**Super+Ctrl+Shift+B** moves to the next one and `wasdjy-background --add` opens the
-folder to drop images into. One is remembered per theme;
+**Super+Ctrl+Shift+B** moves to the next one. To add wallpapers, copy the images into
+`~/.config/themes/<theme>/backgrounds/`. One is remembered per theme;
 with none chosen, the first (the Pepes if the theme has none).
 
 ## Light themes

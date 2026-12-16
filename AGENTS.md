@@ -60,8 +60,7 @@ Piezas principales:
   generados empiezan por "Generado por wasdjy-theme": se cambia el `theme.json` y `wasdjy-theme --reapply`.
 - Distro **wasdjy**, estructura tipo Omarchy: el repo vive en `~/.local/share/wasdjy` (install.sh lo enlaza si
   se clonó en otro sitio) y `bin/` va al `PATH` desde `uwsm/env` y `.profile`. Hyprland y Quickshell llaman a
-  `~/.local/share/wasdjy/bin/wasdjy-*` con ruta absoluta. `~/.config/themes/*-set` son symlinks temporales de
-  compatibilidad (`compat_links` en install.sh).
+  `~/.local/share/wasdjy/bin/wasdjy-*` con ruta absoluta.
 - Los scripts importan `themelib.py` de `../lib` (por `realpath`, funciona vía symlink) y se cargan entre sí
   con `load_script("wasdjy-…")` desde `BIN`; ponen `sys.dont_write_bytecode = True` antes, para no dejar
   `__pycache__`.
