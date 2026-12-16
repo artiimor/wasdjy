@@ -37,7 +37,7 @@ Moving a window to a tiling or scrolling workspace puts it back into tiling (win
 
 Desktop mode is a floating workspace.
 
-- New windows open floating, centered, at 65% of the screen.
+- New windows open floating, at a random place, taking a quarter of the usable area.
 - **Titlebars** come from the `hyprbars` plugin and only appear on floating windows. Double-click one to toggle maximize.
   The buttons are on the right: maximize, close.
 

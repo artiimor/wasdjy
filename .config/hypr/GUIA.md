@@ -146,11 +146,11 @@ Las ventanas que *nosotros* hacemos flotar llevan la etiqueta `desktop`. Así, a
 
 ### 7.3 Ajuste a pantalla
 
-`fitOnScreen()` mete la ventana en el área útil del monitor (sin barras reservadas y dejando sitio a la barra de título) cada vez que cambia a flotante. Las ventanas nuevas ocupan el 65 % de la pantalla (`OPEN_SIZE`).
+`fitOnScreen()` mete la ventana en el área útil del monitor (sin barras reservadas y dejando sitio a la barra de título) cada vez que cambia a flotante. Ocupa un cuarto del área útil, en un sitio al azar.
 
 ### 7.4 Subir ventana al hacer clic
 
-`raise()` sube las flotantes al pulsar. Con `follow_mouse = 1` pasar el ratón enfoca pero no sube. Las maximizadas se "desmaximizan y maximizan" para que las flotantes abiertas encima no queden detrás.
+Al pulsar sobre una ventana flotante (y no a pantalla completa) se sube (`bring_to_top`). Con `follow_mouse = 1` pasar el ratón enfoca pero no sube.
 
 ### 7.5 Eventos (`hl.on`)
 

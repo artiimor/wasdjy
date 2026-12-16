@@ -1,15 +1,11 @@
 -- Per-workspace layout: tiling, floating (desktop mode) or scrolling. Super+Alt+D cycles it.
 -- Numbered workspaces use the default layout (tiling if unset); named ones (e.g. gaming) are always
--- tiling. Only workspaces that differ from their base are stored ("layoutExceptions"). The final lists go
--- to desktop-workspaces (floating) and desktop-scrolling, which Quickshell reads.
+-- tiling. Only workspaces that differ from their base are stored ("layoutExceptions").
 local util = require("config.util")
 
 local STATE_DIR = util.HOME .. "/.local/state/"
-local PUBLIC_LIST_FILES = { floating = STATE_DIR .. "desktop-workspaces", scrolling = STATE_DIR .. "desktop-scrolling" }
 local EXCEPTIONS_FILE = STATE_DIR .. "desktop-workspaces-default"
 local DEFAULT_LAYOUT_FILE = STATE_DIR .. "desktop-layout-default"
-local MAX_NUMBERED_WORKSPACES = 99 -- numbered workspaces listed in the public files
-local NEW_WINDOW_SCREEN_FRACTION = 0.65 -- size of a window that becomes floating, relative to the screen
 local NEXT_LAYOUT = { tiling = "floating", floating = "scrolling", scrolling = "tiling" } -- Super+Alt+D order
 
 ---------------------------------------------------------------- files
@@ -61,26 +57,13 @@ local function layoutOf(name)
 end
 
 local function saveLayouts()
-	local exceptionLines, names, lists = {}, {}, { floating = {}, scrolling = {} }
+	local lines = {}
 	for name, layout in pairs(layoutExceptions) do
-		exceptionLines[#exceptionLines + 1] = name .. " " .. layout
-		names[name] = true
+		lines[#lines + 1] = name .. " " .. layout
 	end
-	for number = 1, MAX_NUMBERED_WORKSPACES do
-		names[tostring(number)] = true
-	end
-	for name in pairs(names) do
-		local list = lists[layoutOf(name)] -- tiling has no list
-		if list then
-			list[#list + 1] = name
-		end
-	end
-	writeLines(EXCEPTIONS_FILE, exceptionLines)
-	for layout, path in pairs(PUBLIC_LIST_FILES) do
-		writeLines(path, lists[layout])
-	end
+	writeLines(EXCEPTIONS_FILE, lines)
 end
-saveLayouts() -- on load: the public lists always reflect the current layouts
+saveLayouts() -- on load: drops invalid lines
 
 ---------------------------------------------------------------- windows
 
@@ -107,7 +90,7 @@ local function hasTag(window, tag)
 	return (" " .. tags .. " "):find(" " .. tag .. " ", 1, true) ~= nil
 end
 
-local function adaptWindowToWorkspace(window, workspace, shouldResizeAndCenter)
+local function adaptWindowToWorkspace(window, workspace)
 	if layoutOf(workspace.name) == "floating" then
 		if window.floating then
 			return
@@ -134,15 +117,13 @@ local function applyLayoutRule(workspace)
 end
 
 -- Rule and windows of a workspace after its layout changes
-local function applyLayoutToWorkspace(workspace, shouldResizeAndCenterLoneWindow)
+local function applyLayoutToWorkspace(workspace)
 	if workspace.special then
 		return
 	end
 	applyLayoutRule(workspace)
-	local windows = hl.get_workspace_windows(workspace)
-	for _, window in ipairs(windows) do
-		-- A lone window filled the whole screen: give it the size of new windows
-		adaptWindowToWorkspace(window, workspace, shouldResizeAndCenterLoneWindow and #windows == 1)
+	for _, window in ipairs(hl.get_workspace_windows(workspace)) do
+		adaptWindowToWorkspace(window, workspace)
 	end
 end
 
@@ -159,7 +140,7 @@ end)
 
 hl.on("window.open", function(window)
 	if window.workspace then
-		adaptWindowToWorkspace(window, window.workspace, true)
+		adaptWindowToWorkspace(window, window.workspace)
 	end
 end)
 
@@ -179,7 +160,7 @@ hl.bind("SUPER + ALT + D", function()
 	local layout = NEXT_LAYOUT[layoutOf(workspace.name)]
 	layoutExceptions[workspace.name] = layout ~= baseLayoutOf(workspace.name) and layout or nil
 	saveLayouts()
-	applyLayoutToWorkspace(workspace, true)
+	applyLayoutToWorkspace(workspace)
 end, { description = "Cycle workspace layout" })
 
 function DesktopSetDefaultLayout(layout)
@@ -189,7 +170,7 @@ function DesktopSetDefaultLayout(layout)
 		layoutExceptions = {}
 		saveLayouts()
 		for _, workspace in ipairs(hl.get_workspaces()) do
-			applyLayoutToWorkspace(workspace, false)
+			applyLayoutToWorkspace(workspace)
 		end
 	end
 	return function() end
