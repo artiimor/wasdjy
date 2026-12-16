@@ -6,11 +6,11 @@
 # Desktop: Hyprland + Quickshell and what the binds and the bar use
 DESKTOP=(
 	hyprland hyprpm quickshell uwsm xdg-desktop-portal-hyprland
-	hypridle hyprlock hyprsunset hyprshot hyprpicker grim slurp hyprpolkitagent
+	hypridle hyprlock hyprsunset grim slurp hyprpolkitagent
 	cliphist wl-clipboard brightnessctl playerctl cava ddcutil
 	pipewire-pulse wireplumber pavucontrol power-profiles-daemon upower
 	networkmanager bluez bluez-utils bluez-tools
-	gnome-keyring seahorse libnotify xdg-user-dirs unicode-emoji
+	gnome-keyring seahorse libnotify xdg-user-dirs
 	dolphin kde-cli-tools ffmpegthumbs ffmpegthumbnailer gnome-calculator gnome-text-editor
 	qt6ct breeze nwg-look adw-gtk-theme papirus-icon-theme
 )
