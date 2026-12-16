@@ -10,7 +10,7 @@ wasdjy/                           (~/.local/share/wasdjy)
 ├── bin/                          wasdjy-theme, wasdjy-background, wasdjy-gaps,
 │                                 wasdjy-screenshot, wasdjy-bar-sync, wasdjy-update, wasdjy-migrate, wasdjy-doctor, wasdjy-refresh (in the PATH)
 ├── lib/                          themelib.py (shared by bin/) and its i18n/; wasdjy.sh (shared by the bash scripts:
-│                                 ask, step, KEEP, copy_tree, fix_home, aur_install, repo_setup); packages.sh (package lists)
+│                                 ask, step, KEEP, copy_tree, fix_home, aur_install, repo_setup); packages.sh (package lists); hardware.sh (CachyOS presets, GPU, monitors: sourced by install.sh)
 ├── pkg/                          the wasdjy pacman repo: PKGBUILDs (built by CI) and its key wasdjy.gpg
 ├── migrations/                   one-off scripts for existing installs (run by wasdjy-migrate)
 ├── .bashrc .bash_profile .profile

@@ -39,7 +39,7 @@ each() {
 
 # Shell scripts: the root ones, the uwsm environment, lib/*.sh, the migrations
 # (bash without a shebang) and those with an sh/bash shebang
-shells=(install.sh .bashrc .bash_profile .profile .config/uwsm/env lib/wasdjy.sh lib/packages.sh)
+shells=(install.sh .bashrc .bash_profile .profile .config/uwsm/env lib/wasdjy.sh lib/packages.sh lib/hardware.sh)
 while IFS= read -r -d '' f; do
 	IFS= read -r line <"$f"
 	[[ $f == migrations/*.sh || $line =~ ^#!.*[/\ ](ba)?sh($|\ ) ]] && shells+=("$f")
