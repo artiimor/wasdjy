@@ -1,6 +1,6 @@
 -- Window rules wiki https://wiki.hypr.land/Configuring/Basics/Window-Rules/
 
--- Generic floating position
+-- Floating windows remember their size
 hl.window_rule({ match = { float = true }, persistent_size = true })
 
 -- Picture-in-Picture
@@ -70,7 +70,7 @@ hl.window_rule({
 local terminals = "^(" .. require("config.util").TERMINAL_CLASSES .. ")$"
 
 hl.window_rule({ match = { class = "^(firefox|zen)$" }, opacity = "1.0 override" })
-hl.window_rule({ match = { class = terminals }, opacity = "1.0 override" }) -- Override opacity in favor of terminal settings for opacity. If your terminal doesn't support transparency, you can remove this rule.
+hl.window_rule({ match = { class = terminals }, opacity = "1.0 override" })
 hl.window_rule({ match = { class = "^(mpv|org.kde.haruna|.*plex.*|org\\.kde\\.gwenview|.*vlc.*)$" }, opacity = "1.0 override" })
 
 -- Float Utility Windows
@@ -81,7 +81,7 @@ local floatApps = {
 }
 for _, m in ipairs(floatApps) do hl.window_rule({ match = m, float = true }) end
 
--- pavucontrol ("More settings" in the Quickshell volume mixer), top right under the bar
+-- pavucontrol: top right, under the bar
 hl.window_rule({ match = { class = "^(org.pulseaudio.pavucontrol)$" }, float = true, size = { 640, 420 }, move = { "monitor_w - 650", 50 } })
 
 -- Float Common Modals
@@ -96,14 +96,14 @@ local modalMatches = {
 }
 for _, m in ipairs(modalMatches) do hl.window_rule({ match = m, float = true }) end
 
--- Ignore maximize requests from all apps. You'll probably like this.
+-- Ignore maximize requests from apps
 hl.window_rule({
     name  = "suppress-maximize-events",
     match = { class = ".*" },
     suppress_event = "maximize",
 })
 
--- Fix some dragging issues with XWayland
+-- XWayland drag fix
 hl.window_rule({
     name  = "fix-xwayland-drags",
     match = {

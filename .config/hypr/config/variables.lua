@@ -1,7 +1,6 @@
--- Hyprland default apps
+-- Default apps
 
--- "Hyprland (uwsm-managed)" session? uwsm's Hyprland plugin exports this
--- variable; in the plain "Hyprland" session (start-hyprland) it doesn't exist
+-- true in the uwsm-managed session
 UWSM = os.getenv("UWSM_FINALIZE_VARNAMES") ~= nil
 
 TERMINAL = "ghostty"

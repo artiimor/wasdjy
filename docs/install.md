@@ -68,7 +68,7 @@ files are kept ([Customizing](customizing.md)). It asks for `sudo` once at the s
 
 The lists live in [`lib/packages.sh`](../lib/packages.sh), shared by `install.sh`, `wasdjy-doctor` (which offers to install the missing ones)
 and the `wasdjy-desktop` metapackage: `DESKTOP` (Hyprland, Quickshell and what the binds and the bar use), `TERMINAL`
-(Ghostty, shell tools, Neovim), `FONTS` (Nerd Fonts for `wasdjy-font`, Inter, Noto), `SYSTEM` (greetd, ReGreet,
+(Ghostty, shell tools, Neovim), `FONTS` (Nerd Fonts, Inter, Noto), `SYSTEM` (greetd, ReGreet,
 Plymouth, keyd), `WASDJY` (served by the wasdjy repo: our own packages and prebuilt AUR ones such as `bzmenu` and
 `whitesur-icon-theme`) and the optional `APPS` of step 2 (optional dependencies of the metapackage).
 

@@ -11,8 +11,7 @@ Piezas principales:
 | Ruta | Qué es |
 |---|---|
 | `.config/hypr/` | Hyprland con config en **Lua** (`hyprland.lua` + `config/*.lua`) |
-| `.config/quickshell/` | Fondo, bloqueo, polkit y avisos (QML). `Theme.qml` es el singleton de estilo. La barra, el lanzador y las notificaciones son del repo `wasdjy-bar` (ver *Quickshell*) |
-| `bin/` | Scripts `wasdjy-theme`, `wasdjy-config`, `wasdjy-background`, `wasdjy-font` (fuente y tamaño de la terminal), `wasdjy-gaps` (huecos entre ventanas) (Python) y `wasdjy-screenshot` (captura de una zona, Super+Shift+P), `wasdjy-update`, `wasdjy-migrate`, `wasdjy-bar-sync` (instala la barra), `wasdjy-doctor` (comprueba la instalación y ofrece arreglar paquetes, servicios, migraciones y Quickshell; `--yes` sin preguntar), `wasdjy-refresh` (restaura una app de `~/.config`), `wasdjy-apps` (instalador de apps opcionales con fzf; su lista, en el propio script) (bash), en el `PATH` |
+| `bin/` | Scripts `wasdjy-theme`, `wasdjy-config`, `wasdjy-background`, `wasdjy-gaps` (huecos entre ventanas) (Python) y `wasdjy-screenshot` (captura de una zona, Super+Shift+P), `wasdjy-update`, `wasdjy-migrate`, `wasdjy-bar-sync` (instala la barra), `wasdjy-doctor` (comprueba la instalación y ofrece arreglar paquetes, servicios, migraciones y Quickshell; `--yes` sin preguntar), `wasdjy-refresh` (restaura una app de `~/.config`), `wasdjy-apps` (instalador de apps opcionales con fzf; su lista, en el propio script) (bash), en el `PATH` |
 | `lib/` | `themelib.py` (librería común de `bin/`) y sus traducciones `i18n/`; `wasdjy.sh` (`t`, `tl`, `ask`, `step`…, `KEEP`, `copy_tree`, `fix_home`, `aur_install`, `repo_setup` de los scripts bash); `packages.sh` (listas de paquetes de `install.sh`, `wasdjy-doctor` y el metapaquete) |
 | `pkg/` | Repo pacman propio `[wasdjy]`: PKGBUILDs que compila la CI (`.github/workflows/packages.yml`) y su clave `wasdjy.gpg` |
 | `migrations/` | Migraciones: scripts que se ejecutan una vez por máquina (ver su `README.md`) |
@@ -45,7 +44,6 @@ Piezas principales:
 
 ### Huecos y tamaño de fuente
 - `wasdjy-gaps none|small|large` guarda `~/.local/state/gaps` y hace `hyprctl reload`: `decorations.lua` lo lee y tiene los valores (small por defecto; `user.lua` gana).
-- `wasdjy-font --size N` guarda `~/.local/state/font-size`; familia y tamaño van juntos en `ghostty/font.ghostty` (generado). Sin elegir no se escribe `font-size`; un `font-size` en `user.ghostty` gana.
 
 ### hyprbars
 - El plugin **oficial** de hyprwm/hyprland-plugins, sin parches. Lo compila `hyprpm` en cada máquina
@@ -85,16 +83,10 @@ Piezas principales:
   `pacman_install` + AUR (sin los `wasdjy-*`).
 
 ### Quickshell
-- `shell.qml` es la raíz; `Theme.qml` es el singleton con colores
-  y helpers (`withAlpha`). Los módulos usan `import qs`.
-- **La barra es otro repo** (`wasdjy-bar`): `bin/wasdjy-bar-sync` lo clona en `~/.local/share/wasdjy-bar` y copia
-  sus archivos en `~/.config/quickshell` (`shell.qml` → `Bar.qml`). Lo suyo se cambia en el clon, no aquí.
-  Los nombres de `components/`, `services/` y `modules/` no pueden chocar entre los dos repos.
-- Datos compartidos en `services/` (Battery, Brightness, Idle, Lock).
-- Recarga sola al guardar. Se avisa con `qs ipc call theme reload`.
-- Añadir un `component X:` en línea a un archivo ya cargado rompe la recarga en caliente
-  ("X is not a type") hasta reiniciar qs: mejor un archivo aparte.
-- En un singleton, nada de llaves `{}` en los comentarios antes de `pragma Singleton`, o no se aplica.
+- **Todo el shell es otro repo** (`wasdjy-bar`): barra, lanzador, notificaciones, fondo y bloqueo. Aquí no hay QML:
+  `bin/wasdjy-bar-sync` lo clona en `~/.local/share/wasdjy-bar` y copia sus archivos en `~/.config/quickshell`.
+  Lo suyo se cambia en el clon, no aquí. El agente polkit es `hyprpolkitagent` (servicio de usuario).
+- Se avisa del cambio de tema con `qs ipc call bartheme reload`.
 
 ### Neovim
 - `nvim` (mini.nvim, `vim.pack`) es el editor por defecto; LazyVim va aparte con

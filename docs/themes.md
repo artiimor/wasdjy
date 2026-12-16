@@ -23,7 +23,6 @@ wasdjy has 11 color themes (3 of them light). One command recolors the bar, wind
 |---|---|
 | Theme picker | **Super+T**, then click a card |
 | Theme | `wasdjy-theme <folder>` (without argument: the list, * = active) |
-| Font and size | `wasdjy-font` |
 | Window gaps | `wasdjy-gaps` |
 | Background | `wasdjy-background`; **Super+Ctrl+Shift+B** moves to the next one |
 
@@ -88,21 +87,6 @@ The login screen (ReGreet, macOS-style dark gray) and Plymouth ("sobrio") are ou
 
 Colors are `#rrggbb`; only `hypr.*` accepts `#rrggbbaa`. Each section is explained in full in [`.config/themes/README.md`](../.config/themes/README.md).
 
-## Font
-
-The monospace font is separate from the color theme: it isn't in `theme.json` and doesn't change when you switch themes. Pick it from a terminal:
-
-```sh
-wasdjy-font                  # list installed Nerd Fonts (* = current)
-wasdjy-font "<family>"       # apply one
-wasdjy-font --sizes          # sizes, as JSON lines
-wasdjy-font --size 11|12|13|14|16
-```
-
-The font applies at once to Ghostty and to the titlebars, and is saved in `~/.local/state/font`. The Quickshell UI (Inter) keeps its own font.
-
-The terminal font size is saved in `~/.local/state/font-size`. Until you choose one, Ghostty's default (12) is used. A `font-size` line in `~/.config/ghostty/user.ghostty` wins over it.
-
 ## Window gaps
 
 The space between windows: `wasdjy-gaps none|small|large`. With no argument it prints the current one (`small` by default). It applies at once and is saved in `~/.local/state/gaps`. Gaps set in `hypr/config/user.lua` win.
@@ -130,8 +114,8 @@ The choice is remembered per theme in `~/.local/state/theme-backgrounds`. With n
 ## Customize
 
 - Your own theme folders in `~/.config/themes/` survive updates; edits to a shipped theme don't. See [Customizing](customizing.md).
-- Font, size, gaps and backgrounds are saved under `~/.local/state/` and survive updates.
-- Gaps in `hypr/config/user.lua` and `font-size` in `~/.config/ghostty/user.ghostty` override the commands.
+- Gaps and backgrounds are saved under `~/.local/state/` and survive updates.
+- Gaps in `hypr/config/user.lua` override the command.
 
 ## Related
 
@@ -147,4 +131,3 @@ The choice is remembered per theme in `~/.local/state/theme-backgrounds`. With n
 - Your theme isn't in the picker: it needs a `theme.json` in its folder.
 - Your edits to `theme.json` aren't visible: run `wasdjy-theme --reapply`.
 - GTK, Qt or btop still show the old colors: they update on their next launch.
-- A font isn't listed by `wasdjy-font`: only installed monospace Nerd Fonts are shown.

@@ -1,6 +1,4 @@
--- Utilities shared by several config files (loaded with
--- `local util = require("config.util")`). They don't go in monitors/variables/inputs
--- because install.sh doesn't overwrite those.
+-- Helpers shared by several config files
 local M = {}
 
 M.HOME = os.getenv("HOME")
@@ -15,8 +13,7 @@ function M.exists(path)
 	return false
 end
 
--- Terminal classes, without anchors: misc.lua (swallow_regex) uses it inside
--- parentheses and windowrules.lua with ^( )$
+-- Terminal classes without anchors (misc.lua wraps them in parentheses, windowrules.lua in ^( )$)
 M.TERMINAL_CLASSES = "kitty|ghostty|com\\.mitchellh\\.ghostty|[Kk]onsole|Alacritty|gnome-terminal|xfce[0-9]?-terminal"
 
 return M

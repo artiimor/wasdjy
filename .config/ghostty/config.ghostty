@@ -75,9 +75,5 @@ keybind = alt+l=next_tab
 # Tab bar with the theme's background/text, updating on reload (auto isn't re-evaluated)
 window-theme = ghostty
 
-# The font chosen with wasdjy-font (Super+T, Font), if any. For another one in user.ghostty,
-# set font-family = "" first: otherwise it is added as a fallback of this one
-config-file = ?font.ghostty
-
 # Your changes go in user.ghostty: loaded last and wins (? = optional)
 config-file = ?user.ghostty

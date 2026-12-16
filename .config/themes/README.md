@@ -45,20 +45,6 @@ As in Omarchy, each theme can bring its backgrounds in `<theme>/backgrounds/`
 folder to drop images into. One is remembered per theme;
 with none chosen, the first (the Pepes if the theme has none).
 
-## Font
-
-The monospace font is separate from the theme: it isn't in `theme.json` and doesn't
-change when switching themes or with `--reapply`. Pick it with `wasdjy-font "<family>"` (`wasdjy-font` alone
-lists the installed monospace Nerd Fonts, one per family). It's saved in
-`~/.local/state/font` and wasdjy-font writes `ghostty/font.ghostty` and
-`hypr/font.conf` (hyprbars, with the "Propo" variant if it exists). With
-none chosen, each program keeps its own: Ghostty's default and JetBrains
-Mono in hyprbars. The Quickshell interface and hyprlock keep theirs.
-
-The terminal's font size is also separate from the theme: `wasdjy-font --size 11|12|13|14|16`,
-saved in `~/.local/state/font-size` and
-written to `ghostty/font.ghostty` too.
-
 ## Light themes
 
 `catppuccin-latte`, `snow` and `terminal-clasico` are light (`"light": true`), with the 16
@@ -94,7 +80,7 @@ black in light themes and white in dark ones, unless `nvimColors.ui.linenr` says
 ## Desktop
 
 2 px borders, 4 px corners, opaque windows with the default shadow; hyprbars in the theme color
-with wasdjy-font's font (JetBrains Mono), 28 px; Papirus-Dark icons (Papirus-Light with a light
+with JetBrains Mono, 28 px; Papirus-Dark icons (Papirus-Light with a light
 theme) with folders in the theme's color; Qt (qt6ct) with Fusion and the theme colors
 (`current.conf`). Workspaces are tiling by default;
 Super+Alt+D cycles one: tiling, floating, scrolling.

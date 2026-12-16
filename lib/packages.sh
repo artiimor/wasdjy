@@ -22,7 +22,7 @@ TERMINAL=(
 )
 FONTS=(
 	ttf-jetbrains-mono-nerd otf-geist-mono-nerd inter-font cantarell-fonts
-	# More monospace Nerd Fonts for wasdjy-font (Super+T, Font)
+	# More monospace Nerd Fonts
 	ttf-firacode-nerd ttf-hack-nerd ttf-cascadia-code-nerd ttf-sourcecodepro-nerd
 	ttf-ubuntu-mono-nerd otf-commit-mono-nerd ttf-mononoki-nerd ttf-ibmplex-mono-nerd
 	ttf-0xproto-nerd ttf-martian-mono-nerd ttf-roboto-mono-nerd ttf-meslo-nerd

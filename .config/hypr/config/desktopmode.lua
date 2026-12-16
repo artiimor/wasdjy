@@ -1,12 +1,6 @@
--- Per-workspace layout: tiling, floating or scrolling (Hyprland's scrolling layout).
--- Floating is the desktop mode: windows float, with a title bar to drag them.
---   Super+Alt+D   cycle the current workspace: tiling -> floating -> scrolling -> tiling
---
--- The base layout of the numbered workspaces is the one chosen in the menu
--- (desktop-layout-default, tiling if missing), set with DesktopSetDefaultLayout(name);
--- named ones (e.g. gaming) start tiling.
--- Only the exceptions are stored, one "<workspace> <layout>" per line (so they
--- survive reloads; an old line with just the name means the opposite of the base).
+-- Per-workspace layout: tiling, floating (desktop mode) or scrolling. Super+Alt+D cycles it.
+-- The base layout of numbered workspaces is desktop-layout-default (tiling if missing); named
+-- ones (e.g. gaming) are tiling. Only exceptions are stored (desktop-workspaces-default).
 local util = require("config.util")
 local STATE = util.HOME .. "/.local/state/"
 local exceptionsFile = STATE .. "desktop-workspaces-default"
@@ -75,12 +69,10 @@ local function save()
 	writeLines(exceptionsFile, lines)
 end
 
--- Size of new windows: fraction of the screen (in logical pixels,
--- hence the division by the scale)
+-- Size of new windows as a fraction of the screen (logical pixels)
 local OPEN_SIZE = 0.65
 
--- The "desktop" tag marks windows we made float ourselves, so we don't
--- send back to tiling the ones floating because of a window rule (Dolphin, calculator...)
+-- "desktop" tag: windows we made float, so ones floating by a window rule (Dolphin...) aren't tiled back
 local function hasTag(w, tag)
 	local tags = type(w.tags) == "table" and table.concat(w.tags, " ") or (w.tags or "")
 	return (" " .. tags .. " "):find(" " .. tag .. " ", 1, true) ~= nil
@@ -89,8 +81,7 @@ end
 -- Height of the hyprbars bar: it is drawn above w.at
 local TITLEBAR = 28
 
--- Usable area of a monitor for a floating window (x, y, width, height): without the
--- reserved bars and leaving room for the title bar
+-- Usable area for a floating window (x, y, w, h): no reserved bars, room for the title bar
 local function usableArea(m)
 	local r = m.reserved
 	return m.x + r.left,
@@ -99,10 +90,7 @@ local function usableArea(m)
 		math.floor(m.height / m.scale) - r.top - r.bottom - TITLEBAR
 end
 
--- When going from tiling to floating the window keeps its place (and the title bar
--- would end up under the top bar) or gets back a saved floating size that
--- may not fit: it is fitted into the usable area. It lives in window.update_state (below)
--- to cover every path: shortcut, gesture, moving to a desktop-mode workspace...
+-- Fits a window that just became floating into the usable area (called from window.update_state)
 local function fitOnScreen(w)
 	local m = w and w.floating and w.monitor
 	if not m then
@@ -116,7 +104,7 @@ local function fitOnScreen(w)
 	width, height = math.min(width, areaW), math.min(height, areaH)
 	x = math.max(left, math.min(x, left + areaW - width))
 	y = math.max(top, math.min(y, top + areaH - height))
-	-- resize first: Hyprland resizes keeping the centre and w.at changes
+	-- resize first: it keeps the centre and changes w.at
 	hl.dispatch(hl.dsp.window.resize({ x = width, y = height, window = w }))
 	hl.dispatch(hl.dsp.window.move({ x = x, y = y, window = w }))
 end
@@ -157,8 +145,7 @@ local function applyMode(w, ws, center)
 	end
 end
 
--- Tiled layout of the workspace, set live with a workspace rule (a later rule for the
--- same workspace replaces the field, so they don't pile up)
+-- Sets the tiled layout of the workspace with a workspace rule
 local function applyLayout(ws)
 	if ws.special then
 		return
@@ -195,8 +182,7 @@ hl.on("window.open", function(w)
 	end
 end)
 
--- When a window moves between workspaces it adapts to the target's mode
--- (special workspaces are left alone)
+-- A window moving between workspaces adapts to the target's mode (specials are left alone)
 hl.on("window.move_to_workspace", function(w, ws)
 	ws = ws or w.workspace
 	if not ws or ws.special then
@@ -216,9 +202,8 @@ hl.bind("SUPER + ALT + D", function()
 	applyWorkspace(ws, true)
 end, { description = "Cycle workspace layout" })
 
--- Global for the Quickshell menu: new base layout for every workspace,
--- dropping the exceptions. Called as `hyprctl dispatch "DesktopSetDefaultLayout('scrolling')"`:
--- dispatch wraps it in hl.dispatch(), hence returning a no-op dispatcher.
+-- Global for the Quickshell menu: sets the base layout and drops the exceptions.
+-- Returns a no-op dispatcher because `hyprctl dispatch` wraps the call in hl.dispatch().
 function DesktopSetDefaultLayout(name)
 	if NEXT[name] then
 		defaultLayout = name
@@ -237,9 +222,7 @@ for _, ws in ipairs(hl.get_workspaces()) do
 	applyLayout(ws)
 end
 
--- Click on a floating or maximized window (on any workspace) = it is raised.
--- With follow_mouse = 1 hovering already focuses it but doesn't raise it, and clicking
--- a window that already has focus doesn't either: hence raising it by hand.
+-- Raise floating and maximized windows on click (follow_mouse = 1 focuses on hover but doesn't raise)
 local function raise(w)
 	if w.fullscreen == 0 then
 		if w.floating then
@@ -247,16 +230,13 @@ local function raise(w)
 		end
 		return
 	end
-	-- A maximized/fullscreen window lives in its own layer: bring_to_top doesn't put it
-	-- above the floating windows opened on top of it (allowed_over_fullscreen). Maximizing
-	-- it again takes that permission away and they go behind.
+	-- bring_to_top doesn't lift a maximized window above floaters opened over it; re-maximizing does
 	if not w.workspace then
 		return
 	end
 	for _, o in ipairs(hl.get_workspace_windows(w.workspace)) do
 		if o.allowed_over_fullscreen and o.visible and not o.pinned and o.address ~= w.address then
-			-- The mode is saved first: w is alive and after the unset w.fullscreen is 0,
-			-- which as a mode means real fullscreen
+			-- Save the mode first: after the unset w.fullscreen is 0 (real fullscreen)
 			local mode = w.fullscreen == 1 and "maximized" or "fullscreen"
 			hl.dispatch(hl.dsp.window.fullscreen({ mode = mode, action = "unset", window = w }))
 			hl.dispatch(hl.dsp.window.fullscreen({ mode = mode, action = "set", window = w }))
@@ -272,22 +252,12 @@ hl.bind("mouse:272", function()
 	end
 end, { non_consuming = true, transparent = true, ignore_mods = true })
 
--- Title bar (close and maximize) on floating windows.
--- The official hyprbars plugin (hyprwm/hyprland-plugins), built by hyprpm and loaded at startup
--- (autostart.lua); Hyprland reloads the config once it is in. After a Hyprland upgrade it has to
--- be rebuilt: wasdjy-update does it (or `hyprpm update`).
+-- Title bar on floating windows: the official hyprbars plugin, built by hyprpm and loaded in
+-- autostart.lua. After a Hyprland upgrade rebuild it with wasdjy-update (or `hyprpm update`).
 local MAXIMIZE = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']]
 
--- Bar font: the one chosen with wasdjy-font (the line in
--- hypr/font.conf that isn't a comment) or, if there is none, JetBrains Mono
-local function barFont()
-	for line in pairs(readLines(util.HOME .. "/.config/hypr/font.conf")) do
-		if not line:match("^#") then
-			return line
-		end
-	end
-	return "JetBrainsMono Nerd Font Propo"
-end
+-- Also draws the button glyphs (Nerd Font)
+local BAR_FONT = "JetBrainsMono Nerd Font Propo"
 
 if hl.plugin.hyprbars then
 	local BAR_TEXT = THEME_FG or "rgba(d9d6e6ff)"
@@ -295,11 +265,9 @@ if hl.plugin.hyprbars then
 		plugin = {
 			hyprbars = {
 				bar_height = TITLEBAR,
-				-- the color theme's background and text and the wasdjy-font font;
-				-- minimal icons (x, square) on the right, always visible, in the title color
 				bar_color = THEME_BG,
 				col = { text = BAR_TEXT },
-				bar_text_font = barFont(),
+				bar_text_font = BAR_FONT,
 				bar_text_size = 11,
 				bar_padding = 10,
 				bar_button_padding = 8,
@@ -312,11 +280,10 @@ if hl.plugin.hyprbars then
 		},
 	})
 	local CLOSE = [[hyprctl dispatch 'hl.dsp.window.close()']]
-	-- Right-aligned buttons are added right to left: close, maximize.
-	-- Just the glyph (Nerd Font) on a transparent background
+	-- Added right to left
 	for _, button in ipairs({ { "󰅖", CLOSE }, { "󰝣", MAXIMIZE } }) do
 		hl.plugin.hyprbars.add_button({ bg_color = "rgba(00000000)", fg_color = BAR_TEXT, size = 24, icon = button[1], action = button[2] })
 	end
-	-- Bar on every floating window, whether in desktop mode or not
+	-- No bar on tiled windows
 	hl.window_rule({ match = { float = false }, ["hyprbars:no_bar"] = true })
 end

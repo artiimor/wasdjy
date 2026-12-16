@@ -1,4 +1,4 @@
-# Shared by wasdjy-theme, wasdjy-config, wasdjy-background and wasdjy-font: paths, current theme,
+# Shared by wasdjy-theme, wasdjy-config and wasdjy-background: paths, current theme,
 # file writing, Quickshell notifications and translation (tr). The scripts live in
 # ../bin (~/.local/share/wasdjy/bin, in the PATH) and import it after adding this folder to
 # sys.path, setting sys.dont_write_bytecode = True first so no __pycache__ shows up here.

@@ -29,7 +29,7 @@ Config: `~/.config/ghostty/config.ghostty`. What it sets:
 - **Alt+H** / **Alt+L**: previous / next tab (Tab and Ctrl are left to Neovim).
 - **Shift+Insert** pastes the clipboard (Super+V sends it), and closing a window never asks for confirmation.
 - The tab bar uses the theme's background and text (`window-theme = ghostty`).
-- The font and size come from `~/.config/ghostty/font.ghostty`, written by `wasdjy-font`. Without a chosen font, Ghostty's default is used.
+- Font and size are Ghostty's defaults; change them in `user.ghostty`.
 
 ## Shell: bash, starship, eza, bat, fzf
 
@@ -136,7 +136,7 @@ It needs `rsvg-convert`. The labels and separators in the output use the termina
 
 Update-safe files (never overwritten by `wasdjy-update`, see [customizing](customizing.md)):
 
-- `~/.config/ghostty/user.ghostty`: loaded after `config.ghostty`, so it wins. To use another font family here, first set `font-family = ""`, otherwise it becomes a fallback of the font chosen with `wasdjy-font`.
+- `~/.config/ghostty/user.ghostty`: loaded after `config.ghostty`, so it wins. Font family and size go here.
 - `~/.config/nvim/lua/user.lua`: Neovim.
 
 Everything else (`.bashrc`, `starship.toml`, `btop.conf`, `fastfetch/`, `nvim/init.lua`) is replaced on update; the old copy goes to the backup. Edit the repo copy in `~/.local/share/wasdjy` if you want a change to stay.
@@ -149,7 +149,7 @@ Everything else (`.bashrc`, `starship.toml`, `btop.conf`, `fastfetch/`, `nvim/in
 
 ## If something doesn't work
 
-- **No icons in the prompt or `ll`**: pick a Nerd Font with `wasdjy-font`.
+- **No icons in the prompt or `ll`**: use a Nerd Font in `user.ghostty` (`font-family`).
 - **btop keeps the old colors**: close and reopen it.
 - **Neovim colors look wrong after a theme change**: focus another window and back, or restart `nvim`.
 - **`lazyvim` or `nvim` can't find a language server**: install it on the system (for example `clangd`, `lua-language-server`).

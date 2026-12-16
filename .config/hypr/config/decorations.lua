@@ -1,7 +1,6 @@
--- Look and feel configuration
+-- Look and feel
 
--- gaps_in, gaps_out of each wasdjy-gaps option (`wasdjy-gaps none|small|large`, saved in
--- ~/.local/state/gaps and followed by `hyprctl reload`); "small" by default
+-- Gaps from `wasdjy-gaps none|small|large` (~/.local/state/gaps); small by default
 local function readGaps()
     local f = io.open(os.getenv("HOME") .. "/.local/state/gaps")
     if not f then
@@ -46,17 +45,15 @@ hl.config({
     },
     decoration = {
         dim_special = 0.3,
-        -- Hyprland's default shadow is kept
         rounding = 4,
         rounding_power = 2,
         active_opacity = 1,
-        -- Windows are always opaque (no transparency): the inactive one
-        -- is told apart by darkening it a bit
+        -- Opaque windows; the inactive one is dimmed instead
         inactive_opacity = 1,
         dim_inactive = true,
         dim_strength = 0.1,
         fullscreen_opacity = 1,
-        -- No compositor blur: costs GPU (and battery) every frame
+        -- No blur: costs GPU and battery
         blur = { enabled = false },
     },
 })

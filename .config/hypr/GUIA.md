@@ -37,7 +37,6 @@ Las otras dos guías: `GUIA-HYPRBARS.md` (barra de título de las ventanas) .
 ├── hyprlock.conf           bloqueo de reserva (el normal es el de Quickshell)
 ├── hyprlock-colors.conf    colores del anterior (generado por wasdjy-theme)
 ├── hyprsunset.conf         luz nocturna
-├── font.conf               fuente de la barra de título (generado por wasdjy-font)
 └── xdph.conf               portal de capturas: token por defecto permitido
 ```
 

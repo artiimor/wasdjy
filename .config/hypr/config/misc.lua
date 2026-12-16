@@ -10,8 +10,7 @@ hl.config({
         col = {
             splash = THEME_ACCENT,
         },
-        -- Without Hyprland's default girl/logo: if the Quickshell wallpaper
-        -- takes a moment (e.g. when unlocking), only this flat color is shown
+        -- Flat background instead of Hyprland's default wallpaper
         force_default_wallpaper = 0,
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
@@ -20,14 +19,12 @@ hl.config({
         enable_swallow = true,
         swallow_regex = "(" .. require("config.util").TERMINAL_CLASSES .. ")",
         vrr = 3,
-        -- If the lock screen (Quickshell) closes while locked,
-        -- allows relaunching it instead of being stuck on the red screen
+        -- Allow relaunching the lock screen if it dies while locked
         allow_session_lock_restore = true,
     },
     render = {
         direct_scanout = 2,
-        -- Use the option below if you find games constantly black screening for a couple seconds whenever direct scanout enables/disables
-        -- non_shader_cm = 0,
+        -- non_shader_cm = 0, -- if games black-screen when direct scanout toggles
     },
     xwayland = {
         force_zero_scaling = true

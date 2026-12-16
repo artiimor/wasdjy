@@ -1,4 +1,4 @@
-# Tests for the bin/ scripts (wasdjy-theme, wasdjy-config, wasdjy-font, wasdjy-background,
+# Tests for the bin/ scripts (wasdjy-theme, wasdjy-config, wasdjy-background,
 # wasdjy-gaps; wasdjy-refresh and wasdjy-doctor; wasdjy-migrate and wasdjy-update at the
 # end, with their own repo).
 # Each test copies the repo's .config to a temporary HOME and runs the scripts there with
@@ -17,11 +17,8 @@ import pytest
 
 from conftest import BIN, CONFIG, LIB, REPO, THEMES, load_theme
 
-# Programs with effects outside the files (and fc-list, which only reads)
-STUBS = ("qs", "hyprctl", "gsettings", "notify-send", "nvim", "ghostty", "pkill",
-         "fc-list")
-# What the fake fc-list returns to wasdjy-font: "family\tspacing"
-FONTS = "Foo Nerd Font\t100\nFoo Nerd Font Propo\t0\nFoo Nerd Font Mono\t100\nBar Sans\t0\n"
+# Programs with effects outside the files
+STUBS = ("qs", "hyprctl", "gsettings", "notify-send", "nvim", "ghostty", "pkill")
 
 LIGHT = sorted(n for n in THEMES if load_theme(n).get("light"))
 DARK = sorted(n for n in THEMES if not load_theme(n).get("light"))
@@ -38,15 +35,14 @@ def home(tmp_path):
     stubs = tmp_path / "stubs"
     stubs.mkdir()
     for name in STUBS:
-        out = f"printf '{FONTS}'\n" if name == "fc-list" else ""
         # One line per call (arguments may contain line breaks)
         log = f'"{tmp_path}/calls.log"'
         (stubs / name).write_text(f'#!/bin/sh\necho "{name} $*" | tr "\\n" " " >> {log}\n'
-                                  f'echo >> {log}\n{out}')
+                                  f'echo >> {log}\n')
         (stubs / name).chmod(0o755)
     yield tmp_path
     log = tmp_path / "calls.log"
-    assert calls(tmp_path) <= {"fc-list"}, "llamadas de fuera:\n" + log.read_text()
+    assert calls(tmp_path) <= set(), "llamadas de fuera:\n" + log.read_text()
 
 
 def calls(home):
@@ -172,41 +168,6 @@ def test_config(home):
     assert f"themes/{LIGHT[0]}/theme.json" in read(home, ".config/gtk-4.0/gtk.css")
 
 
-# ── wasdjy-font ─────────────────────────────────────────────────
-
-def test_font_set(home):
-    assert run(home, "wasdjy-font").stdout == "  Foo Nerd Font\n"  # no Mono/Propo or Bar Sans
-    run(home, "wasdjy-font", "Foo Nerd Font")
-    assert read(home, ".local/state/font") == "Foo Nerd Font\n"
-    assert "font-family = Foo Nerd Font\n" in read(home, ".config/ghostty/font.ghostty")
-    assert read(home, ".config/hypr/font.conf").endswith("\nFoo Nerd Font Propo\n")
-    assert json.loads(run(home, "wasdjy-font", "--list").stdout) == {"font": "Foo Nerd Font", "cur": True}
-    assert run(home, "wasdjy-font", "Bar Sans", check=False).returncode != 0
-
-
-def test_font_size(home):
-    f = ".config/ghostty/font.ghostty"
-    user = read(home, ".config/ghostty/user.ghostty")
-
-    def sizes():
-        rows = [json.loads(l) for l in run(home, "wasdjy-font", "--sizes").stdout.splitlines()]
-        assert [r["size"] for r in rows] == [11, 12, 13, 14, 16]
-        return [r["size"] for r in rows if r["cur"]]
-
-    assert sizes() == [12]  # none chosen: Ghostty's default
-    run(home, "wasdjy-font", "--size", "14")  # without a chosen family
-    assert sizes() == [14] and read(home, ".local/state/font-size") == "14\n"
-    assert "font-size = 14\n" in read(home, f) and "font-family" not in read(home, f)
-    # Choosing one keeps the other
-    run(home, "wasdjy-font", "Foo Nerd Font")
-    assert "font-family = Foo Nerd Font\nfont-size = 14\n" in read(home, f)
-    run(home, "wasdjy-font", "--size", "11")
-    assert "font-family = Foo Nerd Font\nfont-size = 11\n" in read(home, f)
-    for bad in (["--size"], ["--size", "15"], ["--size", "x"]):
-        assert run(home, "wasdjy-font", *bad, check=False).returncode != 0, bad
-    assert sizes() == [11] and read(home, ".config/ghostty/user.ghostty") == user
-
-
 # ── wasdjy-gaps ─────────────────────────────────────────────
 
 def test_gaps(home):
@@ -264,7 +225,7 @@ def test_background_set_light_pepes(home):
 # ── wasdjy layout: bin/, old names, references ───────────────
 
 OLD_NAMES = {"theme-set": "wasdjy-theme", "config-set": "wasdjy-config",
-             "background-set": "wasdjy-background", "font-set": "wasdjy-font"}
+             "background-set": "wasdjy-background"}
 
 
 def test_bin_ejecutables():

@@ -44,9 +44,8 @@ hl.bind("SUPER + E", hl.dsp.exec_cmd("firefox"), { description = "Firefox" })
 hl.config({ general = { gaps_out = 8 } }) -- wins over wasdjy-gaps
 ```
 
-**`~/.config/ghostty/user.ghostty`**: Ghostty, loaded after `config.ghostty`. The font itself is chosen with
-`wasdjy-font`, its size with `wasdjy-font --size` and the colors come from the theme. What you set
-here wins, e.g. a `font-size` line replaces the chosen size:
+**`~/.config/ghostty/user.ghostty`**: Ghostty, loaded after `config.ghostty`. The colors come from the theme; font and size are
+Ghostty's defaults. What you set here wins, e.g.:
 
 ```ini
 font-size = 15

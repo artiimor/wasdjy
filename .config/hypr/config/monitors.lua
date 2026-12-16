@@ -1,7 +1,6 @@
 -- Monitor wiki https://wiki.hypr.land/Configuring/Basics/Monitors/
--- Output names come from `hyprctl monitors all`. On first install, install.sh
--- replaces this file with one that has a rule per detected screen.
--- Example for a specific screen (wins over the general rule below):
+-- Output names: `hyprctl monitors all`; install.sh writes one rule per detected screen.
+-- Example for a specific screen (wins over the general rule):
 -- hl.monitor({
 --     output    = "eDP-1",
 --     mode      = "1920x1080@60",
@@ -9,7 +8,7 @@
 --     scale     = "1",
 -- })
 
--- General rule (output "" = any screen): works on any machine without changes
+-- General rule (output "" = any screen)
 hl.monitor({
     output    = "",
     mode      = "preferred",

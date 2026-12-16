@@ -1,4 +1,4 @@
--- Input configuration
+-- Input
 
 hl.config({
     input = {
@@ -8,14 +8,13 @@ hl.config({
         -- sensitivity = -0.25,
         accel_profile = "flat",
     },
-    -- Uncomment the section below to enable software cursors; this can help with cursor display or behavior issues
+    -- Software cursors, if needed:
     -- cursor = {
     --     no_hardware_cursors = 1,
     -- },
 })
 
--- ThinkPad Alt/Super swap and CapsLock->Control: done by keyd (/etc/keyd/thinkpad.conf), not xkb
--- (with a per-device keymap Hyprland didn't apply the Super modifier)
+-- ThinkPad Alt/Super swap and CapsLock->Control are done by keyd (/etc/keyd/thinkpad.conf), not xkb
 
 hl.gesture({ fingers = 4, direction = "horizontal", action = "workspace" })
 hl.gesture({ fingers = 3, direction = "down",       action = "close" })

@@ -1,31 +1,24 @@
 local mainMod = "SUPER"
--- Apps in their own systemd scope (app.slice), not inside Hyprland. uwsm-app is the
--- fast client for `uwsm app` (no Python start-up each time); also works without uwsm
+-- Launch apps in their own systemd scope (uwsm-app, fast client of `uwsm app`)
 local launchPrefix = "uwsm-app -- "
 
--- AZERTY fix: the number-row keys emit symbols (& é " ' ...) without Shift, so
--- binding to the digit characters fails. Bind by physical keycode instead.
--- Digit d -> evdev keycode: 1..9 => 10..18, 0 => 19
+-- Number-row keys by keycode (AZERTY emits symbols without Shift): 1..9 => 10..18, 0 => 19
 local function digitCode(d)
 	return "code:" .. (d == 0 and 19 or (9 + d))
 end
 
--- Independent workspaces per monitor: monitor id 0 -> 1..10, id 1 -> 11..20, ...
--- shortcut: uses the Hyprland id, which can change when (un)plugging screens; switch to output names if it gets annoying
+-- Workspaces per monitor: monitor id 0 -> 1..10, id 1 -> 11..20, ... (ids can change when plugging screens)
 local function wsFor(i)
 	local m = hl.get_active_monitor()
 	return (m and m.id or 0) * 10 + i
 end
 
--- Go to the workspace, bringing it to this monitor if it lives on another. When (un)plugging
--- screens, workspaces stay where Hyprland left them (e.g. 12 on the laptop) and a plain
--- focus jumped to the other monitor; on_current_monitor moves it here
+-- Go to the workspace, bringing it to this monitor if it lives on another
 local function focusHere(id)
 	hl.dispatch(hl.dsp.focus({ workspace = id, on_current_monitor = true }))
 end
 
--- One bind per number key (1..9, 0) with the modifiers `mods` (" + SHIFT", "" ...);
--- fn(i) returns the action for workspace i and only the first one gets a description (cheat sheet)
+-- One bind per number key with modifiers `mods`; fn(i) returns the action for workspace i
 local function bindDigits(mods, fn, desc)
 	for i = 1, NUM_WPM do
 		hl.bind(mainMod .. mods .. " + " .. digitCode(i % 10), fn(i), i == 1 and { description = desc } or nil)
@@ -43,8 +36,7 @@ hl.bind(mainMod .. " + D", hl.dsp.window.float({ action = "toggle" }), { descrip
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.window.fullscreen({ mode = 1 }), { description = "Maximize" })
 hl.bind(mainMod .. " + CTRL + J", hl.dsp.layout("togglesplit"), { description = "Toggle split" })
 
--- Change focus. If the window receiving focus is floating, it is raised above the other
--- floating windows (bring_to_top); in tiling nothing changes
+-- Change focus; a floating window that gets focus is raised
 local function focusDir(direction)
 	return function()
 		hl.dispatch(hl.dsp.focus({ direction = direction }))
@@ -58,7 +50,6 @@ hl.bind(mainMod .. " + H", focusDir("left"), { description = "Focus left" })
 hl.bind(mainMod .. " + L", focusDir("right"), { description = "Focus right" })
 hl.bind(mainMod .. " + K", focusDir("up"), { description = "Focus up" })
 hl.bind(mainMod .. " + J", focusDir("down"), { description = "Focus down" })
--- bring_to_top: on desktop-mode workspaces the chosen window is raised
 hl.bind("ALT + Tab", function()
 	hl.dispatch(hl.dsp.window.cycle_next())
 	hl.dispatch(hl.dsp.window.bring_to_top())
@@ -66,8 +57,7 @@ end, { description = "Next window" })
 
 -- Move active window around workspaces & monitors
 hl.bind(mainMod .. " + SHIFT + K", hl.dsp.window.move({ direction = "u" }), { description = "Move window up" })
--- Left/right on a scrolling workspace swaps the whole column with its neighbour instead
--- of merging the window into it (floating windows still move)
+-- On a scrolling workspace left/right swap the column instead of merging into it
 local function moveSide(direction)
 	return function()
 		local w = hl.get_active_window()
@@ -83,8 +73,7 @@ hl.bind(mainMod .. " + SHIFT + H", moveSide("l"), { description = "Move window l
 hl.bind(mainMod .. " + SHIFT + J", hl.dsp.window.move({ direction = "d" }), { description = "Move window down" })
 bindDigits(" + SHIFT", function(i)
 	return function()
-		-- move without following and then go there with focusHere: if the target lived on another
-		-- monitor, the workspace (with the window) comes to this one instead of taking you there
+		-- Move without following, then focusHere: a workspace on another monitor comes here
 		local id = wsFor(i)
 		hl.dispatch(hl.dsp.window.move({ workspace = id, follow = false }))
 		focusHere(id)
@@ -96,7 +85,7 @@ bindDigits(" + SHIFT + ALT", function(i)
 	end
 end, "Move window to workspace (stay)")
 
--- Resize active window. 50 px steps; repeats while the key is held
+-- Resize active window in 50 px steps
 local function resizeBind(key, x, y, desc)
 	hl.bind(mainMod .. " + ALT + " .. key, hl.dsp.window.resize({ x = x, y = y, relative = true }), { repeating = true, description = desc })
 end
@@ -118,7 +107,7 @@ local function zoom(delta)
 end
 hl.bind(mainMod .. " + Minus", zoom(-0.3), { repeating = true, description = "Zoom out" })
 hl.bind(mainMod .. " + Plus", zoom(0.3), { repeating = true, description = "Zoom in" })
--- With the numeric keypad (KP_Subtract / KP_Add)
+-- Numeric keypad (KP_Subtract / KP_Add)
 hl.bind(mainMod .. " + code:82", zoom(-0.3), { repeating = true })
 hl.bind(mainMod .. " + code:86", zoom(0.3), { repeating = true })
 
@@ -132,8 +121,7 @@ hl.bind(mainMod .. " + CTRL + T", hl.dsp.exec_cmd(launchPrefix .. EDITOR), { des
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd(launchPrefix .. CALCULATOR), { description = "Calculator" })
 hl.bind("XF86Calculator", hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
 hl.bind("CONTROL + SHIFT + Escape", hl.dsp.exec_cmd(launchPrefix .. TERMINAL .. " -e btop"), { description = "System monitor (btop)" })
--- Universal copy / paste / cut: Ctrl+Insert and Shift+Insert
--- work the same in terminals, browsers and GTK/Qt apps
+-- Copy / paste / cut that work the same in terminals and GUI apps
 hl.bind(mainMod .. " + C", hl.dsp.send_shortcut({ mods = "CTRL", key = "Insert" }), { description = "Copy" })
 hl.bind(mainMod .. " + V", hl.dsp.send_shortcut({ mods = "SHIFT", key = "Insert" }), { description = "Paste" })
 hl.bind(mainMod .. " + X", hl.dsp.send_shortcut({ mods = "CTRL", key = "X" }), { description = "Cut" })
@@ -148,7 +136,7 @@ hl.bind(mainMod .. " + CTRL + SHIFT + B", hl.dsp.exec_cmd("~/.local/share/wasdjy
 ---- HARDWARE CONTROLS ----
 ---------------------------
 
--- Audio (the bar shows the volume on its own when it changes; -l 1 = 100 % max)
+-- Audio (-l 1 = 100 % max)
 hl.bind(
 	"XF86AudioRaiseVolume",
 	hl.dsp.exec_cmd("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"),
@@ -192,7 +180,7 @@ bindDigits("", function(i)
 	end
 end, "Go to workspace")
 
--- Workspaces 11..20 (the external monitor's, e.g. orphaned after unplugging it): only if they exist and have windows
+-- Workspaces 11..20 (external monitor's), only if they exist and have windows
 bindDigits(" + ALT", function(i)
 	return function()
 		local ws = hl.get_workspace(10 + i)
@@ -211,8 +199,7 @@ hl.bind(mainMod .. " + CONTROL + mouse_down", hl.dsp.focus({ workspace = "m+1" }
 -- Switch monitor (the numbers are already workspaces of the current monitor)
 hl.bind(mainMod .. " + Tab", hl.dsp.focus({ monitor = "+1" }), { description = "Switch monitor" })
 
--- Move the active window to the other monitor's active workspace
--- shortcut: with 3+ monitors it picks the first unfocused one; use a relative selector if needed
+-- Move the active window to the other monitor's active workspace (first unfocused one)
 hl.bind(mainMod .. " + SHIFT + Tab", function()
 	for _, m in ipairs(hl.get_monitors()) do
 		if not m.focused and m.active_workspace then
