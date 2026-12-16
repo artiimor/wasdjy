@@ -88,7 +88,7 @@ Super+Alt+D cycles one: tiling, floating, scrolling.
 A light theme sets GTK `adw-gtk3` + `prefer-light` (with the theme's `gtk.css`) and
 Papirus-Light icons; Qt, Hyprland, hyprbars and the bar already follow the theme.
 
-Also: macOS cursor (black), keyd (Alt/Super swapped, HHKB untouched), Super+Space
+Also: keyd (Alt/Super swapped, HHKB untouched), Super+Space
 = app launcher, `QT_QPA_PLATFORMTHEME=qt6ct`, window rules, etc.
 
 ## Folder color

@@ -81,7 +81,7 @@ aur_install() {
 	return 0
 }
 
-# Our signed pacman repo [wasdjy]: the packages of pkg/ (wasdjy-desktop, wasdjy-cursor,
+# Our signed pacman repo [wasdjy]: the packages of pkg/ (wasdjy-desktop,
 # wasdjy-plymouth...), built by CI into the "repo" release
 # (not grep -q: with pipefail, pacman-conf's SIGPIPE would hide the match)
 repo_configured() { pacman-conf --repo-list 2>/dev/null | grep -x wasdjy >/dev/null; }

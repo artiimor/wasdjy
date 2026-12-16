@@ -357,11 +357,11 @@ def test_doctor_no_repo(home, doctor):
     # Without the wasdjy repo: it fails and offers to add it; its AUR mirrors (bzmenu) are
     # built from AUR, our own wasdjy-* come from the repo once added (pacman -Syu)
     (home / "norepo.flag").touch()
-    (home / "missing.txt").write_text("foo\nbzmenu\nwasdjy-cursor\n")
+    (home / "missing.txt").write_text("foo\nbzmenu\nwasdjy-plymouth\n")
     r = doctor(input="n\n")
     assert r.returncode == 1
     for text in ("the wasdjy repo is not in /etc/pacman.conf", "add the wasdjy repo to /etc/pacman.conf",
-                 "sudo pacman -Syu --needed foo wasdjy-cursor", "build from AUR: bzmenu"):
+                 "sudo pacman -Syu --needed foo wasdjy-plymouth", "build from AUR: bzmenu"):
         assert text in r.stdout, text
     assert not (home / "sudo.log").exists()
 

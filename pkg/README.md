@@ -14,7 +14,6 @@ Its public key is `pkg/wasdjy.gpg`. `install.sh` adds the repo and trusts the ke
 | Package | What it is |
 |---|---|
 | `wasdjy-desktop` | Metapackage: depends on the `DESKTOP`, `TERMINAL`, `FONTS`, `SYSTEM` and `WASDJY` lists of [`lib/packages.sh`](../lib/packages.sh), with `APPS` as optdepends |
-| `wasdjy-cursor` | The black macOS cursor ([apple_cursor](https://github.com/ful1e5/apple_cursor)), in `/usr/share/icons/macOS` |
 | `wasdjy-plymouth` | The `sobrio` Plymouth theme, from `system/usr/share/plymouth/themes/sobrio` (`install.sh` makes it the default) |
 | AUR mirrors | Every name in `WASDJY` without a `pkg/<name>` dir, built from its AUR git repo: `bzmenu`, `whitesur-icon-theme`, `qview`, `swash` |
 
@@ -32,15 +31,14 @@ forks) it only builds.
 Locally (needs base-devel, git and github-cli):
 
 ```bash
-pkg/build.sh wasdjy-cursor                                # build only, into a temp dir
+pkg/build.sh wasdjy-plymouth                              # build only, into a temp dir
 PACKAGER_GPG_KEY="$(cat private.asc)" pkg/build.sh        # build and publish everything
 ```
 
 ## Versions
 
 Nothing to bump by hand for our packages: `wasdjy-desktop` and `wasdjy-plymouth` take as pkgver the number of
-commits that touched them. Pushing the change is enough. `wasdjy-cursor` is the exception:
-a new upstream version means editing its `pkgver` and `sha256sums`.
+commits that touched them. Pushing the change is enough.
 
 GitHub renames `:` in release assets, so a package with an epoch can't be served: `build.sh` skips it as failed.
 

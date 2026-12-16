@@ -77,8 +77,7 @@ Piezas principales:
 - `install.sh` y los scripts bash de `bin/` comparten `lib/wasdjy.sh`; `wasdjy-refresh` usa su `copy_tree` (respeta `KEEP` salvo con `--all`) y `wasdjy-doctor` su `repo_setup` y, sin el repo, su `aur_install`.
 - Paquetes: repo pacman firmado `[wasdjy]` (release `repo` de GitHub, al final de `/etc/pacman.conf`, clave `pkg/wasdjy.gpg`).
   `repo_setup` (`lib/wasdjy.sh`, idempotente) lo añade; lo usan `install.sh` (paso 1), `wasdjy-doctor` y las migraciones.
-  `wasdjy-desktop` es el metapaquete (listas de `lib/packages.sh`, `APPS` como opcionales); `wasdjy-cursor`,
-  `wasdjy-plymouth` sustituyen lo que antes se descargaba o compilaba a mano. Un paquete nuevo
+  `wasdjy-desktop` es el metapaquete (listas de `lib/packages.sh`, `APPS` como opcionales); `wasdjy-plymouth` sustituye lo que antes se descargaba o compilaba a mano. Un paquete nuevo
   del escritorio va a `lib/packages.sh` (y al metapaquete) con una migración. Sin repo, `install.sh` cae a
   `pacman_install` + AUR (sin los `wasdjy-*`).
 
@@ -105,7 +104,7 @@ Piezas principales:
 - No se traduce lo que lee otro programa (títulos de ventana de las reglas, claves de `--list`, `class` del JSON).
 
 ### Sistema
-- `system/etc`: greetd (ReGreet, con el tema GTK, iconos WhiteSur-dark y cursor macOS del escritorio; la migración `20261129-branding` cambia solo las líneas `[GTK]`), keyd, `pacman.d/hooks/wasdjy-os-release.hook`, `tmpfiles.d/wasdjy-memory.conf` (THP en `madvise`: con `always` cada programa Qt engorda decenas de MB) y `modprobe.d/wasdjy-ttm.conf` (pool TTM de la GPU a 128 MB; `ttm` se carga en el initramfs, así que solo vale `modprobe.d` + regenerarlo, no tmpfiles ni sysfs en caliente). `system/usr/lib/wasdjy/os-release`: genera `/etc/os-release` ("wasdjy (based on CachyOS)") desde el del sistema base, conservando `ID`/`ID_LIKE`/`LOGO`; en CachyOS parte de `/etc/os-release` (su `os-release.hook` lo re-marca antes que el nuestro, por orden alfabético), en Arch de `/usr/lib/os-release`. Lo usan `os_release_setup` (`lib/wasdjy.sh`: install.sh paso 6 y la migración) y el hook. `system/usr/share`: fondo del greeter y Plymouth `sobrio` (lo empaqueta `wasdjy-plymouth`).
+- `system/etc`: greetd (ReGreet, con el tema GTK, iconos WhiteSur-dark y cursor Adwaita del escritorio; la migración `20261129-branding` cambia solo las líneas `[GTK]`), keyd, `pacman.d/hooks/wasdjy-os-release.hook`, `tmpfiles.d/wasdjy-memory.conf` (THP en `madvise`: con `always` cada programa Qt engorda decenas de MB) y `modprobe.d/wasdjy-ttm.conf` (pool TTM de la GPU a 128 MB; `ttm` se carga en el initramfs, así que solo vale `modprobe.d` + regenerarlo, no tmpfiles ni sysfs en caliente). `system/usr/lib/wasdjy/os-release`: genera `/etc/os-release` ("wasdjy (based on CachyOS)") desde el del sistema base, conservando `ID`/`ID_LIKE`/`LOGO`; en CachyOS parte de `/etc/os-release` (su `os-release.hook` lo re-marca antes que el nuestro, por orden alfabético), en Arch de `/usr/lib/os-release`. Lo usan `os_release_setup` (`lib/wasdjy.sh`: install.sh paso 6 y la migración) y el hook. `system/usr/share`: fondo del greeter y Plymouth `sobrio` (lo empaqueta `wasdjy-plymouth`).
 - Lo instala `install.sh` (paso 6) con copia de seguridad en `~/.local/state/wasdjy/backup/<fecha>`; Plymouth con `pacman -S wasdjy-plymouth` + `plymouth-set-default-theme`.
 
 ### ISO de instalación (issue #13)

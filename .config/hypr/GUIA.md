@@ -194,7 +194,7 @@ API: `hl.window_rule({ match = {…}, <efecto> = … })`. Los criterios `class`,
 
 - Teclado: `us`, variante `altgr-intl` (AltGr+a = á, AltGr+n = ñ), `caps:none`. Bloq Mayús → Ctrl lo hace keyd.
 - Ratón: `accel_profile = "flat"`.
-- Cursor: `enable_hyprcursor = false` para que se respete `XCURSOR_THEME=macOS`.
+- Cursor: `enable_hyprcursor = false` para que se respete `XCURSOR_THEME=Adwaita`.
 - Gestos del trackpad: 4 dedos horizontal = cambiar de workspace; 3 dedos abajo = cerrar, arriba = pantalla completa, izquierda = flotar.
 
 ---

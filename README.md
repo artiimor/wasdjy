@@ -61,7 +61,6 @@ into `~/.config/quickshell`, so a single `qs` runs everything (the bar is the on
   [Quickshell](https://quickshell.org), [uwsm](https://github.com/Vladimir-csp/uwsm).
 - [Omarchy](https://omarchy.org): inspiration for desktop mode, the theme switcher and per-theme backgrounds.
 - Color palettes are based on their original projects: Catppuccin, Dracula, Gruvbox, Kanagawa, Rosé Pine and Tokyo Night.
-- [apple_cursor](https://github.com/ful1e5/apple_cursor) (macOS cursor), packaged as `wasdjy-cursor`.
 - Papirus icons, Breeze and adw-gtk3 come from the distribution packages.
 - [mini.nvim](https://github.com/nvim-mini/mini.nvim) for the default Neovim setup and [LazyVim](https://www.lazyvim.org) for `lazyvim`.
 - Pepe the Frog is a character created by Matt Furie. The wallpapers in `.config/backgrounds/` and `.config/themes/*/backgrounds/` and the

@@ -33,6 +33,6 @@ SYSTEM=(greetd greetd-regreet cage plymouth keyd)
 # Served by the wasdjy pacman repo: our own packages (the ones with a pkg/<name> dir)
 # and the rest mirrored from AUR by pkg/build.sh
 # (whitesur-icon-theme: the greeter's icons; qview, swash: CachyOS only, not in Arch)
-WASDJY=(wasdjy-cursor wasdjy-plymouth bzmenu whitesur-icon-theme qview swash)
+WASDJY=(wasdjy-plymouth bzmenu whitesur-icon-theme qview swash)
 # Opcionales
 APPS=(firefox brave-bin spotify-launcher proton-pass proton-vpn-gtk-app claude-code github-cli)

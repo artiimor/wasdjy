@@ -383,20 +383,10 @@ if ask "$(t "Copy them?")"; then
 	fix_home
 	compat_links
 	chmod +x "$REPO/bin/"* 2>/dev/null || true
-	# Cursor: the black macOS arrow (package wasdjy-cursor); without it, Adwaita.
-	# ~/.icons/default is for X11 apps
-	cursor=macOS
-	if [[ ! -d /usr/share/icons/macOS ]]; then
-		cursor=Adwaita
-		warn "$(t "the macOS cursor (%1) is not installed; using Adwaita" wasdjy-cursor)"
-		sed -i 's/^gtk-cursor-theme-name=macOS/gtk-cursor-theme-name=Adwaita/' \
-			"$HOME/.config/gtk-3.0/settings.ini" "$HOME/.config/gtk-4.0/settings.ini"
-		# hypr/config/environment.lua reads uwsm/env: changing it here is enough
-		sed -i 's/^export XCURSOR_THEME="macOS".*/export XCURSOR_THEME="Adwaita"/' "$HOME/.config/uwsm/env"
-	fi
+	# Cursor (Adwaita): ~/.icons/default is for X11 apps
 	mkdir -p "$HOME/.icons/default"
-	printf '[Icon Theme]\nName=Default\nInherits=%s\n' "$cursor" >"$HOME/.icons/default/index.theme"
-	gsettings set org.gnome.desktop.interface cursor-theme "$cursor" 2>/dev/null || true
+	printf '[Icon Theme]\nName=Default\nInherits=Adwaita\n' >"$HOME/.icons/default/index.theme"
+	gsettings set org.gnome.desktop.interface cursor-theme Adwaita 2>/dev/null || true
 	xdg-user-dirs-update 2>/dev/null || true
 	[[ -d "$BACKUP" ]] && info "$(t "backups of the previous files in %1" "$BACKUP")"
 fi

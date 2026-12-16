@@ -153,7 +153,6 @@
   "Checking again": "Comprobando de nuevo",
   "%1 desktop, %2 terminal, %3 fonts, %4 login/boot, wasdjy repo: %5": "%1 de escritorio, %2 de terminal, %3 fuentes, %4 de login/arranque, repo wasdjy: %5",
   "could not install %1: installing the packages one by one": "no se pudo instalar %1: se instalan los paquetes uno a uno",
-  "the macOS cursor (%1) is not installed; using Adwaita": "el cursor de macOS (%1) no está instalado; se usa Adwaita",
   "wasdjy repo added to %1": "repo wasdjy añadido a %1",
   "could not set up the wasdjy repo (key %1)": "no se pudo configurar el repo wasdjy (clave %1)",
   "the wasdjy repo is not reachable: %1": "el repo wasdjy no está disponible: %1",

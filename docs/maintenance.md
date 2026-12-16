@@ -122,7 +122,6 @@ Start with [`wasdjy-doctor`](#checking-the-install-wasdjy-doctor). If it doesn't
 | Bar, launcher or wallpaper missing | Start Quickshell by hand to see errors: `qs`. |
 | Colors look wrong or half-applied | `wasdjy-theme --reapply`, then reopen GTK/Qt apps and btop. |
 | Qt apps ignore the theme | They need `QT_QPA_PLATFORMTHEME=qt6ct` (set in `uwsm/env`, read by `environment.lua`); log in through the uwsm session. |
-| Cursor is Adwaita instead of macOS | `wasdjy-cursor` wasn't installed: `sudo pacman -S wasdjy-cursor` and re-run the installer's step 3. |
 | Lock screen closed and the screen is red | `misc.allow_session_lock_restore` is enabled: run `qs ipc call lock lock` from a TTY, or `hyprlock`. |
 | Wi-Fi / Bluetooth panels are empty | Check the NetworkManager and bluetooth services are enabled (`wasdjy-doctor`, installer step 6). |
 | Brave still draws its own window buttons | Close Brave and re-run the installer (it only edits Brave's preferences while Brave is closed), or enable "Use system title bar and borders" in `brave://settings/appearance`. |
