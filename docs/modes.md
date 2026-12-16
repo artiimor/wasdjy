@@ -45,13 +45,13 @@ The titlebars need the official `hyprbars` plugin, built on your machine by `hyp
 
 ## Light and dark
 
-Light or dark is decided by the **color theme** (`"light": true` in its `theme.json`). A light theme makes GTK light (`adw-gtk3` + `prefer-light`, with the theme's `gtk.css`) and uses Papirus-Light icons; everything else already follows the theme's colors. `wasdjy-theme` does it when you change themes (it calls `wasdjy-config`, which you can also run by hand to re-apply it). See [themes.md](themes.md) for choosing themes.
+Light or dark is decided by the **color theme** (`"light": true` in its `theme.json`). A light theme makes GTK light (`adw-gtk3` + `prefer-light`, with the theme's `gtk.css`) and uses Papirus-Light icons; everything else already follows the theme's colors. `wasdjy-theme` does it when you change themes (`wasdjy-theme --reapply` re-applies it). See [themes.md](themes.md) for choosing themes.
 
 ## Customize
 
 - Layouts are state files in `~/.local/state/` (named above); they are not overwritten by updates.
 - Your own Hyprland changes (window rules, binds, titlebar tweaks) go in `~/.config/hypr/config/user.lua`. Edits to `layouts.lua` or the Quickshell files are overwritten by `wasdjy-update`. See [customizing.md](customizing.md#your-own-files-user).
-- Code: [`layouts.lua`](../.config/hypr/config/layouts.lua), [`bin/wasdjy-config`](../bin/wasdjy-config).
+- Code: [`layouts.lua`](../.config/hypr/config/layouts.lua), [`bin/wasdjy-theme`](../bin/wasdjy-theme).
 
 ## Related
 

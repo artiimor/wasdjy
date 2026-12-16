@@ -83,7 +83,7 @@ The login screen (ReGreet, macOS-style dark gray) and Plymouth ("sobrio") are ou
 | `nvim` | Neovim colorscheme name | Neovim |
 | `nvimColors.syn` | Syntax colors; without them the Neovim theme is almost gray | Neovim |
 | `nvimColors.ui` | Optional overrides of Neovim interface colors | Neovim |
-| `light` | `true` for light themes | wasdjy-config |
+| `light` | `true` for light themes | wasdjy-theme |
 
 Colors are `#rrggbb`; only `hypr.*` accepts `#rrggbbaa`. Each section is explained in full in [`.config/themes/README.md`](../.config/themes/README.md).
 

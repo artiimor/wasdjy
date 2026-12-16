@@ -1,14 +1,13 @@
 # Maintenance
 
-Keeping wasdjy up to date, restoring a broken config and finding out what is wrong. Five commands cover it:
-`wasdjy-update`, `wasdjy-refresh`, `wasdjy-doctor`, `wasdjy-apps` and `wasdjy-migrate`.
+Keeping wasdjy up to date, restoring a broken config and finding out what is wrong. Four commands cover it:
+`wasdjy-update`, `wasdjy-refresh`, `wasdjy-doctor` and `wasdjy-migrate`.
 
 - [Updating](#updating)
 - [Migrations](#migrations)
 - [Restoring an app's config: `wasdjy-refresh`](#restoring-an-apps-config-wasdjy-refresh)
 - [Re-applying without copying](#re-applying-without-copying)
 - [Checking the install: `wasdjy-doctor`](#checking-the-install-wasdjy-doctor)
-- [Optional apps: `wasdjy-apps`](#optional-apps-wasdjy-apps)
 - [Troubleshooting](#troubleshooting)
 - [Uninstalling](#uninstalling)
 
@@ -72,8 +71,7 @@ It copies `~/.config/<app>` from the repo like the installer does. `monitors.lua
 If the files are fine but the result looks wrong, re-apply without touching `~/.config`:
 
 ```sh
-wasdjy-theme --reapply     # colors
-wasdjy-config             # light or dark GTK, Qt and icons for the theme
+wasdjy-theme --reapply     # colors, light or dark GTK, Qt and icons
 hyprctl reload             # Hyprland config
 ```
 
@@ -111,29 +109,6 @@ Then it lists what it knows how to fix and asks before doing it (`wasdjy-doctor 
 Apps that differ from the repo aren't touched (that would overwrite your changes), nor broken symlinks, the theme,
 `hyprbars` or config errors: you only get the hint. After fixing it checks again, and exits with 1 if something
 still fails (warnings don't count), 0 otherwise.
-
-## Optional apps: `wasdjy-apps`
-
-**Open it**: `wasdjy-apps` in a terminal. No app here comes preinstalled.
-
-![wasdjy-apps: an fzf list of sections and then of apps to install](../screenshots/apps-terminal.png)
-
-Pick a section, then *All* or some of its apps (Space or Tab marks several, Enter installs the marked ones or the
-highlighted one, Esc goes back). Sections and apps:
-
-| Section | Apps |
-|---|---|
-| Office | OnlyOffice |
-| Photos | GIMP |
-| Video | Kdenlive |
-| Recording and streaming | OBS Studio |
-| Chat and video calls | Discord, Telegram, Zoom |
-| Games | Steam, Heroic, Lutris |
-| Wireless projection | GNOME Network Displays |
-
-Missing packages come from pacman if the synced repos have them, otherwise from the AUR. It never runs
-`pacman -Sy` (that would be a partial upgrade); if a download fails, run `wasdjy-update` first. Steam is in
-`multilib`, which you have to enable yourself in `/etc/pacman.conf`.
 
 ## Troubleshooting
 

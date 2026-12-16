@@ -54,7 +54,7 @@ def python_texts():
 def bash_texts():
     # t "Text %1" arg in install.sh, lib/wasdjy.sh, the bash bin/ scripts
     # (t calls themelib.py tr); also $(t No) without quotes. Those with variables ($1...) are skipped.
-    # Plus the literals of tl "A" "B" and the descriptions of wasdjy-apps' CATALOG (translated with tl)
+    # Plus the literals of tl "A" "B"
     out = set()
     bash_bin = [p for p in sorted(BIN.glob("wasdjy-*")) if not is_python(p)]
     for f in [REPO / "install.sh", LIB / "wasdjy.sh", *bash_bin]:
@@ -64,7 +64,6 @@ def bash_texts():
                 out.add(s)
         for args in re.findall(r"\btl((?:[ \t\\\n]+" + STR.replace("(", "(?:", 1) + r")+)", lines(f, "#")):
             out |= {s for s in re.findall(STR, args) if "$" not in s}
-    out |= set(re.findall(r'"\d\|[^|"]*\|[^|"]*\|([^|"]*)"', (BIN / "wasdjy-apps").read_text()))
     return out
 
 

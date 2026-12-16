@@ -15,7 +15,7 @@
 #                (its file in /etc). Not enabled fails; enabled but not running is a warning
 #   Configuration broken symlinks in the folders the repo ships to ~/.config, themes/current,
 #                and files that differ from the repo (warning: wasdjy-refresh <app>), without
-#                KEEP, the user.* files and the ones wasdjy-theme and wasdjy-config write
+#                KEEP, the user.* files and the ones wasdjy-theme writes
 #   Migrations   wasdjy-migrate --pending
 #   Desktop      inside Hyprland: hyprctl configerrors and hyprbars loaded; Quickshell running
 #

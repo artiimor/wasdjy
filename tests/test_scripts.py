@@ -1,4 +1,4 @@
-# Tests for the bin/ scripts (wasdjy-theme, wasdjy-config, wasdjy-background,
+# Tests for the bin/ scripts (wasdjy-theme, wasdjy-background,
 # wasdjy-gaps; wasdjy-refresh and wasdjy-doctor; wasdjy-migrate and wasdjy-update at the
 # end, with their own repo).
 # Each test copies the repo's .config to a temporary HOME and runs the scripts there with
@@ -147,7 +147,7 @@ def test_sin_interruptor_avisa(home):
     (home / "calls.log").unlink()
 
 
-# ── wasdjy-config ───────────────────────────────────────────────
+# ── GTK, Qt and KDE look (wasdjy-theme) ─────────────────────
 
 def qt6ct(home):
     return read(home, ".config/qt6ct/qt6ct.conf")
@@ -155,7 +155,6 @@ def qt6ct(home):
 
 def test_config(home):
     run(home, "wasdjy-theme", DARK[0])
-    run(home, "wasdjy-config")
     assert "style=Fusion" in qt6ct(home) and "colors/current.conf" in qt6ct(home)
     assert "[Fonts]" not in qt6ct(home)
     assert "icon_theme=Papirus-Dark" in qt6ct(home)
@@ -224,8 +223,7 @@ def test_background_set_light_pepes(home):
 
 # ── wasdjy layout: bin/, old names, references ───────────────
 
-OLD_NAMES = {"theme-set": "wasdjy-theme", "config-set": "wasdjy-config",
-             "background-set": "wasdjy-background"}
+OLD_NAMES = {"theme-set": "wasdjy-theme", "background-set": "wasdjy-background"}
 
 
 def test_bin_ejecutables():
@@ -246,7 +244,7 @@ def test_nombres_viejos(home):
                          env=env, capture_output=True, text=True)
     assert old.returncode == 0, old.stderr
     assert old.stdout == run(home, "wasdjy-theme", "--list").stdout
-    # theme-set → config-set's apply() through load_script
+    # theme-set through the link
     r = subprocess.run([str(home / ".config/themes/theme-set"), DARK[0]], env=env,
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stderr

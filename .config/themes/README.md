@@ -27,7 +27,7 @@ Every folder with a `theme.json` is a theme. `current` is a link to the active o
 | `nvim` | Colorscheme name: `catppuccin-mocha`, `catppuccin-latte`, `tokyonight`, `gruvbox`, `everforest`, `dracula` | Neovim |
 | `nvimColors.syn` | Syntax colors (string, fun, keyword, comment...) of the "tema" colorscheme; without them mini.hues is almost gray. Every theme has them, taken from its original palette | Neovim |
 | `nvimColors.ui` | Optional: overrides interface colors of "tema" (see below) | Neovim |
-| `light` | `true` for light themes (without it, dark): decides light or dark GTK (see below) | wasdjy-config |
+| `light` | `true` for light themes (without it, dark): decides light or dark GTK (see below) | wasdjy-theme |
 
 When the change shows up: Quickshell, Hyprland, Ghostty and open Neovims
 (wasdjy-theme sends them `background` and the colorscheme through their socket) right away; btop

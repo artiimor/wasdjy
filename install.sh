@@ -6,7 +6,7 @@
 #   ~/.local/share/wasdjy/install.sh --yes      does everything without asking
 #   ~/.local/share/wasdjy/install.sh --update   only steps 3 and 4, without asking (used by wasdjy-update)
 #
-# The repo lives in ~/.local/share/wasdjy and its bin/ (wasdjy-theme, wasdjy-config...) goes
+# The repo lives in ~/.local/share/wasdjy and its bin/ (wasdjy-theme, wasdjy-background...) goes
 # in the PATH (uwsm/env, .profile). Cloned somewhere else (e.g. ~/src/wasdjy), step 3 links
 # ~/.local/share/wasdjy to it.
 #
@@ -18,7 +18,7 @@
 #   1b. GPU: missing drivers and NVIDIA variables if it's the primary one (not on hybrids)
 #   2. Extra apps (Firefox, Brave, Spotify, Proton...)
 #   3. Files: ~/.local/share/wasdjy, pending migrations (bin/wasdjy-migrate), .config, .bashrc, webapps -> ~ (whatever gets replaced goes to ~/.local/state/wasdjy/backup/<date>) and bash as shell
-#   4. Color theme (wasdjy-theme) and its light or dark GTK/Qt look (wasdjy-config)
+#   4. Color theme (wasdjy-theme), with its light or dark GTK/Qt look
 #   5. Removes GTK/Brave's own window buttons (the title bars are hyprbars, built here with hyprpm)
 #   6. System (sudo): wasdjy name (os-release), greetd + ReGreet, Plymouth "sobrio", keyd (ThinkPad), automatic
 #      time zone, more password attempts before lockout (faillock), power profile
@@ -411,12 +411,10 @@ fi
 
 step "$(t "4. Color theme")"
 # From the repo itself: the PATH doesn't have bin/ until the next login
-if [[ -d "$HOME/.config/themes" ]] && ask "$(t "Apply the %1 theme?" "$THEME")"; then
-	"$REPO/bin/wasdjy-theme" "$THEME" || warn "$(t "%1 failed; run it again inside Hyprland" wasdjy-theme)"
-fi
-# Light or dark GTK/Qt look and icons for the theme (the repo ships the files for another)
 if [[ -d "$HOME/.config/themes" ]]; then
-	"$REPO/bin/wasdjy-config" || warn "$(t "%1 failed; run it again inside Hyprland" wasdjy-config)"
+	# If you say no, the current theme is regenerated (the repo ships the GTK/Qt files for another)
+	if ask "$(t "Apply the %1 theme?" "$THEME")"; then arg="$THEME"; else arg="--reapply"; fi
+	"$REPO/bin/wasdjy-theme" "$arg" || warn "$(t "%1 failed; run it again inside Hyprland" wasdjy-theme)"
 fi
 
 # --update ends here: the window buttons and the system parts aren't touched

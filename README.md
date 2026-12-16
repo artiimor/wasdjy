@@ -45,7 +45,7 @@ More: **[Keybindings](docs/keybindings.md)** (every shortcut and the keyd remapp
 - **[11 color themes](docs/themes.md)**, monospace fonts, window gaps and per-theme backgrounds.
 - **[Bar and launcher](docs/bar.md)**: apps, themes, audio, brightness, network, Bluetooth, notifications and music.
 - **[Terminal setup](docs/terminal.md)**: Ghostty, bash + starship, Neovim (mini.nvim; LazyVim as `lazyvim`), btop, fastfetch, eza/bat/fzf.
-- **[Maintenance commands](docs/maintenance.md)**: `wasdjy-update`, `wasdjy-doctor`, `wasdjy-refresh`, `wasdjy-apps`.
+- **[Maintenance commands](docs/maintenance.md)**: `wasdjy-update`, `wasdjy-doctor`, `wasdjy-refresh`.
 - **System extras** (optional, under `system/`): greetd + ReGreet login screen, the "sobrio" Plymouth boot theme, a keyd
   config for a ThinkPad keyboard, automatic time zone, faillock, power saver on battery and lower RAM use.
 - **Web apps**: Proton Mail, Calendar and Drive, WhatsApp and YouTube as Brave app windows.

@@ -8,7 +8,7 @@
 # Machine and user files: KEEP in lib/wasdjy.sh (monitors.lua, variables.lua, inputs.lua,
 # themes/current and the user.* templates). Whatever is overwritten goes to
 # ~/.local/state/wasdjy/backup/<date>, like install.sh.
-# Then the theme is re-applied (wasdjy-theme --reapply, which also runs wasdjy-config):
+# Then the theme is re-applied (wasdjy-theme --reapply):
 # the repo ships the generated files with another theme's colors. That re-apply already
 # reloads Hyprland and Quickshell.
 

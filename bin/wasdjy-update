@@ -12,7 +12,7 @@
 #      Then the title bar plugin is rebuilt if Hyprland changed (hyprpm)
 #   3. If the repo changed or a migration is still pending: install.sh --update, which runs the pending migrations
 #      (wasdjy-migrate), copies the files and re-applies the theme.
-#      That re-apply already reloads Hyprland and Quickshell (wasdjy-theme, wasdjy-config)
+#      That re-apply already reloads Hyprland and Quickshell (wasdjy-theme)
 #
 # git pull may rewrite this very file while bash runs it (bash reads scripts in chunks):
 # everything is inside main(), which is parsed whole before it starts.

@@ -60,7 +60,6 @@ When something needs privileges (`pkexec`, mounting disks…), `hyprpolkitagent`
 | What | Command |
 |---|---|
 | Update, check, restore an app's config | `wasdjy-update`, `wasdjy-doctor`, `wasdjy-refresh <app>` ([maintenance.md](maintenance.md)) |
-| Optional apps | `wasdjy-apps` |
 | Gaps, background | `wasdjy-gaps`, `wasdjy-background` ([themes.md](themes.md)) |
 | Clipboard history | `cliphist list \| fzf \| cliphist decode \| wl-copy` |
 | Night light off / warmer now | `hyprctl hyprsunset identity` / `hyprctl hyprsunset temperature 4000` |

@@ -2,7 +2,7 @@
 # ~/.local/share/icons/wasdjy-<base>-<color> that inherits Papirus(-Dark/-Light) and
 # only replaces its blue folders with the Papirus variant closest to ui.accent (or the
 # one named in theme.json's "folders"). Just symlinks and an index.theme; used by
-# wasdjy-config. The color is part of the name so open apps notice the change.
+# wasdjy-theme. The color is part of the name so open apps notice the change.
 import configparser
 import math
 import os

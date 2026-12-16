@@ -39,7 +39,7 @@ the shortcuts are in [keybindings.md](keybindings.md) and [`wasdjy-update`](main
 | **2. Extra apps** (optional) | The `APPS` list in [`lib/packages.sh`](../lib/packages.sh) (Firefox, Brave, Spotify, Proton Pass, Proton VPN, Claude Code, GitHub CLI), installed the same way as step 1. |
 | **3. Configuration files** | Links `~/.local/share/wasdjy` to the repo if it was cloned elsewhere, runs the pending [migrations](maintenance.md#migrations) (`wasdjy-migrate`; on a fresh install they're only marked as applied), replaces the old `~/.config/themes/*-set` copies with symlinks to `bin/wasdjy-*`, copies `.config/` → `~/.config/`, `.local/share/applications/` (web apps) → `~/.local/share/applications/`, and `.bashrc`, `.bash_profile`, `.profile` → `~`. [Details below](#step-3-in-detail). |
 | **3b. Shell** | If your login shell isn't bash (CachyOS defaults to fish), offers `chsh -s /bin/bash`. |
-| **4. Theme** | Runs `wasdjy-theme <theme>` (your current theme if you already had one, otherwise **srcery**) and `wasdjy-config` (light or dark GTK, Qt and icons to match it). |
+| **4. Theme** | Runs `wasdjy-theme <theme>` (your current theme if you already had one, otherwise **srcery**) (it also sets light or dark GTK, Qt and icons to match it). |
 | **5. Window buttons** | Builds the title bar plugin (`hyprbars`, from [hyprland-plugins](https://github.com/hyprwm/hyprland-plugins)) with `hyprpm`, which needs a running Hyprland: installing from the ISO or a TTY, run `wasdjy-update` after the first login. Offers to remove the apps' own window buttons (GTK `button-layout`, and Brave's "use system title bar", only if Brave is closed). |
 | **6. System (sudo)** | Each part is asked separately: **wasdjy name** (writes `/etc/os-release` from the base system's with `NAME="wasdjy"` and `PRETTY_NAME="wasdjy (based on CachyOS)"`, or Arch Linux, keeping `ID`, `ID_LIKE`, `LOGO` and the base URLs that tools rely on (`HOME_URL` points to wasdjy); the generator `/usr/lib/wasdjy/os-release` and the pacman hook `/etc/pacman.d/hooks/wasdjy-os-release.hook` redo it after upgrades that rewrite it); **greetd + ReGreet** (installs `system/etc/greetd/*` (the desktop's GTK theme, WhiteSur icons and macOS cursor) and the greeter background, sets the greeting to your hostname and the clock's locale and date format to the system's date locale (`LC_TIME`, or else `LANG`, from `localectl`), disables whatever display manager is active and enables greetd, and uninstalls `noctalia-greeter` if the CachyOS Hyprland edition left it); **Limine** (puts the logo as wallpaper and "wasdjy" branding in a marked block at the top of `limine.conf`, copying `wasdjy.png` to the ESP; entries are untouched); **Plymouth "sobrio"** (installs `wasdjy-plymouth`, sets it as default and regenerates the initramfs with `limine-mkinitcpio` or `mkinitcpio -P`); **keyd** (installs `system/etc/keyd/thinkpad.conf`: Alt/Super swap and CapsLock as Control; enables keyd and adds you to the `keyd` group. The default answer depends on the hardware: yes if a ThinkPad is detected via DMI, no otherwise, and `--yes` follows that default; see [keyd](keybindings.md#keyboard-remapping-keyd)); **automatic time zone** (installs the NetworkManager dispatcher script `system/etc/NetworkManager/dispatcher.d/90-timezone` and enables `NetworkManager-dispatcher`: on each connection it sends your public IP to ipinfo.io and sets the time zone it returns; it does nothing while a VPN is active); **password attempts** (installs `system/etc/security/faillock.conf` with `deny = 10`: 10 failed passwords lock the account for 10 minutes, instead of 3; it affects sudo and the lock screen); **power profile** (laptops only: installs `system/etc/udev/rules.d/90-power-profile.rules` and reloads udev; unplugging switches power-profiles-daemon to `power-saver` and plugging in to `balanced`. It only acts on plug/unplug events, so at boot the last profile stays, and if the daemon isn't running the rule just fails silently); **less RAM** (installs `system/etc/tmpfiles.d/wasdjy-memory.conf` and applies it now: transparent huge pages only for programs that request them, `madvise` instead of the kernel's `always`, which bloats every Qt/Electron program by tens of MB; and `system/etc/modprobe.d/wasdjy-ttm.conf`, which caps the TTM GPU page pool at 128 MB instead of half the RAM, regenerating the initramfs because it only applies when the module loads; it does nothing on GPUs without TTM); **services** (enables NetworkManager, bluetooth and power-profiles-daemon). Files it replaces under `/etc` are backed up to `~/.local/state/wasdjy/backup/<timestamp>/system/etc/...`. |
 
@@ -72,28 +72,6 @@ and the `wasdjy-desktop` metapackage: `DESKTOP` (Hyprland, Quickshell and what t
 Plymouth, keyd), `WASDJY` (served by the wasdjy repo: our own packages and prebuilt AUR ones such as `bzmenu` and
 `whitesur-icon-theme`) and the optional `APPS` of step 2 (optional dependencies of the metapackage).
 
-### Optional apps
-
-None of these comes with the desktop. `wasdjy-apps` in a terminal: pick a section, then *All* or mark some with Space / Tab, and Enter installs them. Esc goes back.
-
-| Section | Apps |
-|---|---|
-| Office | OnlyOffice |
-| Photos | GIMP |
-| Video | Kdenlive |
-| Recording and streaming | OBS Studio |
-| Chat and video calls | Discord, Telegram, Zoom |
-| Games | Steam, Heroic, Lutris |
-| Wireless projection | GNOME Network Displays |
-
-Each package comes from pacman if your repos have it and from the AUR otherwise. Steam needs the `multilib` repo
-(it isn't enabled for you). If a download fails, update the system first (`wasdjy-update`).
-
-GNOME Network Displays needs a Wi-Fi card with P2P support for Miracast. With a firewall such as `ufw` blocking
-incoming connections, allow DHCP and its RTSP port (`sudo ufw allow 67/udp` and `sudo ufw allow 7236/tcp`).
-Chromecast fetches the video from your computer on a random port, so that firewall also has to let the TV in
-(`sudo ufw allow from <TV address>`).
-
 ### The wasdjy repo
 
 A signed pacman repo built by this repo's CI (sources in [`pkg/`](../pkg)) and served from its GitHub releases.
@@ -121,8 +99,7 @@ cd ~/.local/share/wasdjy
 cp -r .config/* ~/.config/
 cp .bashrc .bash_profile .profile ~/
 export PATH="$HOME/.local/share/wasdjy/bin:$PATH"   # already in uwsm/env and .profile for later sessions
-wasdjy-theme srcery  # or any other theme: generates the color files
-wasdjy-config                 # GTK, Qt and icons for the theme
+wasdjy-theme srcery  # or any other theme: generates the color files, GTK, Qt and icons
 ```
 
 Then replace the `@HOME@` placeholder yourself:
