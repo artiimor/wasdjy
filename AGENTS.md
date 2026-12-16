@@ -40,7 +40,7 @@ Piezas principales:
 - Un solo modo (no hay perfiles ni Modo Mac). Claro u oscuro lo decide el tema de color (`light` en su `theme.json`);
   `wasdjy-theme` llama a `wasdjy-config`, que escribe GTK, Qt y KDE (iconos Papirus-Dark/Light, estilo Fusion, colores del tema).
   `whitesur-icon-theme` solo queda para el greeter.
-- Disposición por workspace (`config/desktopmode.lua`): tiling, floating (modo escritorio) o scrolling; Super+Alt+D rota, base con `DesktopSetDefaultLayout(name)`.
+- Disposición por workspace (`config/layouts.lua`): tiling, floating (modo escritorio) o scrolling; Super+Alt+D rota, base con `DesktopSetDefaultLayout(name)`.
 
 ### Huecos y tamaño de fuente
 - `wasdjy-gaps none|small|large` guarda `~/.local/state/gaps` y hace `hyprctl reload`: `decorations.lua` lo lee y tiene los valores (small por defecto; `user.lua` gana).
@@ -48,7 +48,7 @@ Piezas principales:
 ### hyprbars
 - El plugin **oficial** de hyprwm/hyprland-plugins, sin parches. Lo compila `hyprpm` en cada máquina
   (`hyprbars_setup` en `lib/wasdjy.sh`: install.sh paso 5, `wasdjy-update` y la migración) y queda en
-  `/var/cache/hyprpm/<usuario>/`. `autostart.lua` lo carga con `hyprpm reload`; `desktopmode.lua` solo lo configura.
+  `/var/cache/hyprpm/<usuario>/`. `autostart.lua` lo carga con `hyprpm reload`; `hyprbars.lua` solo lo configura.
 - Tras actualizar Hyprland hace falta `hyprpm update` (lo hace `wasdjy-update`).
 - `hyprpm add` necesita un Hyprland en marcha: en la ISO o desde TTY no hay barras hasta el primer
   `wasdjy-update` dentro de la sesión.

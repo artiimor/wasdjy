@@ -20,7 +20,7 @@ Las otras dos guías: `GUIA-HYPRBARS.md` (barra de título de las ventanas) .
 | Qué arranca con Hyprland | `config/autostart.lua` |
 | Variables de entorno | `~/.config/uwsm/env` (las lee `config/environment.lua`) |
 | Animaciones | `config/animations.lua` |
-| Layout por workspace (tiling / flotante / scrolling) | `config/desktopmode.lua` |
+| Layout por workspace (tiling / flotante / scrolling) | `config/layouts.lua` |
 | Bloqueo, suspensión, brillo al inactivar | `hypridle.conf` |
 | Luz nocturna | `hyprsunset.conf` |
 | Colores del tema | `config/theme.lua` (**generado**, no editar) |
@@ -63,10 +63,11 @@ Es solo una lista de `require`. **El orden importa**:
 | 11 | `monitors` | Pantallas |
 | 12 | `windowrules` | Reglas de ventana y de capa |
 | 13 | `workspaces` | Reglas de workspace |
-| 14 | `desktopmode` | Layout por workspace y **carga hyprbars** |
-| 15 | `user` | Tus cambios, al final para poder pisar lo anterior |
+| 14 | `layouts` | Layout por workspace |
+| 15 | `hyprbars` | Barra de título (configura el plugin) |
+| 16 | `user` | Tus cambios, al final para poder pisar lo anterior |
 
-`config/util.lua` no está en la lista: lo importan los demás (`HOME`, `exists()`, `TERMINAL_CLASSES`).
+`config/util.lua` no está en la lista: lo importan los demás (`HOME`, `TITLEBAR`, `exists()`, `TERMINAL_CLASSES`).
 
 ---
 
@@ -128,9 +129,9 @@ Teclas multimedia, volumen (`wpctl`) y brillo (`brightnessctl`) usan `locked = t
 
 ---
 
-## 7. Modo escritorio (`config/desktopmode.lua`)
+## 7. Modo escritorio (`config/layouts.lua`)
 
-El fichero más largo y el que más cosas hace.
+Layout por workspace y subir ventanas al hacer clic.
 
 ### 7.1 Layout por workspace
 
@@ -157,7 +158,7 @@ Las ventanas que *nosotros* hacemos flotar llevan la etiqueta `desktop`. Así, a
 
 ### 7.6 Carga de hyprbars
 
-El plugin lo carga `autostart.lua` (`hyprpm reload`); al final de este fichero se configuran barra y botones. Todo eso está explicado en `GUIA-HYPRBARS.md`.
+El plugin lo carga `autostart.lua` (`hyprpm reload`); `config/hyprbars.lua` configura barra y botones. Todo eso está explicado en `GUIA-HYPRBARS.md`.
 
 ---
 
@@ -252,6 +253,6 @@ Desde un script o QML, los dispatchers van con `hl.dsp.*`, no con la sintaxis an
 | Sin barras de título | `hyprctl configerrors`; `hyprpm list`; tras actualizar Hyprland → `hyprpm update` (ver `GUIA-HYPRBARS.md`) |
 | Un atajo con Super no responde | keyd se traga Super: añadir mapeo explícito en `config/keyd.lua` |
 | Los colores no cambian | `config/theme.lua` es generado: usa `wasdjy-theme`, no lo edites |
-| Una ventana flota y no debería (o al revés) | `desktopmode.lua`: mira el layout del workspace con `hyprctl workspaces` y las reglas de `windowrules.lua` |
+| Una ventana flota y no debería (o al revés) | `layouts.lua`: mira el layout del workspace con `hyprctl workspaces` y las reglas de `windowrules.lua` |
 | Tras editar, no cambia nada | `hyprctl reload`; si hay un error de Lua, `hyprctl configerrors` |
 | Cambio que se pierde al actualizar | `install.sh` pisa los `.lua` salvo `user.lua`, `monitors.lua`, `variables.lua` e `inputs.lua`; pon lo tuyo en `user.lua` |

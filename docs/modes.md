@@ -50,8 +50,8 @@ Light or dark is decided by the **color theme** (`"light": true` in its `theme.j
 ## Customize
 
 - Layouts are state files in `~/.local/state/` (named above); they are not overwritten by updates.
-- Your own Hyprland changes (window rules, binds, titlebar tweaks) go in `~/.config/hypr/config/user.lua`. Edits to `desktopmode.lua` or the Quickshell files are overwritten by `wasdjy-update`. See [customizing.md](customizing.md#your-own-files-user).
-- Code: [`desktopmode.lua`](../.config/hypr/config/desktopmode.lua), [`bin/wasdjy-config`](../bin/wasdjy-config).
+- Your own Hyprland changes (window rules, binds, titlebar tweaks) go in `~/.config/hypr/config/user.lua`. Edits to `layouts.lua` or the Quickshell files are overwritten by `wasdjy-update`. See [customizing.md](customizing.md#your-own-files-user).
+- Code: [`layouts.lua`](../.config/hypr/config/layouts.lua), [`bin/wasdjy-config`](../bin/wasdjy-config).
 
 ## Related
 

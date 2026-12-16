@@ -1,5 +1,5 @@
 -- Generado por wasdjy-theme a partir de themes/srcery/theme.json: no editar
--- Used by decorations.lua, misc.lua and desktopmode.lua
+-- Used by decorations.lua, misc.lua and layouts.lua
 
 THEME_BORDER   = { "rgba(68a8e4ff)", "rgba(98bc37ff)" }
 THEME_INACTIVE = "rgba(30303088)"

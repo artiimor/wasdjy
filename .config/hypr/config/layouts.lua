@@ -1,0 +1,214 @@
+-- Per-workspace layout: tiling, floating (desktop mode) or scrolling. Super+Alt+D cycles it.
+-- Numbered workspaces use the default layout (tiling if unset); named ones (e.g. gaming) are always
+-- tiling. Only workspaces that differ from their base are stored ("layoutExceptions"). The final lists go
+-- to desktop-workspaces (floating) and desktop-scrolling, which Quickshell reads.
+local util = require("config.util")
+
+local STATE_DIR = util.HOME .. "/.local/state/"
+local PUBLIC_LIST_FILES = { floating = STATE_DIR .. "desktop-workspaces", scrolling = STATE_DIR .. "desktop-scrolling" }
+local EXCEPTIONS_FILE = STATE_DIR .. "desktop-workspaces-default"
+local DEFAULT_LAYOUT_FILE = STATE_DIR .. "desktop-layout-default"
+local MAX_NUMBERED_WORKSPACES = 99 -- numbered workspaces listed in the public files
+local NEW_WINDOW_SCREEN_FRACTION = 0.65 -- size of a window that becomes floating, relative to the screen
+local NEXT_LAYOUT = { tiling = "floating", floating = "scrolling", scrolling = "tiling" } -- Super+Alt+D order
+
+---------------------------------------------------------------- files
+
+local function readLines(path)
+	local lines, file = {}, io.open(path)
+	if file then
+		for line in file:lines() do
+			if line ~= "" then
+				lines[#lines + 1] = line
+			end
+		end
+		file:close()
+	end
+	return lines
+end
+
+local function writeLines(path, lines)
+	local file = io.open(path, "w")
+	if file then
+		for _, line in ipairs(lines) do
+			file:write(line, "\n")
+		end
+		file:close()
+	end
+end
+
+---------------------------------------------------------------- state
+
+local defaultLayout = readLines(DEFAULT_LAYOUT_FILE)[1]
+if not NEXT_LAYOUT[defaultLayout] then
+	defaultLayout = "tiling"
+end
+
+local layoutExceptions = {} -- workspace name -> layout, only where it differs from the base
+for _, line in ipairs(readLines(EXCEPTIONS_FILE)) do
+	local name, layout = line:match("^(.*) (%a+)$")
+	if NEXT_LAYOUT[layout] then
+		layoutExceptions[name] = layout
+	end
+end
+
+local function baseLayoutOf(name)
+	return tonumber(name) and defaultLayout or "tiling"
+end
+
+local function layoutOf(name)
+	return layoutExceptions[name] or baseLayoutOf(name)
+end
+
+local function saveLayouts()
+	local exceptionLines, names, lists = {}, {}, { floating = {}, scrolling = {} }
+	for name, layout in pairs(layoutExceptions) do
+		exceptionLines[#exceptionLines + 1] = name .. " " .. layout
+		names[name] = true
+	end
+	for number = 1, MAX_NUMBERED_WORKSPACES do
+		names[tostring(number)] = true
+	end
+	for name in pairs(names) do
+		local list = lists[layoutOf(name)] -- tiling has no list
+		if list then
+			list[#list + 1] = name
+		end
+	end
+	writeLines(EXCEPTIONS_FILE, exceptionLines)
+	for layout, path in pairs(PUBLIC_LIST_FILES) do
+		writeLines(path, lists[layout])
+	end
+end
+saveLayouts() -- on load: the public lists always reflect the current layouts
+
+---------------------------------------------------------------- windows
+
+-- A window that just became floating takes a quarter of the usable area, at a random place
+math.randomseed(os.time())
+local function fitOnScreen(window)
+	local monitor = window and window.floating and window.monitor
+	if not monitor then
+		return
+	end
+	local reserved = monitor.reserved
+	local left, top = monitor.x + reserved.left, monitor.y + reserved.top + util.TITLEBAR
+	local w = math.floor(monitor.width / monitor.scale - reserved.left - reserved.right) // 2
+	local h = math.floor(monitor.height / monitor.scale - reserved.top - reserved.bottom - util.TITLEBAR) // 2
+
+	-- resize first: it keeps the centre and changes window.at
+	hl.dispatch(hl.dsp.window.resize({ x = w, y = h, window = window }))
+	hl.dispatch(hl.dsp.window.move({ x = left + math.random(0, w), y = top + math.random(0, h), window = window }))
+end
+
+-- The "desktop" tag marks windows we made float, so ones floating by a window rule (Dolphin...) aren't tiled back
+local function hasTag(window, tag)
+	local tags = type(window.tags) == "table" and table.concat(window.tags, " ") or (window.tags or "")
+	return (" " .. tags .. " "):find(" " .. tag .. " ", 1, true) ~= nil
+end
+
+local function adaptWindowToWorkspace(window, workspace, shouldResizeAndCenter)
+	if layoutOf(workspace.name) == "floating" then
+		if window.floating then
+			return
+		end
+		hl.dispatch(hl.dsp.window.float({ action = "enable", window = window }))
+		hl.dispatch(hl.dsp.window.tag({ tag = "+desktop", window = window }))
+	elseif hasTag(window, "desktop") then -- Does not affect default floating
+		hl.dispatch(hl.dsp.window.tag({ tag = "-desktop", window = window }))
+		hl.dispatch(hl.dsp.window.float({ action = "disable", window = window }))
+	end
+end
+
+---------------------------------------------------------------- workspaces
+
+-- The tiled layout of a workspace is set with a workspace rule
+local function applyLayoutRule(workspace)
+	if workspace.special then
+		return
+	end
+	hl.workspace_rule({
+		workspace = tonumber(workspace.name) and workspace.name or "name:" .. workspace.name,
+		layout = layoutOf(workspace.name) == "scrolling" and "scrolling" or "dwindle",
+	})
+end
+
+-- Rule and windows of a workspace after its layout changes
+local function applyLayoutToWorkspace(workspace, shouldResizeAndCenterLoneWindow)
+	if workspace.special then
+		return
+	end
+	applyLayoutRule(workspace)
+	local windows = hl.get_workspace_windows(workspace)
+	for _, window in ipairs(windows) do
+		-- A lone window filled the whole screen: give it the size of new windows
+		adaptWindowToWorkspace(window, workspace, shouldResizeAndCenterLoneWindow and #windows == 1)
+	end
+end
+
+hl.on("workspace.created_early", applyLayoutRule)
+for _, workspace in ipairs(hl.get_workspaces()) do -- on load
+	applyLayoutRule(workspace)
+end
+
+hl.on("window.update_state", function(window, changes)
+	if changes and changes.float ~= nil then
+		fitOnScreen(window)
+	end
+end)
+
+hl.on("window.open", function(window)
+	if window.workspace then
+		adaptWindowToWorkspace(window, window.workspace, true)
+	end
+end)
+
+-- A window moving to another workspace adopts its mode (specials, i.e. minimized, are left alone)
+hl.on("window.move_to_workspace", function(window, targetWorkspace)
+	targetWorkspace = targetWorkspace or window.workspace
+	if targetWorkspace and not targetWorkspace.special then
+		adaptWindowToWorkspace(window, targetWorkspace)
+	end
+end)
+
+hl.bind("SUPER + ALT + D", function()
+	local workspace = hl.get_active_workspace()
+	if not workspace then
+		return
+	end
+	local layout = NEXT_LAYOUT[layoutOf(workspace.name)]
+	layoutExceptions[workspace.name] = layout ~= baseLayoutOf(workspace.name) and layout or nil
+	saveLayouts()
+	applyLayoutToWorkspace(workspace, true)
+end, { description = "Cycle workspace layout" })
+
+function DesktopSetDefaultLayout(layout)
+	if NEXT_LAYOUT[layout] then
+		defaultLayout = layout
+		writeLines(DEFAULT_LAYOUT_FILE, { layout })
+		layoutExceptions = {}
+		saveLayouts()
+		for _, workspace in ipairs(hl.get_workspaces()) do
+			applyLayoutToWorkspace(workspace, false)
+		end
+	end
+	return function() end
+end
+
+---------------------------------------------------------------- raise on click
+-- make the clicked window the active one
+local function raiseOnClick(clickedWindow)
+	if clickedWindow.fullscreen == 0 then
+		if clickedWindow.floating then
+			hl.dispatch(hl.dsp.window.bring_to_top()) -- the clickedWindow window is the active one
+		end
+		return
+	end
+end
+
+hl.bind("mouse:272", function()
+	local activeWindow = hl.get_active_window()
+	if activeWindow then
+		raiseOnClick(activeWindow)
+	end
+end, { non_consuming = true, transparent = true, ignore_mods = true })

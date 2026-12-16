@@ -13,5 +13,6 @@ require("config.misc")
 require("config.monitors")
 require("config.windowrules")
 require("config.workspaces")
-require("config.desktopmode")
+require("config.layouts") -- layout per workspace (tiling / floating / scrolling)
+require("config.hyprbars") -- title bar on floating windows
 require("config.user") -- the user's own changes, loaded last (install.sh doesn't overwrite it)

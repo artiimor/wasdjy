@@ -17,7 +17,7 @@ Se carga al arrancar (`config/autostart.lua`). Tras actualizar Hyprland: `hyprpm
 
 ## Configuración
 
-En `config/desktopmode.lua`, al final: opciones (`hl.config({ plugin = { hyprbars = {…} } })`), botones (`add_button`) y la regla que quita la barra a las ventanas en tiling. Los colores salen del tema y la fuente es la constante `BAR_FONT`. La altura es la constante `TITLEBAR` (se usa también para el área útil de las ventanas flotantes).
+En `config/hyprbars.lua`: opciones (`hl.config({ plugin = { hyprbars = {…} } })`), botones (`add_button`) y la regla que quita la barra a las ventanas en tiling. Los colores salen del tema y la fuente es la constante `BAR_FONT`. La altura es `util.TITLEBAR` (se usa también para el área útil de las ventanas flotantes).
 
 Para quitar la barra a una ventana: `hl.window_rule({ match = {…}, ["hyprbars:no_bar"] = true })`.
 
