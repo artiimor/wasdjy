@@ -30,30 +30,30 @@ main() {
 	"") ;;
 	--yes | -y) YES=1 ;;
 	*)
-		echo "$(t "Usage: %1" "wasdjy-update [--yes]")" >&2
+		echo "Usage: wasdjy-update [--yes]" >&2
 		return 2
 		;;
 	esac
 
-	step "$(t "Updating wasdjy")"
+	step "Updating wasdjy"
 	old="$(git -C "$REPO" rev-parse HEAD)"
 	if ! git -C "$REPO" pull --ff-only; then
-		warn "$(t "git pull failed (local changes or a diverged branch?): nothing was updated")"
+		warn "git pull failed (local changes or a diverged branch?): nothing was updated"
 		return 1
 	fi
 	new="$(git -C "$REPO" rev-parse HEAD)"
 	# Nothing new: git already says "Already up to date."
 	[[ "$old" == "$new" ]] || git -C "$REPO" --no-pager log --oneline "$old..$new"
 
-	step "$(t "System packages")"
+	step "System packages"
 	local noconfirm=()
 	((YES)) && noconfirm=(--noconfirm)
-	if ask "$(t "Update the system packages (pacman -Syu)?")"; then
-		sudo pacman -Syu "${noconfirm[@]}" || warn "$(t "could not update the system, continuing")"
+	if ask "Update the system packages (pacman -Syu)?"; then
+		sudo pacman -Syu "${noconfirm[@]}" || warn "could not update the system, continuing"
 	fi
 	# A new Hyprland needs the title bar plugin rebuilt
 	if command -v hyprpm >/dev/null; then
-		hyprbars_setup || warn "$(t "no title bars: run wasdjy-update from inside Hyprland (after upgrading it, log in again first)")"
+		hyprbars_setup || warn "no title bars: run wasdjy-update from inside Hyprland (after upgrading it, log in again first)"
 	fi
 
 	# Also with no new commits if a migration is pending: it failed last time, and
@@ -62,9 +62,9 @@ main() {
 		"$REPO/install.sh" --update
 	else
 		# install.sh already syncs the bar; without it, do it here
-		"$REPO/bin/wasdjy-bar-sync" || warn "$(t "could not update wasdjy-bar")"
+		"$REPO/bin/wasdjy-bar-sync" || warn "could not update wasdjy-bar"
 	fi
-	step "$(t "Done")"
+	step "Done"
 }
 
 main "$@"

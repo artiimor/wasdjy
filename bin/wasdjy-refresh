@@ -28,16 +28,16 @@ fi
 app="${1:-}"
 # Only a name from the repo's .config (no paths: nothing outside ~/.config)
 if (($# != 1)) || [[ "$app" == */* || "$app" == . || "$app" == .. || "$app" == -* || ! -e "$REPO/.config/$app" ]]; then
-	echo "$(t "Usage: %1" "wasdjy-refresh [--all] <app>")" >&2
-	echo "$(t "apps: %1" "$(ls -A "$REPO/.config" | tr '\n' ' ')")" >&2
+	echo "Usage: wasdjy-refresh [--all] <app>" >&2
+	echo "apps: $(ls -A "$REPO/.config" | tr '\n' ' ')" >&2
 	exit 2
 fi
 
 BACKUP="$HOME/.local/state/wasdjy/backup/$(date +%Y%m%d-%H%M%S)"
 ((all)) && KEEP=()
-step "$(t "Restoring %1" "~/.config/$app")"
+step "Restoring ~/.config/$app"
 copy_tree "$REPO/.config" "$HOME/.config" "$app"
 fix_home
-[[ -d "$BACKUP" ]] && info "$(t "backups of the previous files in %1" "$BACKUP")"
-"$REPO/bin/wasdjy-theme" --reapply >/dev/null || warn "$(t "%1 failed" wasdjy-theme)"
-step "$(t "Done")"
+[[ -d "$BACKUP" ]] && info "backups of the previous files in $BACKUP"
+"$REPO/bin/wasdjy-theme" --reapply >/dev/null || warn "wasdjy-theme failed"
+step "Done"

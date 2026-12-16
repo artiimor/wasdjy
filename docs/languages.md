@@ -9,7 +9,7 @@ The whole desktop is translated at runtime from your system language.
 
 ## Languages
 
-Everything is written in English and translated at runtime: the lock screen, polkit dialog and battery warnings, the `wasdjy-*` scripts, and `install.sh`. The bar itself (wasdjy-bar) is in English only. Included for now: English and Spanish (`es`).
+Everything is written in English and translated at runtime: the lock screen, polkit dialog and battery warnings, and the Python `wasdjy-*` scripts (`wasdjy-theme`, `wasdjy-background`, `wasdjy-gaps`). The Bash scripts (`install.sh`, `wasdjy-update`, `wasdjy-doctor`…) are in English only, except the login clock format, which `install.sh` writes in the system language. The bar itself (wasdjy-bar) is in English only. Included for now: English and Spanish (`es`).
 
 How the language is chosen:
 

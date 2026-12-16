@@ -54,11 +54,11 @@ esac
 # ---------------------------------------------------------------- utilities
 
 if [[ $EUID -eq 0 ]]; then
-	echo "$(t "Run it as your user, not as root.")" >&2
+	echo "Run it as your user, not as root." >&2
 	exit 1
 fi
 if ! command -v pacman >/dev/null; then
-	echo "$(t "This is for CachyOS/Arch (pacman not found).")" >&2
+	echo "This is for CachyOS/Arch (pacman not found)." >&2
 	exit 1
 fi
 
@@ -92,7 +92,7 @@ install_sys() {
 }
 
 regen_initramfs() {
-	info "$(t "regenerating the initramfs...")"
+	info "regenerating the initramfs..."
 	if command -v limine-mkinitcpio >/dev/null; then
 		sudo limine-mkinitcpio
 	else
@@ -117,14 +117,14 @@ pacman_install() {
 		if pacman -Si "$p" &>/dev/null || pacman -Qq "$p" &>/dev/null; then ok+=("$p"); else missing+=("$p"); fi
 	done
 	if ((${#ok[@]})) && ! sudo pacman -S --needed --noconfirm "${ok[@]}"; then
-		warn "$(t "pacman failed (a conflict, e.g. pulseaudio or tuned-ppd?). Trying one by one")"
+		warn "pacman failed (a conflict, e.g. pulseaudio or tuned-ppd?). Trying one by one"
 		for p in "${ok[@]}"; do
-			sudo pacman -S --needed --noconfirm "$p" &>/dev/null || warn "$(t "could not install %1" "$p")"
+			sudo pacman -S --needed --noconfirm "$p" &>/dev/null || warn "could not install $p"
 		done
 	fi
 	# --needed skips what's already there, maybe only as a dependency of something else
 	mark_explicit "${ok[@]}"
-	((${#missing[@]})) && { warn "$(t "not in your repos: %1" "${missing[*]}")"; aur_install "${missing[@]}"; }
+	((${#missing[@]})) && { warn "not in your repos: ${missing[*]}"; aur_install "${missing[@]}"; }
 	return 0
 }
 
@@ -133,12 +133,12 @@ pacman_install() {
 link_repo() {
 	[[ "$(realpath "$WASDJY_DIR" 2>/dev/null)" == "$(realpath "$REPO")" ]] && return 0
 	if [[ -e "$WASDJY_DIR" && ! -L "$WASDJY_DIR" ]]; then
-		warn "$(t "%1 already exists and is not this repo: the wasdjy-* commands will run from there" "$WASDJY_DIR")"
+		warn "$WASDJY_DIR already exists and is not this repo: the wasdjy-* commands will run from there"
 		return 0
 	fi
 	mkdir -p "${WASDJY_DIR%/*}"
 	ln -sfn "$REPO" "$WASDJY_DIR"
-	info "$(t "%1 -> %2" "~/.local/share/wasdjy" "$REPO")"
+	info "~/.local/share/wasdjy -> $REPO"
 }
 
 # gen_monitors FILE: writes a monitors.lua with one rule per connected screen.
@@ -179,7 +179,7 @@ gen_monitors() {
 		hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
 		$rules
 	EOF
-	info "$(t "monitors.lua generated with: %1" "${!seen[*]}")"
+	info "monitors.lua generated with: ${!seen[*]}"
 }
 
 # CachyOS editions bring their own desktop config: cachyos-hyprland-settings, -kde-, -niri-,
@@ -199,11 +199,11 @@ cachyos_presets() {
 		LC_ALL=C pacman -Qi "$p" | grep -E '^Provides +:.*\bcachyos-desktop-settings\b' >/dev/null && pkgs+=("$p")
 	done
 	if ((!${#pkgs[@]})); then
-		info "$(t "no CachyOS desktop preset installed")"
+		info "no CachyOS desktop preset installed"
 		return 0
 	fi
-	info "$(t "installed: %1 (its config may clash with this one)" "${pkgs[*]}")"
-	ask "$(t "Move its untouched leftovers in ~ to the backup and uninstall it (and its unused dependencies)?")" || return 0
+	info "installed: ${pkgs[*]} (its config may clash with this one)"
+	ask "Move its untouched leftovers in ~ to the backup and uninstall it (and its unused dependencies)?" || return 0
 	while IFS= read -r f; do
 		rel="${f#/etc/skel/}"
 		[[ -f "$f" && -f "$HOME/$rel" && ! -L "$HOME/$rel" && ! -e "$REPO/$rel" ]] || continue
@@ -213,8 +213,8 @@ cachyos_presets() {
 			edited+=("~/$rel")
 		fi
 	done < <(pacman -Qlq "${pkgs[@]}" | grep '^/etc/skel/.')
-	((${#moved[@]})) && info "$(t "%1 leftovers moved to %2" "${#moved[@]}" "$BACKUP")"
-	((${#edited[@]})) && warn "$(t "edited by you, left in place: %1" "${edited[*]}")"
+	((${#moved[@]})) && info "${#moved[@]} leftovers moved to $BACKUP"
+	((${#edited[@]})) && warn "edited by you, left in place: ${edited[*]}"
 	# Its dependencies that nothing else uses go too (its shell, e.g. noctalia; -tt: also the ones
 	# only optionally required, noctalia-greeter wants noctalia); this desktop's packages are
 	# marked explicit first so they stay. Without COLUMNS: pacman would wrap "Depends On" to it even in a pipe
@@ -222,13 +222,13 @@ cachyos_presets() {
 	mapfile -t deps < <(env -u COLUMNS LC_ALL=C pacman -Qi "${pkgs[@]}" | sed -n 's/^Depends On *: //p' | tr -s ' ' '\n' | sed 's/[<>=].*//')
 	mark_explicit "${DESKTOP[@]}" "${TERMINAL[@]}" "${FONTS[@]}" "${SYSTEM[@]}" "${WASDJY[@]}" "${APPS[@]}"
 	if ! sudo pacman -R --noconfirm "${pkgs[@]}"; then
-		warn "$(t "could not uninstall %1 (does another package require it?)" "${pkgs[*]}")"
+		warn "could not uninstall ${pkgs[*]} (does another package require it?)"
 		return 0
 	fi
 	mapfile -t unused < <(comm -12 <(pacman -Qdttq | sort) <(printf '%s\n' "${deps[@]}" | sort -u))
 	if ((${#unused[@]})); then
-		info "$(t "its dependencies nothing else uses: %1" "${unused[*]}")"
-		sudo pacman -Rns --noconfirm "${unused[@]}" || warn "$(t "could not uninstall %1" "${unused[*]}")"
+		info "its dependencies nothing else uses: ${unused[*]}"
+		sudo pacman -Rns --noconfirm "${unused[@]}" || warn "could not uninstall ${unused[*]}"
 	fi
 	return 0
 }
@@ -255,19 +255,19 @@ gpu_setup() {
 		esac
 	done
 	((nvidia && !intel && !amd)) && primary=1
-	info "$(t "detected:%1" "$( ((nvidia)) && printf ' NVIDIA')$( ((intel)) && printf ' Intel')$( ((amd)) && printf ' AMD')")"
+	info "detected:$( ((nvidia)) && printf ' NVIDIA')$( ((intel)) && printf ' Intel')$( ((amd)) && printf ' AMD')"
 	((intel)) && pkgs+=(intel-media-driver) # Intel VA-API (mesa already ships AMD's)
 	if ((nvidia)); then
 		if pacman -Qq nvidia-utils &>/dev/null; then
-			info "$(t "NVIDIA drivers already installed (%1)" "$(pacman -Q nvidia-utils)")"
+			info "NVIDIA drivers already installed ($(pacman -Q nvidia-utils))"
 		elif command -v chwd >/dev/null; then
 			# CachyOS: chwd picks the right driver for the card
-			ask "$(t "Install the NVIDIA drivers with chwd?")" && { sudo chwd -a || warn "$(t "%1 failed" chwd)"; }
+			ask "Install the NVIDIA drivers with chwd?" && { sudo chwd -a || warn "chwd failed"; }
 		elif ((old)); then
 			# Pre-Turing: the open module doesn't work and nvidia-utils blacklists nouveau
 			# (no graphics after reboot). Their branch (nvidia-580xx) is only in the AUR: stays on nouveau
-			warn "$(t "NVIDIA older than RTX 20/GTX 16: staying on nouveau (the open driver doesn't support it)")"
-			info "$(t "proprietary driver for it, from the AUR: %1" "nvidia-580xx-dkms nvidia-580xx-utils")"
+			warn "NVIDIA older than RTX 20/GTX 16: staying on nouveau (the open driver doesn't support it)"
+			info "proprietary driver for it, from the AUR: nvidia-580xx-dkms nvidia-580xx-utils"
 		else
 			# Arch: open module with the headers of each installed kernel
 			nv=(nvidia-open-dkms nvidia-utils egl-wayland libva-nvidia-driver)
@@ -275,13 +275,13 @@ gpu_setup() {
 			for k in /usr/lib/modules/*/pkgbase; do
 				[[ -r "$k" ]] && pacman -Si "$(<"$k")-headers" &>/dev/null && nv+=("$(<"$k")-headers")
 			done
-			ask "$(t "Install %1?" "${nv[*]}")" && { sudo pacman -S --needed --noconfirm "${nv[@]}" || warn "$(t "could not install the NVIDIA drivers")"; }
+			ask "Install ${nv[*]}?" && { sudo pacman -S --needed --noconfirm "${nv[@]}" || warn "could not install the NVIDIA drivers"; }
 		fi
 	fi
-	((${#pkgs[@]})) && ask "$(t "Install %1?" "${pkgs[*]}")" && pacman_install "${pkgs[@]}"
+	((${#pkgs[@]})) && ask "Install ${pkgs[*]}?" && pacman_install "${pkgs[@]}"
 	# Without the proprietary driver installed, the variables would break GLX and VA-API (nouveau)
 	if ((primary)) && ! pacman -Qq nvidia-utils &>/dev/null; then
-		warn "$(t "NVIDIA without the proprietary driver: its environment variables are not set")"
+		warn "NVIDIA without the proprietary driver: its environment variables are not set"
 		primary=0
 	fi
 
@@ -290,9 +290,9 @@ gpu_setup() {
 		[[ -L "$env" ]] && rm -f "$env" # don't write through a symlink (stow...)
 		printf '%s\n' "$mark" "export LIBVA_DRIVER_NAME=nvidia" \
 			"export __GLX_VENDOR_LIBRARY_NAME=nvidia" "export NVD_BACKEND=direct" >"$env"
-		info "$(t "NVIDIA variables in %1" "~/.config/uwsm/env.d/gpu")"
+		info "NVIDIA variables in ~/.config/uwsm/env.d/gpu"
 	else
-		((nvidia)) && info "$(t "NVIDIA in a hybrid: no global variables (the iGPU draws the desktop)")"
+		((nvidia)) && info "NVIDIA in a hybrid: no global variables (the iGPU draws the desktop)"
 		# only deleted if this script generated it
 		[[ -f "$env" ]] && head -1 "$env" | grep -qxF "$mark" && rm -f "$env"
 	fi
@@ -304,30 +304,30 @@ if ((!UPDATE)); then
 
 	# ---------------------------------------------------------------- 0. CachyOS presets
 
-	step "$(t "0. CachyOS desktop presets")"
+	step "0. CachyOS desktop presets"
 	cachyos_presets
 
 	# ---------------------------------------------------------------- 1. packages
 
-	step "$(t "1. Desktop packages")"
-	info "$(t "%1 desktop, %2 terminal, %3 fonts, %4 login/boot, wasdjy repo: %5" "${#DESKTOP[@]}" "${#TERMINAL[@]}" "${#FONTS[@]}" "${#SYSTEM[@]}" "${WASDJY[*]}")"
-	if ask "$(t "Install the packages?")" && ! { repo_setup && sudo pacman -Syu --needed --noconfirm wasdjy-desktop; }; then
+	step "1. Desktop packages"
+	info "${#DESKTOP[@]} desktop, ${#TERMINAL[@]} terminal, ${#FONTS[@]} fonts, ${#SYSTEM[@]} login/boot, wasdjy repo: ${WASDJY[*]}"
+	if ask "Install the packages?" && ! { repo_setup && sudo pacman -Syu --needed --noconfirm wasdjy-desktop; }; then
 		# Without the repo: whatever is in yours, the rest from AUR (our own wasdjy-* exist only in the repo)
-		warn "$(t "could not install %1: installing the packages one by one" wasdjy-desktop)"
-		sudo pacman -Syu --noconfirm || warn "$(t "could not update the system, continuing")"
+		warn "could not install wasdjy-desktop: installing the packages one by one"
+		sudo pacman -Syu --noconfirm || warn "could not update the system, continuing"
 		mirrors=()
 		for p in "${WASDJY[@]}"; do [[ "$p" == wasdjy-* ]] || mirrors+=("$p"); done
 		pacman_install "${DESKTOP[@]}" "${TERMINAL[@]}" "${FONTS[@]}" "${SYSTEM[@]}" "${mirrors[@]}"
 	fi
 
-	step "$(t "1b. Graphics (GPU)")"
+	step "1b. Graphics (GPU)"
 	gpu_setup
 
 	# ---------------------------------------------------------------- 2. apps
 
-	step "$(t "2. Extra apps")"
+	step "2. Extra apps"
 	info "${APPS[*]}"
-	if ask "$(t "Install the apps?")"; then
+	if ask "Install the apps?"; then
 		pacman_install "${APPS[@]}"
 	fi
 
@@ -335,11 +335,11 @@ fi
 
 # ---------------------------------------------------------------- 3. files
 
-step "$(t "3. Configuration files")"
-info "$(t "%1 -> ~/.config, .bashrc, .bash_profile, .profile, webapps" "$REPO/.config")"
-info "$(t "%1 -> %2 (wasdjy-* commands)" "$REPO" "~/.local/share/wasdjy")"
-info "$(t "whatever gets overwritten is saved in %1" "$BACKUP")"
-if ask "$(t "Copy them?")"; then
+step "3. Configuration files"
+info "$REPO/.config -> ~/.config, .bashrc, .bash_profile, .profile, webapps"
+info "$REPO -> ~/.local/share/wasdjy (wasdjy-* commands)"
+info "whatever gets overwritten is saved in $BACKUP"
+if ask "Copy them?"; then
 	command -v rsync >/dev/null || sudo pacman -S --needed --noconfirm rsync
 	link_repo
 	# monitors.lua: if it doesn't exist yet (first install) it is generated with the detected screens
@@ -352,12 +352,12 @@ if ask "$(t "Copy them?")"; then
 	elif ! "$REPO/bin/wasdjy-migrate"; then
 		again="$0"
 		((UPDATE)) && again=wasdjy-update
-		warn "$(t "stopping: fix the migration and run %1 again" "$again")"
+		warn "stopping: fix the migration and run $again again"
 		exit 1
 	fi
 	copy_tree "$REPO/.config" "$HOME/.config"
 	# The bar is its own repo: cloned/updated and merged into ~/.config/quickshell
-	"$REPO/bin/wasdjy-bar-sync" || warn "$(t "could not get wasdjy-bar (no network?): the bar will be missing")"
+	"$REPO/bin/wasdjy-bar-sync" || warn "could not get wasdjy-bar (no network?): the bar will be missing"
 	[[ -z "$mon" ]] || gen_monitors "$mon"
 	copy_tree "$REPO/.local/share/applications" "$HOME/.local/share/applications"
 	# -c: like copy_tree, but a backup is only kept if the content changes (not the date)
@@ -369,23 +369,23 @@ if ask "$(t "Copy them?")"; then
 	printf '[Icon Theme]\nName=Default\nInherits=Adwaita\n' >"$HOME/.icons/default/index.theme"
 	gsettings set org.gnome.desktop.interface cursor-theme Adwaita 2>/dev/null || true
 	xdg-user-dirs-update 2>/dev/null || true
-	[[ -d "$BACKUP" ]] && info "$(t "backups of the previous files in %1" "$BACKUP")"
+	[[ -d "$BACKUP" ]] && info "backups of the previous files in $BACKUP"
 fi
 
 # CachyOS sets fish as the default shell; this repo's config is for bash (.bashrc)
-if ((!UPDATE)) && [[ "$(getent passwd "$ME" | cut -d: -f7)" != */bash ]] && ask "$(t "Use bash as your shell (instead of fish)?")"; then
+if ((!UPDATE)) && [[ "$(getent passwd "$ME" | cut -d: -f7)" != */bash ]] && ask "Use bash as your shell (instead of fish)?"; then
 	sudo chsh -s /bin/bash "$ME"
-	info "$(t "shell changed to bash: takes effect on your next login")"
+	info "shell changed to bash: takes effect on your next login"
 fi
 
 # ---------------------------------------------------------------- 4. theme
 
-step "$(t "4. Color theme")"
+step "4. Color theme"
 # From the repo itself: the PATH doesn't have bin/ until the next login
 if [[ -d "$HOME/.config/themes" ]]; then
 	# If you say no, the current theme is regenerated (the repo ships the GTK/Qt files for another)
-	if ask "$(t "Apply the %1 theme?" "$THEME")"; then arg="$THEME"; else arg="--reapply"; fi
-	"$REPO/bin/wasdjy-theme" "$arg" || warn "$(t "%1 failed; run it again inside Hyprland" wasdjy-theme)"
+	if ask "Apply the $THEME theme?"; then arg="$THEME"; else arg="--reapply"; fi
+	"$REPO/bin/wasdjy-theme" "$arg" || warn "wasdjy-theme failed; run it again inside Hyprland"
 fi
 
 # --update ends here: the window buttons and the system parts aren't touched
@@ -393,20 +393,20 @@ fi
 
 # ---------------------------------------------------------------- 5. window buttons
 
-step "$(t "5. Title bars (hyprbars)")"
-if ask "$(t "Build the title bar plugin (hyprbars) with hyprpm?")"; then
-	hyprbars_setup || warn "$(t "no title bars: run wasdjy-update from inside Hyprland (after upgrading it, log in again first)")"
+step "5. Title bars (hyprbars)"
+if ask "Build the title bar plugin (hyprbars) with hyprpm?"; then
+	hyprbars_setup || warn "no title bars: run wasdjy-update from inside Hyprland (after upgrading it, log in again first)"
 fi
 # The close and maximize buttons come from hyprbars (macOS style):
 # the ones drawn by the apps themselves are removed so they don't show twice
-if ask "$(t "Remove the window buttons drawn by GTK and Brave (keeping only the hyprbars ones)?")"; then
+if ask "Remove the window buttons drawn by GTK and Brave (keeping only the hyprbars ones)?"; then
 	# GTK 4 / libadwaita reads it from here; GTK 3 from gtk-3.0/settings.ini (step 3)
 	gsettings set org.gnome.desktop.wm.preferences button-layout 'appmenu:' 2>/dev/null || true
 	# Brave: "Use system title bar and borders" (brave://settings/appearance).
 	# With Brave open the change is lost when it closes, so it's only touched when closed
 	prefs="$HOME/.config/BraveSoftware/Brave-Browser/Default/Preferences"
 	if pgrep -x brave >/dev/null; then
-		warn "$(t "Brave is open: close it and repeat this step, or enable it in brave://settings/appearance")"
+		warn "Brave is open: close it and repeat this step, or enable it in brave://settings/appearance"
 	elif [[ -f "$prefs" ]]; then
 		python3 - "$prefs" <<-'EOF'
 			import json, sys
@@ -419,24 +419,24 @@ if ask "$(t "Remove the window buttons drawn by GTK and Brave (keeping only the 
 				json.dump(d, f, separators=(",", ":"))
 			os.replace(p + ".tmp", p)
 		EOF
-		info "$(t "Brave will use the system title bar")"
+		info "Brave will use the system title bar"
 	else
-		info "$(t "Brave has no profile yet: open it once and repeat this step")"
+		info "Brave has no profile yet: open it once and repeat this step"
 	fi
 fi
 
 # ---------------------------------------------------------------- 6. system
 
-step "$(t "6. System (sudo)")"
+step "6. System (sudo)"
 S="$REPO/system"
 
 # /etc/os-release: "wasdjy (based on CachyOS)", keeping the base's ID (see system/usr/lib/wasdjy/os-release)
-if ask "$(t "Identify the system as wasdjy (/etc/os-release)?")"; then
+if ask "Identify the system as wasdjy (/etc/os-release)?"; then
 	backup_sys /etc/os-release
-	os_release_setup || warn "$(t "could not write %1" /etc/os-release)"
+	os_release_setup || warn "could not write /etc/os-release"
 fi
 
-if ask "$(t "Log in with greetd + ReGreet (replaces SDDM or whatever login manager you have)?")"; then
+if ask "Log in with greetd + ReGreet (replaces SDDM or whatever login manager you have)?"; then
 	for f in config.toml regreet.toml regreet.css environments; do
 		install_sys "$S/etc/greetd/$f" "/etc/greetd/$f"
 	done
@@ -448,35 +448,35 @@ if ask "$(t "Log in with greetd + ReGreet (replaces SDDM or whatever login manag
 	loc="${loc:-${LC_TIME:-${LANG:-}}}"
 	loc="${loc%%[.@]*}"
 	[[ "$loc" =~ ^[a-z]{2,3}_[A-Z]{2}$ ]] || loc=en_US
-	clock="$(LC_ALL="" LC_MESSAGES="" LANG="$loc" t "%A, %B %d  ·  %H:%M" 2>/dev/null)"
+	clock="$(LC_ALL="" LC_MESSAGES="" LANG="$loc" python3 "$REPO/lib/themelib.py" tr "%A, %B %d  ·  %H:%M")"
 	sudo sed -i -e "s|^greeting_msg = .*|greeting_msg = \"$(cat /etc/hostname 2>/dev/null || uname -n)\"|" \
 		-e "s|^format = .*|format = \"$clock\"|" -e "s|^locale = .*|locale = \"$loc\"|" /etc/greetd/regreet.toml
 	# Whatever login manager is active is disabled so greetd takes display-manager.service
 	cur="$(basename "$(readlink /etc/systemd/system/display-manager.service 2>/dev/null)" .service)"
 	if [[ -n "$cur" && "$cur" != greetd ]]; then
-		sudo systemctl disable "$cur" || warn "$(t "could not disable %1" "$cur")"
+		sudo systemctl disable "$cur" || warn "could not disable $cur"
 	fi
-	sudo systemctl enable greetd || warn "$(t "could not enable greetd: check display-manager.service")"
+	sudo systemctl enable greetd || warn "could not enable greetd: check display-manager.service"
 	# Greeter of the CachyOS Hyprland edition, unused now that greetd runs ReGreet
 	if pacman -Qq noctalia-greeter &>/dev/null; then
-		sudo pacman -Rns --noconfirm noctalia-greeter || warn "$(t "could not uninstall %1" noctalia-greeter)"
+		sudo pacman -Rns --noconfirm noctalia-greeter || warn "could not uninstall noctalia-greeter"
 	fi
 fi
 
-if ask "$(t "Plymouth boot theme \"sobrio\" (neutral grey)?")"; then
+if ask "Plymouth boot theme \"sobrio\" (neutral grey)?"; then
 	if sudo pacman -S --needed --noconfirm wasdjy-plymouth; then
 		sudo plymouth-set-default-theme sobrio
 		grep -qw plymouth /etc/mkinitcpio.conf 2>/dev/null ||
-			warn "$(t "the plymouth hook is missing from /etc/mkinitcpio.conf (and 'splash' from the kernel command line): without them it won't show")"
+			warn "the plymouth hook is missing from /etc/mkinitcpio.conf (and 'splash' from the kernel command line): without them it won't show"
 		regen_initramfs
 	else
-		warn "$(t "could not install %1" wasdjy-plymouth)"
+		warn "could not install wasdjy-plymouth"
 	fi
 fi
 
 # Limine: logo as wallpaper and own branding, in a block of limine.conf delimited by markers
 # (re-runnable). The entries are left alone: limine-entry-tool only touches those.
-if command -v limine &>/dev/null && ask "$(t "Limine boot menu with the wasdjy logo?")"; then
+if command -v limine &>/dev/null && ask "Limine boot menu with the wasdjy logo?"; then
 	ESP="$(sed -n 's/^ESP_PATH="\(.*\)"/\1/p' /etc/default/limine 2>/dev/null | tail -1)"
 	ESP="${ESP:-/boot}"
 	if sudo test -f "$ESP/limine.conf"; then
@@ -492,23 +492,23 @@ if command -v limine &>/dev/null && ask "$(t "Limine boot menu with the wasdjy l
 		} | sudo tee "$ESP/limine.conf" >/dev/null
 		rm -f "$tmp"
 	else
-		warn "$(t "could not find %1" "$ESP/limine.conf")"
+		warn "could not find $ESP/limine.conf"
 	fi
 fi
 
 # keyd: thinkpad.conf is for the ThinkPad internal keyboard. Detected via DMI: on a
 # ThinkPad the default answer is yes; on other machines it's no (also with --yes).
 # hypr/config/keyd.lua only changes keyd if /etc/keyd/thinkpad.conf exists.
-KEYD_Q="$(t "Laptop keyboard with keyd: swap Alt and Super, and CapsLock as Control (made for ThinkPad)?")"
+KEYD_Q="Laptop keyboard with keyd: swap Alt and Super, and CapsLock as Control (made for ThinkPad)?"
 KEYD=0
 if grep -qsi thinkpad /sys/class/dmi/id/product_version /sys/class/dmi/id/product_family; then
-	info "$(t "ThinkPad detected")"
+	info "ThinkPad detected"
 	ask "$KEYD_Q" && KEYD=1
 elif ((!YES)); then
-	read -rp "    $(t "%1 (this doesn't look like a ThinkPad) [y/N]" "$KEYD_Q") " r || r=""
+	read -rp "    $KEYD_Q (this doesn't look like a ThinkPad) [y/N] " r || r=""
 	[[ "$r" =~ ^[sSyY] ]] && KEYD=1
 else
-	info "$(t "this doesn't look like a ThinkPad: skipping keyd")"
+	info "this doesn't look like a ThinkPad: skipping keyd"
 fi
 if ((KEYD)); then
 	install_sys "$S/etc/keyd/thinkpad.conf" /etc/keyd/thinkpad.conf
@@ -516,13 +516,13 @@ if ((KEYD)); then
 	# hypr/config/keyd.lua changes the map with "keyd bind": the keyd group is required
 	if getent group keyd >/dev/null && ! id -nG "$ME" | grep -qw keyd; then
 		sudo usermod -aG keyd "$ME"
-		info "$(t "added to the keyd group: takes effect on your next login")"
+		info "added to the keyd group: takes effect on your next login"
 	fi
 fi
 
 # When connecting to a network, NetworkManager sets the location's time zone (see the script header)
-info "$(t "automatic time zone: sends your public IP to ipinfo.io when you connect (not over VPN)")"
-if ask "$(t "Automatic time zone based on the network?")"; then
+info "automatic time zone: sends your public IP to ipinfo.io when you connect (not over VPN)"
+if ask "Automatic time zone based on the network?"; then
 	backup_sys /etc/NetworkManager/dispatcher.d/90-timezone
 	# NetworkManager only runs root scripts nobody else can write
 	sudo install -Dm755 "$S/etc/NetworkManager/dispatcher.d/90-timezone" /etc/NetworkManager/dispatcher.d/90-timezone
@@ -531,13 +531,13 @@ if ask "$(t "Automatic time zone based on the network?")"; then
 fi
 
 # faillock: 10 failures in a row lock the account for 10 min (default 3); affects sudo and the lock screen
-if ask "$(t "Allow 10 password attempts before locking the account (instead of 3)?")"; then
+if ask "Allow 10 password attempts before locking the account (instead of 3)?"; then
 	install_sys "$S/etc/security/faillock.conf" /etc/security/faillock.conf
 fi
 
 # Automatic power profile: power-saver on battery, balanced when plugged in (laptops only)
 if grep -qsx Battery /sys/class/power_supply/*/type &&
-	ask "$(t "Power saver profile on battery and balanced when plugged in?")"; then
+	ask "Power saver profile on battery and balanced when plugged in?"; then
 	install_sys "$S/etc/udev/rules.d/90-power-profile.rules" /etc/udev/rules.d/90-power-profile.rules
 	# Fails without a running udev (the ISO installer runs this in a chroot): the rule applies on boot anyway
 	sudo udevadm control --reload 2>/dev/null || true
@@ -545,7 +545,7 @@ fi
 
 # Less RAM: huge pages only on request and a smaller GPU page pool (see the file headers).
 # The ttm module loads from the initramfs, so its option needs a new one (applies on reboot)
-if ask "$(t "Reduce RAM use (huge pages on request, smaller GPU page pool)?")"; then
+if ask "Reduce RAM use (huge pages on request, smaller GPU page pool)?"; then
 	install_sys "$S/etc/tmpfiles.d/wasdjy-memory.conf" /etc/tmpfiles.d/wasdjy-memory.conf
 	# Read-only /sys in a chroot (the ISO installer): it applies on boot anyway
 	sudo systemd-tmpfiles --create /etc/tmpfiles.d/wasdjy-memory.conf 2>/dev/null || true
@@ -553,16 +553,16 @@ if ask "$(t "Reduce RAM use (huge pages on request, smaller GPU page pool)?")"; 
 	regen_initramfs
 fi
 
-if ask "$(t "Enable services (NetworkManager, bluetooth, power-profiles-daemon)?")"; then
+if ask "Enable services (NetworkManager, bluetooth, power-profiles-daemon)?"; then
 	sudo systemctl enable --now NetworkManager bluetooth power-profiles-daemon
 fi
 
 # ---------------------------------------------------------------- end
 
-step "$(t "Done")"
-[[ -d "$BACKUP" ]] && info "$(t "backups of what was overwritten (including /etc) in %1" "$BACKUP")"
-info "$(t "Reboot and log into the Hyprland (uwsm) session.")"
-info "$(t "Things you will probably want to change:")"
-info "$(t "  ~/.config/hypr/config/monitors.lua and variables.lua  monitors and default apps")"
-info "$(t "  ~/.config/hypr/config/inputs.lua                      keyboard layout")"
-info "$(t "  Super+T                                               change theme")"
+step "Done"
+[[ -d "$BACKUP" ]] && info "backups of what was overwritten (including /etc) in $BACKUP"
+info "Reboot and log into the Hyprland (uwsm) session."
+info "Things you will probably want to change:"
+info "  ~/.config/hypr/config/monitors.lua and variables.lua  monitors and default apps"
+info "  ~/.config/hypr/config/inputs.lua                      keyboard layout"
+info "  Super+T                                               change theme"

@@ -13,7 +13,7 @@ wl-copy --type image/png < "$file"
 
 . "${BASH_SOURCE[0]%/*}/../lib/wasdjy.sh"
 # -A waits for the click (or for the notification to be closed)
-action=$(notify-send -a Screenshot -i "$file" -A "default=$(t Open)" "$(t "Screenshot saved")" "$(t "Copied to the clipboard")")
+action=$(notify-send -a Screenshot -i "$file" -A "default=Open" "Screenshot saved" "Copied to the clipboard")
 if [ "$action" = default ]; then
 	wl-copy --type image/png < "$file"
 	exec swash "$file"

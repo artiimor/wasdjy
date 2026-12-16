@@ -1,21 +1,6 @@
 # Helpers shared by the bash scripts (install.sh and the bash bin/wasdjy-*).
 # Sourced with its absolute path: . "$REPO/lib/wasdjy.sh"
 
-# Messages are translated with themelib.py, next to this file: t "Text %1" arg.
-# Without python3, in English with the %N replaced here
-t() {
-	python3 "${BASH_SOURCE[0]%/*}/themelib.py" tr "$@" 2>/dev/null && return
-	local s="$1" i=1 a
-	shift
-	for a; do s="${s//"%$i"/"$a"}" i=$((i + 1)); done
-	printf '%s' "$s"
-}
-
-# tl "Text" "Other"...: each one translated, one per line, with a single python3 (for menus)
-tl() {
-	python3 "${BASH_SOURCE[0]%/*}/themelib.py" trl "$@" 2>/dev/null || printf '%s\n' "$@"
-}
-
 bold=$'\e[1m' dim=$'\e[2m' accent=$'\e[35m' red=$'\e[31m' reset=$'\e[0m'
 
 step() { printf '\n%s==>%s %s%s%s\n' "$accent" "$reset" "$bold" "$*" "$reset"; }
@@ -26,7 +11,7 @@ warn() { printf '    %s!%s %s\n' "$red" "$reset" "$*"; }
 ask() {
 	((${YES:-0})) && return 0
 	local r
-	read -rp "    $1 $(t "[Y/n]") " r
+	read -rp "    $1 [Y/n] " r
 	[[ -z "$r" || "$r" =~ ^[sSyY] ]]
 }
 
@@ -64,17 +49,17 @@ aur_install() {
 	local pkg dir
 	for pkg in "$@"; do
 		if pacman -Qq "$pkg" &>/dev/null; then
-			info "$(t "%1 is already installed" "$pkg")"
+			info "$pkg is already installed"
 			continue
 		fi
 		if command -v paru >/dev/null; then
-			paru -S --needed --noconfirm "$pkg" || warn "$(t "AUR: %1 failed, continuing" "$pkg")"
+			paru -S --needed --noconfirm "$pkg" || warn "AUR: $pkg failed, continuing"
 		elif command -v yay >/dev/null; then
-			yay -S --needed --noconfirm "$pkg" || warn "$(t "AUR: %1 failed, continuing" "$pkg")"
+			yay -S --needed --noconfirm "$pkg" || warn "AUR: $pkg failed, continuing"
 		else
 			dir="$(mktemp -d)"
 			{ git clone --depth 1 "https://aur.archlinux.org/$pkg.git" "$dir/$pkg" &&
-				(cd "$dir/$pkg" && makepkg -si --needed --noconfirm); } || warn "$(t "AUR: %1 failed, continuing" "$pkg")"
+				(cd "$dir/$pkg" && makepkg -si --needed --noconfirm); } || warn "AUR: $pkg failed, continuing"
 			rm -rf "$dir"
 		fi
 	done
@@ -93,7 +78,7 @@ repo_setup() {
 	repo_configured && return 0
 	# Not published yet (or offline): adding it would make every pacman -Sy fail
 	curl -fsIL --connect-timeout 10 -o /dev/null "$url/wasdjy.db" || {
-		warn "$(t "the wasdjy repo is not reachable: %1" "$url")"
+		warn "the wasdjy repo is not reachable: $url"
 		return 1
 	}
 	# Its fingerprint, with a throwaway homedir (gpg would create ~/.gnupg)
@@ -103,10 +88,10 @@ repo_setup() {
 	if [[ -n "$fpr" ]] && sudo pacman-key --add "$key" && sudo pacman-key --lsign-key "$fpr" &&
 		printf '\n[wasdjy]\nServer = %s\n' "$url" |
 		sudo tee -a /etc/pacman.conf >/dev/null; then
-		info "$(t "wasdjy repo added to %1" /etc/pacman.conf)"
+		info "wasdjy repo added to /etc/pacman.conf"
 		return 0
 	fi
-	warn "$(t "could not set up the wasdjy repo (key %1)" "$key")"
+	warn "could not set up the wasdjy repo (key $key)"
 	return 1
 }
 

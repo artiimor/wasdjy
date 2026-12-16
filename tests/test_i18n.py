@@ -51,24 +51,13 @@ def python_texts():
     return out
 
 
-def bash_texts():
-    # t "Text %1" arg in install.sh, lib/wasdjy.sh, the bash bin/ scripts
-    # (t calls themelib.py tr); also $(t No) without quotes. Those with variables ($1...) are skipped.
-    # Plus the literals of tl "A" "B"
-    out = set()
-    bash_bin = [p for p in sorted(BIN.glob("wasdjy-*")) if not is_python(p)]
-    for f in [REPO / "install.sh", LIB / "wasdjy.sh", *bash_bin]:
-        for s, word in re.findall(r"(?<![\w$-])t (?:" + STR + r"|(\w+)\))", lines(f, "#")):
-            s = re.sub(r'\\(["\\$`])', r"\1", s) or word
-            if "$" not in s:
-                out.add(s)
-        for args in re.findall(r"\btl((?:[ \t\\\n]+" + STR.replace("(", "(?:", 1) + r")+)", lines(f, "#")):
-            out |= {s for s in re.findall(STR, args) if "$" not in s}
-    return out
+# The only text from the bash scripts that is still translated: install.sh (step 6) passes it to
+# `themelib.py tr` to write the login clock format in the system language
+CLOCK_FORMAT = "%A, %B %d  ·  %H:%M"
 
 
 CASES = {
-    "themes": (LIB / "i18n/es.json", python_texts() | bash_texts()),
+    "themes": (LIB / "i18n/es.json", python_texts() | {CLOCK_FORMAT}),
 }
 
 

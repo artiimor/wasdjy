@@ -26,7 +26,7 @@ STATE="$HOME/.local/state/wasdjy/migrations"
 case "${1:-}" in
 "" | --mark-all | --pending) ;;
 *)
-	echo "$(t "Usage: %1" "wasdjy-migrate [--mark-all]")" >&2
+	echo "Usage: wasdjy-migrate [--mark-all]" >&2
 	exit 2
 	;;
 esac
@@ -40,10 +40,10 @@ for f in "$REPO"/migrations/*.sh; do
 	grep -qxF "$name" "$STATE" && continue
 	[[ "${1:-}" == --pending ]] && exit 0
 	if [[ "${1:-}" != --mark-all ]]; then
-		info "$(t "migration %1" "$name")"
+		info "migration $name"
 		# Strict bash, with REPO available (exported to the migration)
 		if ! REPO="$REPO" bash -euo pipefail "$f"; then
-			warn "$(t "migration %1 failed: not marked as applied, it will be retried" "$name")"
+			warn "migration $name failed: not marked as applied, it will be retried"
 			exit 1
 		fi
 	fi
