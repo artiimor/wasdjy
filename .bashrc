@@ -35,5 +35,11 @@ command -v bat >/dev/null && alias cat='bat --paging=never --style=plain'
 # fzf: Ctrl+R history, Ctrl+T files, Alt+C folders (active theme colors)
 command -v fzf >/dev/null && eval "$(fzf --bash)"
 
-# Neovim: `nvim` is the sober mini.nvim config; `lazyvim` opens the LazyVim one
-lazyvim() { NVIM_APPNAME=nvim-lazyvim nvim "$@"; }
+# Neovim: `nvim` opens LazyVim (~/.config/nvim-lazyvim); `minivim` opens the sober mini.nvim config
+nvim() { NVIM_APPNAME=nvim-lazyvim command nvim "$@"; }
+minivim() { NVIM_APPNAME=nvim command nvim "$@"; }
+
+# fastfetch on every new Ghostty terminal (not inside nvim's :terminal)
+if [[ $TERM_PROGRAM == ghostty && -z $NVIM ]] && command -v fastfetch >/dev/null; then
+    fastfetch
+fi
