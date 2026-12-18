@@ -17,7 +17,7 @@ vimcmd_symbol = "[❮](bold green)"
 
 [directory]
 style = "bold blue"
-truncation_length = 3
+truncation_length = 5
 truncate_to_repo = true
 read_only = " 󰌾"
 home_symbol = "~"
