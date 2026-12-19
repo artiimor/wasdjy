@@ -95,6 +95,91 @@ cachyos_presets() {
 	return 0
 }
 
+# Omarchy brings its own desktop: omarchy-* packages (omarchy-keyring, omarchy-nvim, omarchy-walker...),
+# the launcher/bar/notification stack it configures (walker, elephant, waybar, mako, swayosd, swaybg,
+# alacritty, its TUIs) and a repo in ~/.local/share/omarchy plus its dotfiles in ~/.config. This desktop
+# replaces all of that, so leaving it around means two desktops fighting over ~/.config/hypr and uwsm.
+# 1. Uninstalls the omarchy-* packages and the stack this desktop replaces (never anything in our lists)
+# 2. Moves its folders (and the old hyprlang *.conf of ~/.config/hypr) to $BACKUP; the ones this repo ships
+#    are replaced, with backup, in step 3
+# 3. Offers (only when interactive, default no) to uninstall the apps Omarchy installs by default
+# What it never touches: /etc (sddm autologin, limine, snapper, the [omarchy] repo in pacman.conf): it only warns
+omarchy_cleanup() {
+	local p d rel f
+	local -a installed pkgs=() apps=() moved=() dirs=() left=()
+	local -A ours=()
+	local stack=(walker mako waybar swayosd swaybg alacritty impala bluetui wiremix
+		xdg-terminal-exec aether tobi-try python-terminaltexteffects cliamp)
+	local bloat=(1password-beta 1password-cli kdenlive libreoffice-fresh obs-studio obsidian typora
+		signal-desktop xournalpp pinta localsend ttf-ia-writer chromium evince nautilus nautilus-python
+		sushi lazydocker dotnet-runtime-9.0 yaru-icon-theme)
+	mapfile -t installed < <(pacman -Qq 2>/dev/null)
+	for p in "${DESKTOP[@]}" "${TERMINAL[@]}" "${FONTS[@]}" "${SYSTEM[@]}" "${WASDJY[@]}" "${APPS[@]}"; do ours[$p]=1; done
+	for p in "${installed[@]}"; do
+		[[ -n "${ours[$p]:-}" ]] && continue
+		case "$p" in
+		omarchy-* | elephant | elephant-*) pkgs+=("$p") ;;
+		esac
+	done
+	for p in "${stack[@]}"; do
+		[[ -z "${ours[$p]:-}" ]] && pacman -Qq "$p" &>/dev/null && pkgs+=("$p")
+	done
+	for p in "${bloat[@]}"; do
+		[[ -z "${ours[$p]:-}" ]] && pacman -Qq "$p" &>/dev/null && apps+=("$p")
+	done
+	for d in .config/omarchy .local/share/omarchy .config/walker .config/elephant .config/waybar .config/mako \
+		.config/swayosd .config/alacritty; do
+		[[ -e "$HOME/$d" && ! -e "$REPO/$d" ]] && dirs+=("$d")
+	done
+	if ((!${#pkgs[@]} && !${#dirs[@]})) && [[ ! -d "$HOME/.local/share/omarchy" ]]; then
+		info "no Omarchy found"
+		return 0
+	fi
+	info "Omarchy packages: ${pkgs[*]:-none}"
+	info "Omarchy folders in ~: ${dirs[*]:-none}"
+	ask "Uninstall them and move the folders to the backup?" || return 0
+	# The old hyprlang config (hyprland.conf and what it sources) would sit next to our hyprland.lua
+	if [[ -f "$REPO/.config/hypr/hyprland.lua" ]]; then
+		while IFS= read -r -d '' f; do
+			dirs+=("${f#"$HOME"/}")
+		done < <(find "$HOME/.config/hypr" -maxdepth 1 -type f -name '*.conf' -print0 2>/dev/null)
+	fi
+	for d in "${dirs[@]}"; do
+		rel="$d"
+		mkdir -p "$(dirname "$BACKUP/$rel")" && mv "$HOME/$rel" "$BACKUP/$rel" && moved+=("~/$rel")
+	done
+	((${#moved[@]})) && info "moved to $BACKUP: ${moved[*]}"
+	# This desktop's packages are marked explicit first so removing Omarchy's meta-packages doesn't drag them out
+	mark_explicit "${DESKTOP[@]}" "${TERMINAL[@]}" "${FONTS[@]}" "${SYSTEM[@]}" "${WASDJY[@]}" "${APPS[@]}"
+	omarchy_remove "${pkgs[@]}"
+	if ((${#apps[@]})); then
+		info "apps Omarchy installs by default: ${apps[*]}"
+		if ((!${YES:-0})); then
+			read -rp "    Uninstall these apps too? [y/N] " p
+			[[ "$p" =~ ^[sSyY] ]] && omarchy_remove "${apps[@]}"
+		else
+			info "left alone (--yes never removes apps; run install.sh without it to choose)"
+		fi
+	fi
+	for f in /etc/sddm.conf.d /etc/sddm.conf; do [[ -e "$f" ]] && left+=("$f"); done
+	grep -qx '\[omarchy\]' /etc/pacman.conf 2>/dev/null && left+=("the [omarchy] repo in /etc/pacman.conf")
+	((${#left[@]})) && warn "left in place, check them by hand: ${left[*]}"
+	info "reboot after the install so no Omarchy process is left running"
+	return 0
+}
+
+# omarchy_remove PKG...: pacman -Rns of all of them; if one blocks the batch (another package needs it), one by one
+omarchy_remove() {
+	local p
+	(($#)) || return 0
+	sudo pacman -Rns --noconfirm "$@" && return 0
+	warn "pacman refused the batch (something needs one of them): trying one by one"
+	for p; do
+		sudo pacman -Rns --noconfirm "$p" &>/dev/null || warn "could not uninstall $p"
+	done
+	return 0
+}
+
 # GPU: detects GPUs over PCI (class 0x03xx) and offers the missing drivers.
 # NVIDIA only gets environment variables if it's the primary one (the only one, or the one the
 # firmware used at boot: boot_vga). On a hybrid (iGPU + NVIDIA) forcing them breaks the session.

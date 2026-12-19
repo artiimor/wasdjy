@@ -13,6 +13,8 @@
 # Steps (each one can be skipped):
 #   0. CachyOS desktop presets (cachyos-hyprland-settings...): their untouched leftovers in ~
 #      go to the backup and the package is uninstalled, with its unused dependencies
+#   0b. Omarchy (if present): its omarchy-* packages and the stack this desktop replaces are uninstalled, its folders in ~
+#      go to the backup; its default apps only if you say so (never with --yes)
 #   1. Desktop packages: our signed pacman repo [wasdjy] and its wasdjy-desktop metapackage
 #      (if that fails, one by one with pacman and the AUR)
 #   1b. GPU: missing drivers and NVIDIA variables if it's the primary one (not on hybrids)
@@ -150,6 +152,9 @@ if ((!UPDATE)); then
 
 	step "0. CachyOS desktop presets"
 	cachyos_presets
+
+	step "0b. Omarchy"
+	omarchy_cleanup
 
 	# ---------------------------------------------------------------- 1. packages
 
