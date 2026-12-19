@@ -47,8 +47,8 @@ with none chosen, the first (the Pepes if the theme has none).
 
 ## Light themes
 
-`catppuccin-latte`, `snow` and `terminal-clasico` are light (`"light": true`), with the 16
-ANSI colors of their original palettes (`snow`, all grays; `terminal-clasico`, Terminal.app "Basic" with Vim's `default` syntax, darkened to read on its window-grey background). In light themes wasdjy-theme doesn't use
+`catppuccin-latte`, `snow` and `classic-terminal` are light (`"light": true`), with the 16
+ANSI colors of their original palettes (`snow`, all grays; `classic-terminal`, Terminal.app "Basic" with Vim's `default` syntax, darkened to read on its window-grey background). In light themes wasdjy-theme doesn't use
 `colors[0]`/`colors[15]` for the selected row of fzf and btop (it uses
 `term.selection_background` and `ui.fg`) nor for Qt's bevels (it computes them
 from the buttons); dark themes are unchanged. Open Neovims get
