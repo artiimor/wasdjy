@@ -123,8 +123,16 @@ hyprbars_setup() {
 	hyprbars_ready && return 0
 	hyprpm list | grep hyprland-plugins >/dev/null && added=1
 	((added)) || [[ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]] || return 1
-	# Its exit code also fails when it only can't load the plugin: hyprbars_ready decides
-	hyprpm update || true
+	# hyprpm installs the headers with sudo and swallows its error ("Headers missing"):
+	# ask for the password now, with a terminal, so that sudo works inside it
+	sudo -v || { warn "hyprpm needs sudo to install Hyprland's headers"; return 1; }
+	# Its exit code also fails when it only can't load the plugin: hyprbars_ready decides.
+	# A failed header install leaves a stale cache: purge it and try once more
+	if ! hyprpm -v update; then
+		warn "hyprpm update failed, purging its cache and retrying"
+		hyprpm purge-cache
+		hyprpm -v update || true
+	fi
 	# Its "Are you sure?" takes the default (yes) with no input
 	((added)) || hyprpm add https://github.com/hyprwm/hyprland-plugins </dev/null || true
 	hyprpm enable hyprbars || true
