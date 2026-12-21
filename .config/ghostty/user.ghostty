@@ -1,4 +1,6 @@
 # Your Ghostty configuration. Loaded after config.ghostty, so whatever
 # you put here wins, and install.sh doesn't overwrite this file if it already exists.
 # Example:
-# font-size = 12
+font-size = 16
+
+font-family = "Monaco Nerd Font Mono"

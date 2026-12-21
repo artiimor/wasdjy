@@ -15,7 +15,8 @@ Its public key is `pkg/wasdjy.gpg`. `install.sh` adds the repo and trusts the ke
 |---|---|
 | `wasdjy-desktop` | Metapackage: depends on the `DESKTOP`, `TERMINAL`, `FONTS`, `SYSTEM` and `WASDJY` lists of [`lib/packages.sh`](../lib/packages.sh), with `APPS` as optdepends |
 | `wasdjy-plymouth` | The `sobrio` Plymouth theme, from `system/usr/share/plymouth/themes/sobrio` (`install.sh` makes it the default) |
-| AUR mirrors | Every name in `WASDJY` without a `pkg/<name>` dir, built from its AUR git repo: `bzmenu`, `whitesur-icon-theme`, `qview`, `swash` |
+| `wasdjy-qmltermwidget` | The wasdjy themes as `QMLTermWidget` color schemes (`qmltermwidget` itself comes from Arch), from `system/usr/lib/qt6/qml/QMLTermWidget/color-schemes` |
+| AUR mirrors | Every name in `WASDJY` without a `pkg/<name>` dir, built from its AUR git repo: `bzmenu`, `whitesur-icon-theme`, `qview`, `swash`, `spotatui-bin` |
 
 ## How it's built
 

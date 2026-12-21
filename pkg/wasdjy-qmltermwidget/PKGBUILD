@@ -1,0 +1,16 @@
+# The wasdjy themes as QMLTermWidget color schemes (the TUIs of the bar), next to the library's own.
+# pkgver counts the commits that touched them, so every change publishes a new version.
+# shellcheck disable=SC2034,SC2154 # read by makepkg; startdir is set by it
+pkgname=wasdjy-qmltermwidget
+pkgver=$(git -C "$startdir" rev-list --count HEAD -- . ../../system/usr/lib/qt6)
+pkgrel=1
+pkgdesc='wasdjy: color schemes for QMLTermWidget'
+arch=(any)
+url='https://github.com/artiimor/wasdjy'
+license=(unknown) # the repo has no license file yet
+depends=(qmltermwidget)
+
+package() {
+	install -d "$pkgdir/usr/lib/qt6/qml/QMLTermWidget"
+	cp -r --no-preserve=ownership "$startdir/../../system/usr/lib/qt6/qml/QMLTermWidget/color-schemes" "$pkgdir/usr/lib/qt6/qml/QMLTermWidget/"
+}
