@@ -2,8 +2,8 @@
   "name": "Classic Terminal",
   "light": true,
   "ui": {
-    "bg": "#ececec",
-    "surface": "#ffffff",
+    "bg": "#f5f5f5",
+    "surface": "#e3e3e3",
     "fg": "#000000",
     "muted": "#6b6b6b",
     "accent": "#0000b2",
@@ -30,10 +30,10 @@
     "group": "#00a6b2"
   },
   "term": {
-    "background": "#ececec",
+    "background": "#f5f5f5",
     "foreground": "#000000",
     "cursor": "#4d4d4d",
-    "selection_background": "#98c1fa",
+    "selection_background": "#b5d5ff",
     "selection_foreground": "#000000",
     "colors": [
       "#000000",
@@ -58,35 +58,36 @@
     "accent": "#0000b2",
     "accentBg": "#0000b2",
     "accentFg": "#ffffff",
-    "window": "#ececec",
+    "window": "#f5f5f5",
     "fg": "#000000",
     "view": "#ffffff",
     "headerbar": "#e3e3e3",
-    "card": "#f5f5f5"
+    "card": "#ffffff"
   },
   "nvim": "vim",
   "nvimColors": {
     "syn": {
-      "string": "#990000",
-      "number": "#990000",
-      "constant": "#990000",
-      "identifier": "#005c63",
+      "string": "#c0220f",
+      "number": "#c0220f",
+      "constant": "#c0220f",
+      "identifier": "#000000",
       "parameter": "#000000",
       "fun": "#000000",
-      "statement": "#565600",
-      "keyword": "#565600",
+      "statement": "#8b5014",
+      "keyword": "#8b5014",
       "operator": "#000000",
-      "preproc": "#b200b2",
-      "type": "#006100",
-      "regex": "#990000",
+      "preproc": "#b800b8",
+      "type": "#0b9e0b",
+      "regex": "#c0220f",
       "punct": "#000000",
-      "comment": "#0000b2",
-      "special1": "#b200b2",
-      "special2": "#b200b2",
-      "special3": "#b200b2"
+      "comment": "#6e6e6e",
+      "special1": "#b800b8",
+      "special2": "#b800b8",
+      "special3": "#b800b8"
     },
     "ui": {
-      "nontext": "#0000ff"
+      "nontext": "#3326cc",
+      "linenr": "#5f5f5f"
     }
   }
 }

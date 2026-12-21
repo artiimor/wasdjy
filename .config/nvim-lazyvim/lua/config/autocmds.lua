@@ -15,3 +15,5 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.b.autoformat = false
   end,
 })
+
+dofile(vim.fn.expand("~/.config/nvim/lua/tema/clean_vim.lua")).setup()
