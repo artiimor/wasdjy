@@ -10,12 +10,11 @@ local function readGaps()
   f:close()
   return value
 end
-local gaps = ({ none = { 0, 0 }, large = { 14, 18 } })[readGaps()] or { 8, 9 }
 
 hl.config({
   general = {
-    gaps_in = gaps[1],
-    gaps_out = gaps[2],
+    gaps_in = 5,
+    gaps_out = 10,
     border_size = 2,
     extend_border_grab_area = 10,
     resize_on_border = true,
@@ -46,14 +45,15 @@ hl.config({
   decoration = {
     dim_special = 0.3,
     rounding = 4,
-    rounding_power = 1,
+    rounding_power = 2,
     active_opacity = 1,
     -- Opaque windows; the inactive one is dimmed instead
     inactive_opacity = 1,
-    dim_inactive = true,
+    dim_inactive = false,
     dim_strength = 0.1,
     fullscreen_opacity = 1,
     -- No blur: costs GPU and battery
     blur = { enabled = false },
+    shadow = { enabled = false },
   },
 })
