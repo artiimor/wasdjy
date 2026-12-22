@@ -64,14 +64,13 @@ def hypr(hexcolor):
 
 def gen_hyprland(name, t):
     ui, hy = t["ui"], t["hypr"]
-    light = t.get("light")
-    border = hypr("#1C1C1E" if light else "#F2F2F7")
-    bar_color = hypr("#E5E5EA" if light else "#2C2C2E")
-    bar_title_color = hypr("#3C3C43" if light else "#EBEBF5")
+    border = ", ".join(f'"{hypr(c)}"' for c in hy["border"])
+    bar_color = hypr(ui["surface"])
+    bar_title_color = hypr(ui["fg"])
     write(f"{CONF}/hypr/config/theme.lua", f"""-- {HEADER.format(name)}
 -- Used by decorations.lua, misc.lua and layouts.lua
 
-THEME_BORDER   = {{ "{border}" }}
+THEME_BORDER   = {{ {border} }}
 THEME_INACTIVE = "{hypr(hy["inactive"])}"
 THEME_GROUP    = "{hypr(hy["group"])}"
 THEME_ACCENT   = "{hypr(ui["accent"])}"

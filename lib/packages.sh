@@ -32,7 +32,7 @@ FONTS=(
 SYSTEM=(greetd greetd-regreet cage plymouth keyd)
 # Served by the wasdjy pacman repo: our own packages (the ones with a pkg/<name> dir)
 # and the rest mirrored from AUR by pkg/build.sh
-# (whitesur-icon-theme: the greeter's icons; qview, swash: CachyOS only, not in Arch; spotatui-bin: the bar's music TUI)
-WASDJY=(wasdjy-plymouth wasdjy-qmltermwidget bzmenu whitesur-icon-theme qview swash spotatui-bin)
+# (whitesur-icon-theme: the greeter's icons; qview, swash: CachyOS only, not in Arch; spotatui-bin: the bar's music TUI; ttf-monaco-nerd-font-git: the title bar font)
+WASDJY=(wasdjy-plymouth wasdjy-qmltermwidget bzmenu whitesur-icon-theme qview swash spotatui-bin ttf-monaco-nerd-font-git)
 # Opcionales
 APPS=(firefox brave-bin spotify-launcher proton-pass proton-vpn-gtk-app claude-code github-cli)

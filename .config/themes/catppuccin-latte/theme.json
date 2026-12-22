@@ -22,10 +22,7 @@
     "launcherSel": "#ccd0da"
   },
   "hypr": {
-    "border": [
-      "#8839ef",
-      "#7287fd"
-    ],
+    "border": ["#8839ef"],
     "inactive": "#acb0be88",
     "group": "#04a5e5"
   },

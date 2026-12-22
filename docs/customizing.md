@@ -41,7 +41,7 @@ from the other modules (copy the pattern from [`binds.lua`](../.config/hypr/conf
 
 ```lua
 hl.bind("SUPER + E", hl.dsp.exec_cmd("firefox"), { description = "Firefox" })
-hl.config({ general = { gaps_out = 8 } }) -- wins over wasdjy-gaps
+hl.config({ general = { gaps_out = 8 } })
 ```
 
 **`~/.config/ghostty/user.ghostty`**: Ghostty, loaded after `config.ghostty`. The colors come from the theme; font and size are

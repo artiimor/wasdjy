@@ -23,7 +23,7 @@ Each part has its own tutorial, with screenshots and the commands behind it.
 | | |
 |---|---|
 | [![Three tiled terminals](screenshots/mode-normal-tiling.png)](docs/modes.md) | **[Layouts](docs/modes.md)**<br>Tiling, scrolling or floating workspaces, with titlebars on floating windows. Super+Alt+D cycles a workspace's layout. |
-| [![The same desktop in four themes](screenshots/themes-collage.png)](docs/themes.md) | **[Themes, fonts and backgrounds](docs/themes.md)**<br>11 themes (3 of them light) recolor Hyprland, Quickshell, terminals, Neovim, GTK and Qt at once. Fonts, gaps and a wallpaper per theme. |
+| [![The same desktop in four themes](screenshots/themes-collage.png)](docs/themes.md) | **[Themes, fonts and backgrounds](docs/themes.md)**<br>11 themes (3 of them light) recolor Hyprland, Quickshell, terminals, Neovim, GTK and Qt at once. Fonts and a wallpaper per theme. |
 | | **[Bar, launcher and shell](docs/bar.md)**<br>App launcher, theme picker, audio, brightness, Wi-Fi, Bluetooth and notification panels and lock screen. |
 | [![fastfetch with the wasdjy logo](screenshots/terminal-fastfetch.png)](docs/terminal.md) | **[The terminal](docs/terminal.md)**<br>Ghostty, starship, Neovim on mini.nvim, btop and fastfetch with the wasdjy logo, all following the theme. |
 | [![wasdjy-doctor](screenshots/doctor-terminal.png)](docs/maintenance.md) | **[Updating and troubleshooting](docs/maintenance.md)**<br>`wasdjy-update`, `wasdjy-doctor`, `wasdjy-refresh`, migrations and the fixes for common problems. |
@@ -42,7 +42,7 @@ More: **[Keybindings](docs/keybindings.md)** (every shortcut and the keyd remapp
 - **Quickshell** replaces waybar, wofi, swaync, swayosd, hyprpaper, and hyprlock (the polkit agent is `hyprpolkitagent`).
 - A **[per-workspace layout](docs/modes.md)**: tiling, scrolling or desktop mode.
 - **Titlebars** on floating windows with the official `hyprbars` plugin (built locally by `hyprpm`).
-- **[11 color themes](docs/themes.md)**, monospace fonts, window gaps and per-theme backgrounds.
+- **[11 color themes](docs/themes.md)**, monospace fonts and per-theme backgrounds.
 - **[Bar and launcher](docs/bar.md)**: apps, themes, audio, brightness, network, Bluetooth, notifications and music.
 - **[Terminal setup](docs/terminal.md)**: Ghostty, bash + starship, Neovim (mini.nvim; LazyVim as `lazyvim`), btop, fastfetch, eza/bat/fzf.
 - **[Maintenance commands](docs/maintenance.md)**: `wasdjy-update`, `wasdjy-doctor`, `wasdjy-refresh`.

@@ -11,7 +11,7 @@ Piezas principales:
 | Ruta | Qué es |
 |---|---|
 | `.config/hypr/` | Hyprland con config en **Lua** (`hyprland.lua` + `config/*.lua`) |
-| `bin/` | Scripts `wasdjy-theme`, `wasdjy-background`, `wasdjy-gaps` (huecos entre ventanas) (Python) y `wasdjy-screenshot` (captura de una zona, Super+Shift+P), `wasdjy-update`, `wasdjy-migrate`, `wasdjy-bar-sync` (instala la barra), `wasdjy-doctor` (comprueba la instalación y ofrece arreglar paquetes, servicios, migraciones y Quickshell; `--yes` sin preguntar), `wasdjy-refresh` (restaura una app de `~/.config`) (bash), en el `PATH` |
+| `bin/` | Scripts `wasdjy-theme`, `wasdjy-background` (Python) y `wasdjy-screenshot` (captura de una zona, Super+Shift+P), `wasdjy-update`, `wasdjy-migrate`, `wasdjy-bar-sync` (instala la barra), `wasdjy-doctor` (comprueba la instalación y ofrece arreglar paquetes, servicios, migraciones y Quickshell; `--yes` sin preguntar), `wasdjy-refresh` (restaura una app de `~/.config`) (bash), en el `PATH` |
 | `lib/` | `themelib.py` (librería común de `bin/`) y sus traducciones `i18n/`; `wasdjy.sh` (`ask`, `step`…, `KEEP`, `copy_tree`, `fix_home`, `aur_install`, `repo_setup` de los scripts bash); `packages.sh` (listas de paquetes de `install.sh`, `wasdjy-doctor` y el metapaquete); `hardware.sh` (`cachyos_presets`, `gpu_setup`, `gen_monitors`: los carga `install.sh`) |
 | `pkg/` | Repo pacman propio `[wasdjy]`: PKGBUILDs que compila la CI (`.github/workflows/packages.yml`) y su clave `wasdjy.gpg` |
 | `migrations/` | Migraciones: scripts que se ejecutan una vez por máquina (ver su `README.md`) |
@@ -41,9 +41,6 @@ Piezas principales:
   `wasdjy-theme` también escribe GTK, Qt y KDE (iconos Papirus-Dark/Light, estilo Fusion, colores del tema).
   `whitesur-icon-theme` solo queda para el greeter.
 - Disposición por workspace (`config/layouts.lua`): tiling, floating (modo escritorio) o scrolling; Super+Alt+D rota, base con `DesktopSetDefaultLayout(name)`.
-
-### Huecos y tamaño de fuente
-- `wasdjy-gaps none|small|large` guarda `~/.local/state/gaps` y hace `hyprctl reload`: `decorations.lua` lo lee y tiene los valores (small por defecto; `user.lua` gana).
 
 ### hyprbars
 - El plugin **oficial** de hyprwm/hyprland-plugins, sin parches. Lo compila `hyprpm` en cada máquina

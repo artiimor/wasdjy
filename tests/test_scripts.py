@@ -1,5 +1,5 @@
 # Tests for the bin/ scripts (wasdjy-theme, wasdjy-background,
-# wasdjy-gaps; wasdjy-refresh and wasdjy-doctor; wasdjy-migrate and wasdjy-update at the
+# wasdjy-refresh and wasdjy-doctor; wasdjy-migrate and wasdjy-update at the
 # end, with their own repo).
 # Each test copies the repo's .config to a temporary HOME and runs the scripts there with
 # THEMES_NO_RELOAD=1. Some stubs go first in PATH (qs, hyprctl, gsettings...) that only
@@ -165,25 +165,6 @@ def test_config(home):
     assert f"themes/{LIGHT[0]}/theme.json" in read(home, ".config/gtk-4.0/gtk.css")
 
 
-# ── wasdjy-gaps ─────────────────────────────────────────────
-
-def test_gaps(home):
-    def rows():
-        return [json.loads(l) for l in run(home, "wasdjy-gaps", "--list").stdout.splitlines()]
-
-    assert run(home, "wasdjy-gaps").stdout == "small\n"  # no state file
-    assert rows() == [{"gap": g, "name": g.title(), "cur": g == "small"} for g in ("none", "small", "large")]
-    run(home, "wasdjy-gaps", "large")
-    assert run(home, "wasdjy-gaps").stdout == "large\n"
-    assert read(home, ".local/state/gaps") == "large\n"
-    assert [r["gap"] for r in rows() if r["cur"]] == ["large"]
-    assert run(home, "wasdjy-gaps", "huge", check=False).returncode != 0
-    # Without the switch: hyprctl reload and notice
-    run(home, "wasdjy-gaps", "none", reload=True)
-    assert calls(home) == {"hyprctl", "notify-send"}
-    (home / "calls.log").unlink()
-
-
 # ── wasdjy-background ───────────────────────────────────────────
 
 def test_background_set(home):
@@ -224,7 +205,7 @@ def test_background_set_light_pepes(home):
 def test_bin_ejecutables():
     # The scripts are in bin/ and executable (Quickshell, Hyprland and install.sh run them directly)
     for new in ["wasdjy-theme", "wasdjy-background", "wasdjy-migrate", "wasdjy-update", "wasdjy-refresh",
-                "wasdjy-doctor", "wasdjy-gaps"]:
+                "wasdjy-doctor"]:
         assert os.access(BIN / new, os.X_OK), new
 
 

@@ -73,8 +73,6 @@ Es solo una lista de `require`. **El orden importa**:
 
 ## 4. Huecos y ficheros de estado
 
-Los huecos entre ventanas (`none`, `small` o `large`) los guarda `wasdjy-gaps` en `~/.local/state/gaps` y `decorations.lua` los lee al recargar (`small` por defecto).
-
 Ventanas en tiling (no llevan barra de título):
 
 ![Ventanas en tiling](capturas/tiling.png)

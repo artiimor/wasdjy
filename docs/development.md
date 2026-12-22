@@ -7,7 +7,7 @@ How the repo is laid out and how it's tested. Rules for working on it (and for A
 ```text
 wasdjy/                           (~/.local/share/wasdjy)
 ├── install.sh                    installer (see docs/install.md)
-├── bin/                          wasdjy-theme, wasdjy-background, wasdjy-gaps,
+├── bin/                          wasdjy-theme, wasdjy-background,
 │                                 wasdjy-screenshot, wasdjy-bar-sync, wasdjy-update, wasdjy-migrate, wasdjy-doctor, wasdjy-refresh (in the PATH)
 ├── lib/                          themelib.py (shared by bin/) and its i18n/; wasdjy.sh (shared by the bash scripts:
 │                                 ask, step, KEEP, copy_tree, fix_home, aur_install, repo_setup); packages.sh (package lists); hardware.sh (CachyOS presets, GPU, monitors: sourced by install.sh)
@@ -61,7 +61,7 @@ Longer notes on how each part works, written in Spanish:
 ## Runtime state
 
 Not in the repo; it lives in `~/.local/state/`: `desktop-workspaces-default`,
-`desktop-layout-default`, `theme-backgrounds`, `gaps`, and
+`desktop-layout-default`, `theme-backgrounds`, and
 `wasdjy/` (`migrations` applied, `bar-files` synced from wasdjy-bar and `backup/<date>` of every install, update or refresh).
 
 ## Tests

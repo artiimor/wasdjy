@@ -1,16 +1,5 @@
 -- Look and feel
 
--- Gaps from `wasdjy-gaps none|small|large` (~/.local/state/gaps); small by default
-local function readGaps()
-  local f = io.open(os.getenv("HOME") .. "/.local/state/gaps")
-  if not f then
-    return nil
-  end
-  local value = (f:read("*l") or ""):match("^%s*(%S+)")
-  f:close()
-  return value
-end
-
 hl.config({
   general = {
     gaps_in = 5,

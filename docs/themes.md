@@ -1,6 +1,6 @@
 # Themes, fonts and backgrounds
 
-wasdjy has 11 color themes (3 of them light). One command recolors the bar, window borders, terminal, Neovim, GTK/Qt apps and the wallpaper at once. The monospace font, window gaps and the wallpaper are separate settings that work with any theme.
+wasdjy has 11 color themes (3 of them light). One command recolors the bar, window borders, terminal, Neovim, GTK/Qt apps and the wallpaper at once. The monospace font and the wallpaper are separate settings that work with any theme.
 
 ![The same desktop in four different color themes](../screenshots/themes-collage.png)
 
@@ -11,7 +11,6 @@ wasdjy has 11 color themes (3 of them light). One command recolors the bar, wind
 - [What a theme changes](#what-a-theme-changes)
 - [Create your own theme](#create-your-own-theme)
 - [Font](#font)
-- [Window gaps](#window-gaps)
 - [Backgrounds](#backgrounds)
 - [Customize](#customize)
 - [Related](#related)
@@ -23,7 +22,6 @@ wasdjy has 11 color themes (3 of them light). One command recolors the bar, wind
 |---|---|
 | Theme picker | **Super+T**, then click a card |
 | Theme | `wasdjy-theme <folder>` (without argument: the list, * = active) |
-| Window gaps | `wasdjy-gaps` |
 | Background | `wasdjy-background`; **Super+Ctrl+Shift+B** moves to the next one |
 
 After editing the active theme's `theme.json`: `wasdjy-theme --reapply`.
@@ -85,14 +83,6 @@ The login screen (ReGreet, macOS-style dark gray) and Plymouth ("sobrio") are ou
 | `light` | `true` for light themes | wasdjy-theme |
 
 Colors are `#rrggbb`; only `hypr.*` accepts `#rrggbbaa`. Each section is explained in full in [`.config/themes/README.md`](../.config/themes/README.md).
-
-## Window gaps
-
-The space between windows: `wasdjy-gaps none|small|large`. With no argument it prints the current one (`small` by default). It applies at once and is saved in `~/.local/state/gaps`. Gaps set in `hypr/config/user.lua` win.
-
-![Tiling with no gaps](../screenshots/gaps-none.png)
-
-![Tiling with large gaps](../screenshots/gaps-large.png)
 
 ## Backgrounds
 
