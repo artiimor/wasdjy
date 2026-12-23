@@ -22,33 +22,35 @@
     "launcherSel": "#d6d6e8"
   },
   "hypr": {
-    "border": ["#0000b2"],
+    "border": [
+      "#0000b2"
+    ],
     "inactive": "#c8c8c888",
     "group": "#00a6b2"
   },
   "term": {
     "background": "#deddd9",
     "foreground": "#000000",
-    "cursor": "#4d4d4d",
-    "selection_background": "#b5d5ff",
+    "cursor": "#98989d",
+    "selection_background": "#abd8ff",
     "selection_foreground": "#000000",
     "colors": [
-      "#000000",
-      "#990000",
-      "#006100",
-      "#565600",
-      "#0000b2",
-      "#950095",
-      "#005c63",
-      "#747474",
-      "#666666",
-      "#d80000",
-      "#007d00",
-      "#6f6f00",
-      "#0000ff",
-      "#be00be",
-      "#007777",
-      "#858585"
+      "#1a1a1a",
+      "#cc372e",
+      "#26a439",
+      "#cdac08",
+      "#0869cb",
+      "#9647bf",
+      "#479ec2",
+      "#98989d",
+      "#464646",
+      "#ff453a",
+      "#32d74b",
+      "#ffd60a",
+      "#0a84ff",
+      "#bf5af2",
+      "#76d6ff",
+      "#ffffff"
     ]
   },
   "gtk": {
