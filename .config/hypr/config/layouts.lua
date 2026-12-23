@@ -37,7 +37,7 @@ end
 
 local defaultLayout = readLines(DEFAULT_LAYOUT_FILE)[1]
 if not NEXT_LAYOUT[defaultLayout] then
-  defaultLayout = "floating"
+  defaultLayout = "tiling"
 end
 
 local layoutExceptions = {} -- workspace name -> layout, only where it differs from the base
