@@ -1,4 +1,7 @@
--- set TEMA_NO_CLASSIC=1 to get the full LazyVim/mini UI back
+-- Classic Vim look, shared by minivim (~/.config/nvim) and LazyVim (~/.config/nvim-lazyvim).
+-- Active with every theme (set TEMA_NO_CLASSIC=1 to get the full LazyVim/mini UI back): no statusline, git signs only, ~ at the end of the
+-- buffer, -- INSERT --, pure black text. Both load it with dofile (LazyVim's runtimepath
+-- doesn't include ~/.config/nvim/lua).
 local M = {}
 
 local function read()
@@ -26,14 +29,15 @@ function M.apply()
   vim.g.minitrailspace_disable = true
   for _, win in ipairs(vim.api.nvim_list_wins()) do
     if vim.api.nvim_win_get_config(win).relative == "" then
-      vim.wo[win].signcolumn = "no"
+      vim.wo[win].signcolumn = "yes:1"
       vim.wo[win].cursorline = false
     end
   end
+  -- light themes: pure black text; dark ones keep the theme's own foreground
   if light then
     vim.api.nvim_set_hl(0, "Normal", { fg = "#000000" })
     vim.api.nvim_set_hl(0, "MatchParen", { bg = "#00e5e5", bold = false })
-
+    -- snacks dashboard: black logo and text, red keys
     for _, g in ipairs({ "Header", "Icon", "Desc", "File", "Dir", "Footer", "Special", "Title", "Terminal" }) do
       vim.api.nvim_set_hl(0, "SnacksDashboard" .. g, { fg = "#000000" })
     end
@@ -68,12 +72,14 @@ function M.apply()
   vim.api.nvim_set_hl(0, "ModeMsg", { bold = true })
 end
 
--- lazygit (<leader>gg)
+-- lazygit (<leader>gg) draws diffs with git's own colors (ANSI fg only, hard to tell apart on a
+-- light theme): give added/removed lines a background. Only inside nvim (GIT_CONFIG_COUNT env),
+-- never touches your global git config. Needs to be set before lazygit starts.
 local function git_colors()
   if not read().light or vim.env.GIT_CONFIG_COUNT then return end
   local cfg = {
-    { "color.diff.new",  "#004d00 #a8e6a1" },
-    { "color.diff.old",  "#7a0000 #f5a9a3" },
+    { "color.diff.new", "#004d00 #a8e6a1" },
+    { "color.diff.old", "#7a0000 #f5a9a3" },
     { "color.diff.meta", "#000000 bold" },
     { "color.diff.frag", "#0000b2 bold" },
   }

@@ -90,16 +90,54 @@ local function hasTag(window, tag)
   return (" " .. tags .. " "):find(" " .. tag .. " ", 1, true) ~= nil
 end
 
-local function adaptWindowToWorkspace(window, workspace)
-  if layoutOf(workspace.name) == "floating" then
-    if window.floating then
-      return
-    end
-    hl.dispatch(hl.dsp.window.float({ action = "enable", window = window }))
-    hl.dispatch(hl.dsp.window.tag({ tag = "+desktop", window = window }))
-  elseif hasTag(window, "desktop") then -- Does not affect default floating
+-- Floating (desktop mode): float the window and mark it as floated by us
+local function floatForDesktop(window)
+  if window.floating then
+    return
+  end
+  hl.dispatch(hl.dsp.window.float({ action = "enable", window = window }))
+  hl.dispatch(hl.dsp.window.tag({ tag = "+desktop", window = window }))
+end
+
+-- Tiled modes: undo floatForDesktop (does not affect default floating)
+local function restoreTiled(window)
+  if hasTag(window, "desktop") then
     hl.dispatch(hl.dsp.window.tag({ tag = "-desktop", window = window }))
     hl.dispatch(hl.dsp.window.float({ action = "disable", window = window }))
+  end
+end
+
+-- Scrolling: the first tiled window of a workspace gets the full width
+local function widenFirstColumn(window, workspace)
+  if window.floating then
+    return
+  end
+
+  -- colresize acts on the focused column, so the window must have focus
+  local active = hl.get_active_window()
+  if not active or active.address ~= window.address then
+    return
+  end
+
+  for _, other in ipairs(hl.get_workspace_windows(workspace)) do
+    if other.address ~= window.address and not other.floating then
+      return -- not the first one: keeps column_width (0.5)
+    end
+  end
+
+  hl.dispatch(hl.dsp.layout("colresize 1.0"))
+end
+
+local function adaptWindowToWorkspace(window, workspace)
+  local layout = layoutOf(workspace.name)
+  if layout == "floating" then
+    floatForDesktop(window)
+    return
+  end
+
+  restoreTiled(window)
+  if layout == "scrolling" then
+    widenFirstColumn(window, workspace)
   end
 end
 
