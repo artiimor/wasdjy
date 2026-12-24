@@ -1,5 +1,5 @@
 {
-  "name": "Matte Black",
+  "name": "Hell Black",
   "ui": {
     "bg": "#121212",
     "surface": "#1e1e1e",
@@ -28,7 +28,7 @@
     "group": "#8a8a8d"
   },
   "term": {
-    "background": "#121212",
+    "background": "#181818",
     "foreground": "#bebebe",
     "cursor": "#eaeaea",
     "selection_background": "#515151",

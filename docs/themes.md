@@ -34,7 +34,7 @@ After editing the active theme's `theme.json`: `wasdjy-theme --reapply`.
 | `catppuccin-mocha` | Catppuccin Mocha | dark | catppuccin-mocha |
 | `dracula` | Dracula | dark | dracula |
 | `gruvbox` | Gruvbox | dark | gruvbox |
-| `matte-black` | Matte Black (Omarchy's, amber on black) | dark | basalt |
+| `hell-black` | Hell Black (from Omarchy's Matte Black, amber on black) | dark | basalt |
 | `obsidian` | Obsidian (greyscale) | dark | basalt |
 | `snow` | Snow (greyscale) | **light** | default |
 | `srcery` | Srcery (blue and green on near black) | dark | gruvbox |

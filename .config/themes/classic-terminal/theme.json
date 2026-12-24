@@ -26,7 +26,8 @@
       "#0000b2"
     ],
     "inactive": "#c8c8c888",
-    "group": "#00a6b2"
+    "group": "#00a6b2",
+    "titlebar": "#c4c3bf"
   },
   "term": {
     "background": "#deddd9",
