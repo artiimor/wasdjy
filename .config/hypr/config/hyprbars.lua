@@ -10,14 +10,14 @@ if hl.plugin.hyprbars then
     plugin = {
       hyprbars = {
         bar_height = util.TITLEBAR,
-        bar_color = THEME_BAR,
+        bar_color = THEME_BG,
         col = { text = TITLE_BAR },
         bar_text_font = BAR_FONT,
-        bar_text_size = 18,
+        bar_text_size = 13,
         bar_padding = 10,
         bar_button_padding = 8,
         bar_buttons_alignment = "left",
-        inactive_button_color = "rgba(00000000)",
+        inactive_button_color = "rgba(ffffff22)",
         bar_part_of_window = true,
         bar_precedence_over_border = true,
         on_double_click = MAXIMIZE,

@@ -3,6 +3,9 @@
 -- Floating windows remember their size
 hl.window_rule({ match = { float = true }, persistent_size = true })
 
+-- Shadows in floating mode
+hl.window_rule({ match = { float = false }, no_shadow = true })
+hl.window_rule({ match = { float = true }, border_size = 0 })
 -- Picture-in-Picture
 hl.window_rule({
     match             = { title = "^([Pp]icture[-\\s]?[Ii]n[-\\s]?[Pp]icture)(.*)$" },
