@@ -43,6 +43,6 @@ hl.config({
     fullscreen_opacity = 1,
     -- No blur: costs GPU and battery
     blur = { enabled = false },
-    shadow = { enabled = true, range = 30, render_power = 3, color = "rgba(00000099)" },
+    shadow = { enabled = true, range = 30, render_power = 3, color = "rgba(00000073)", offset = { 0, 5 } },
   },
 })

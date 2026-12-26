@@ -17,7 +17,7 @@ Color=0,97,0
 Color=86,86,0
 
 [Color4]
-Color=0,0,178
+Color=139,80,20
 
 [Color5]
 Color=149,0,149
@@ -41,7 +41,7 @@ Color=0,125,0
 Color=111,111,0
 
 [Color4Intense]
-Color=0,0,255
+Color=139,80,20
 
 [Color5Intense]
 Color=190,0,190

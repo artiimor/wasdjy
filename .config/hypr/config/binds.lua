@@ -116,7 +116,7 @@ hl.bind(mainMod .. " + code:86", zoom(0.3), { repeating = true })
 ------------------
 
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd(launchPrefix .. TERMINAL), { description = "Terminal" })
-hl.bind(mainMod .. " + F", hl.dsp.exec_cmd(launchPrefix .. FILE_MANAGER), { description = "Files" })
+hl.bind(mainMod .. " + SHIFT + F", hl.dsp.exec_cmd(launchPrefix .. FILE_MANAGER), { description = "Files" })
 hl.bind(mainMod .. " + CTRL + T", hl.dsp.exec_cmd(launchPrefix .. EDITOR), { description = "Editor" })
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd(launchPrefix .. CALCULATOR), { description = "Calculator" })
 hl.bind("XF86Calculator", hl.dsp.exec_cmd(launchPrefix .. CALCULATOR))
@@ -131,6 +131,7 @@ hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("qs ipc call panel toggle launche
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd("qs ipc call panel toggle themes"), { description = "themes" })
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("qs ipc call panel toggle powermenu"), { description = "Power menu" })
 hl.bind(mainMod .. " + CTRL + SHIFT + B", hl.dsp.exec_cmd("~/.local/share/wasdjy/bin/wasdjy-background --next"), { description = "Next wallpaper" })
+hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("qs ipc call panel toggle yazi"), { description = "Yazi in bar" })
 
 ---------------------------
 ---- HARDWARE CONTROLS ----

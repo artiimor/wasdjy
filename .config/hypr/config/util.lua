@@ -4,7 +4,7 @@ local M = {}
 M.HOME = os.getenv("HOME")
 
 -- Height of the hyprbars title bar (layouts.lua leaves room for it)
-M.TITLEBAR = 28
+M.TITLEBAR = 36
 
 -- true if the file exists (can be opened)
 function M.exists(path)

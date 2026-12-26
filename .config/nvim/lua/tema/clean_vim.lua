@@ -81,7 +81,7 @@ local function git_colors()
     { "color.diff.new", "#004d00 #a8e6a1" },
     { "color.diff.old", "#7a0000 #f5a9a3" },
     { "color.diff.meta", "#000000 bold" },
-    { "color.diff.frag", "#0000b2 bold" },
+    { "color.diff.frag", "#8b5014 bold" },
   }
   vim.env.GIT_CONFIG_COUNT = tostring(#cfg)
   for i, kv in ipairs(cfg) do

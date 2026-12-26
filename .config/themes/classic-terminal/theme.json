@@ -6,7 +6,7 @@
     "surface": "#e3e3e3",
     "fg": "#000000",
     "muted": "#6b6b6b",
-    "accent": "#0000b2",
+    "accent": "#8b5014",
     "accent2": "#b200b2",
     "accentDim": "#c8c8c8",
     "ok": "#00a600",
@@ -23,7 +23,7 @@
   },
   "hypr": {
     "border": [
-      "#0000b2"
+      "#8b5014"
     ],
     "inactive": "#c8c8c888",
     "group": "#00a6b2",
@@ -55,8 +55,8 @@
     ]
   },
   "gtk": {
-    "accent": "#0000b2",
-    "accentBg": "#0000b2",
+    "accent": "#8b5014",
+    "accentBg": "#8b5014",
     "accentFg": "#ffffff",
     "window": "#deddd9",
     "fg": "#000000",

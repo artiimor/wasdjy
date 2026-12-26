@@ -77,7 +77,7 @@ THEME_ACCENT   = "{hypr(ui["accent"])}"
 THEME_BG       = "{hypr(ui["bg"])}"
 THEME_FG       = "{hypr(ui["fg"])}"
 THEME_BAR      = "{bar_color}"
-THEME_TITLEBAR = "{hypr(hy.get("titlebar", ui["bg"]))}"
+THEME_TITLEBAR = "{hypr(hy.get("titlebar", t["term"]["background"]))}"
 TITLE_BAR      = "{bar_title_color}"
 """)
 
