@@ -1,4 +1,5 @@
 [Desktop Entry]
+StartupWMClass=brave-drive.proton.me__-Default
 Name=Proton Drive
 Comment=Proton Drive
 Exec=brave --new-window --ozone-platform=wayland --app="https://drive.proton.me"

@@ -1,4 +1,5 @@
 [Desktop Entry]
+StartupWMClass=brave-mail.proton.me__-Default
 Name=Proton Mail
 Comment=Proton Mail
 Exec=brave --new-window --ozone-platform=wayland --app="https://mail.proton.me"

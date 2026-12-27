@@ -1,4 +1,5 @@
 [Desktop Entry]
+StartupWMClass=brave-www.youtube.com__-Default
 Name=YouTube
 Comment=YouTube
 Exec=brave --new-window --ozone-platform=wayland --app="https://www.youtube.com"
