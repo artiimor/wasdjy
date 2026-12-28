@@ -8,7 +8,8 @@
 #                          { dir, name, cur, light, bg, fg, colors }
 #
 # Each theme is a folder in ~/.config/themes with a theme.json. This script
-# reads that file, writes the colors for each program and notifies them:
+# reads that file, writes the colors for each program and notifies them (one
+# function per program; apply_theme() is the index):
 #
 #   Quickshell   reads it directly from themes/current/theme.json   (instantly)
 #   Hyprland     hypr/config/theme.lua                               (instantly)
@@ -46,230 +47,111 @@ import sys
 
 sys.dont_write_bytecode = True  # no __pycache__ in lib/
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "lib"))
-from folders import icon_theme
 from themelib import (CONF, CURRENT, HOME, NO_RELOAD, QUIET, THEMES, current_theme,
                       list_themes, load_script, load_theme, mix, notify, qs_theme_reload,
                       reload_terminals, rgb, run_quiet, tr, write, write_atomic)
 
-HEADER = "Generado por wasdjy-theme a partir de themes/{}/theme.json: no editar"
+GENERATED_HEADER = "Generado por wasdjy-theme a partir de themes/{}/theme.json: no editar"
 
 
-def hypr(hexcolor):
+def to_hypr_color(hex_color):
     # "#rrggbb" or "#rrggbbaa" → "rgba(rrggbbaa)"
-    h = hexcolor.lstrip("#")
-    return f"rgba({h if len(h) == 8 else h + 'ff'})"
+    digits = hex_color.lstrip("#")
+    return f"rgba({digits if len(digits) == 8 else digits + 'ff'})"
 
 
-# ── One generator per program ────────────────────────────────
+# ── One function per program ───────────────────────────────
 
-def gen_hyprland(name, t):
-    ui, hy = t["ui"], t["hypr"]
-    border = ", ".join(f'"{hypr(c)}"' for c in hy["border"])
-    bar_color = hypr(ui["surface"])
-    bar_title_color = hypr(ui["fg"])
-    write(f"{CONF}/hypr/config/theme.lua", f"""-- {HEADER.format(name)}
+def set_current_theme(theme_name):
+    # themes/current → theme_name, swapped in one go. Goes first: the
+    # programs that are told to reload read the theme through this link
+    tmp = CURRENT + ".tmp"
+    if os.path.lexists(tmp):
+        os.remove(tmp)
+    os.symlink(theme_name, tmp)
+    os.replace(tmp, CURRENT)
+
+
+def write_hyprland(theme_name, theme):
+    ui_colors, hypr_colors = theme["ui"], theme["hypr"]
+    border = ", ".join(f'"{to_hypr_color(color)}"' for color in hypr_colors["border"])
+    write(f"{CONF}/hypr/config/theme.lua", f"""-- {GENERATED_HEADER.format(theme_name)}
 -- Used by decorations.lua, misc.lua and layouts.lua
 
 THEME_BORDER   = {{ {border} }}
-THEME_INACTIVE = "{hypr(hy["inactive"])}"
-THEME_GROUP    = "{hypr(hy["group"])}"
-THEME_ACCENT   = "{hypr(ui["accent"])}"
-THEME_BG       = "{hypr(ui["bg"])}"
-THEME_FG       = "{hypr(ui["fg"])}"
-THEME_BAR      = "{bar_color}"
-THEME_TITLEBAR = "{hypr(hy.get("titlebar", t["term"]["background"]))}"
-TITLE_BAR      = "{bar_title_color}"
+THEME_INACTIVE = "{to_hypr_color(hypr_colors["inactive"])}"
+THEME_GROUP    = "{to_hypr_color(hypr_colors["group"])}"
+THEME_ACCENT   = "{to_hypr_color(ui_colors["accent"])}"
+THEME_BG       = "{to_hypr_color(ui_colors["bg"])}"
+THEME_FG       = "{to_hypr_color(ui_colors["fg"])}"
+TITLE_BAR      = "{to_hypr_color(ui_colors["fg"])}"
 """)
 
 
-def gen_hyprlock(name, t):
-    ui, term = t["ui"], t["term"]
-    r, g, b = rgb(term["background"])
-    c = lambda k: "rgb({}, {}, {})".format(*rgb(ui[k]))
+def write_hyprlock(theme_name, theme):
+    ui_colors, term_colors = theme["ui"], theme["term"]
+    red, green, blue = rgb(term_colors["background"])
+    ui_rgb = lambda key: "rgb({}, {}, {})".format(*rgb(ui_colors[key]))
     # $clock/$fg/$muted go over the night background: in light themes, almost white.
     # $fieldfg is the password field text (over $bg): the theme's
-    light = t.get("light")
-    fg = "rgb(245, 245, 247)" if light else c("fg")
-    muted = "rgb(216, 216, 222)" if light else c("muted")
-    clock = fg if light else c("accent")
-    write(f"{CONF}/hypr/hyprlock-colors.conf", f"""# {HEADER.format(name)}
-$bg      = rgba({r}, {g}, {b}, 0.75)
-$clock   = {clock}
-$fg      = {fg}
-$muted   = {muted}
-$fieldfg = {c("fg")}
-$accent  = {c("accent")}
-$accent2 = {c("accent2")}
-$yellow  = {c("yellow")}
-$red     = {c("red")}
+    is_light = theme.get("light")
+    fg_color = "rgb(245, 245, 247)" if is_light else ui_rgb("fg")
+    muted_color = "rgb(216, 216, 222)" if is_light else ui_rgb("muted")
+    clock_color = fg_color if is_light else ui_rgb("accent")
+    write(f"{CONF}/hypr/hyprlock-colors.conf", f"""# {GENERATED_HEADER.format(theme_name)}
+$bg      = rgba({red}, {green}, {blue}, 0.75)
+$clock   = {clock_color}
+$fg      = {fg_color}
+$muted   = {muted_color}
+$fieldfg = {ui_rgb("fg")}
+$accent  = {ui_rgb("accent")}
+$accent2 = {ui_rgb("accent2")}
+$yellow  = {ui_rgb("yellow")}
+$red     = {ui_rgb("red")}
 """)
 
 
-def selection(t):
-    # Background and text of the selected row in btop and fzf. In dark themes, colors[0] and
-    # colors[15]; in light ones those two don't work (ANSI black is dark and
-    # white is light, as in their original palettes): the terminal selection
-    term, c = t["term"], t["term"]["colors"]
-    if t.get("light"):
-        return term["selection_background"], t["ui"]["fg"]
-    return c[0], c[15]
-
-
-def gen_btop(name, t):
-    term, ui = t["term"], t["ui"]
-    c = term["colors"]
-    box = term["selection_background"]
-    sel_bg, sel_fg = selection(t)
-    keys = {
-        "main_bg": term["background"], "main_fg": term["foreground"],
-        "title": c[4], "hi_fg": ui["accent"],
-        "selected_bg": sel_bg, "selected_fg": sel_fg,
-        "inactive_fg": c[8], "graph_text": c[8], "meter_bg": sel_bg,
-        "proc_misc": ui["accent"],
-        "cpu_box": box, "mem_box": box, "net_box": box, "proc_box": box,
-        "div_line": sel_bg,
-        "temp_start": c[6], "temp_mid": c[3], "temp_end": c[1],
-        "cpu_start": ui["muted"], "cpu_mid": ui["accent"], "cpu_end": c[4],
-        "free_start": box, "free_mid": ui["muted"], "free_end": ui["accent"],
-        "cached_start": box, "cached_mid": c[6], "cached_end": c[14],
-        "available_start": box, "available_mid": ui["muted"], "available_end": ui["accent"],
-        "used_start": c[4], "used_mid": c[5], "used_end": c[1],
-        "download_start": box, "download_mid": ui["muted"], "download_end": ui["accent"],
-        "upload_start": box, "upload_mid": c[6], "upload_end": c[14],
-        "process_start": ui["accent"], "process_mid": c[4], "process_end": c[5],
-    }
-    body = "\n".join(f'theme[{k}]="{v}"' for k, v in keys.items())
-    write(f"{CONF}/btop/themes/current.theme", f"# {HEADER.format(name)}\n{body}\n")
-
-
-def gen_fzf(name, t):
-    term, ui = t["term"], t["ui"]
-    c = term["colors"]
-    sel_bg, sel_fg = selection(t)
-    opts = (f"--color=bg:-1,bg+:{sel_bg},fg:{term['foreground']},fg+:{sel_fg},"
-            f"hl:{ui['accent']},hl+:{c[4]},info:{c[8]},prompt:{ui['accent']},"
-            f"pointer:{ui['accent']},marker:{c[5]},spinner:{ui['accent']},"
-            f"header:{c[8]},border:{term['selection_background']},gutter:-1 "
-            f"--pointer=▌ --marker=•")
-    write(f"{THEMES}/current-env.sh", f"# {HEADER.format(name)}\nexport FZF_DEFAULT_OPTS=\"{opts}\"\n")
-
-
-def gen_gtk(name, t):
-    g = t["gtk"]
-    pairs = [
-        ("accent", g["accent"]), ("accent-bg", g["accentBg"]), ("accent-fg", g["accentFg"]),
-        ("window-bg", g["window"]), ("window-fg", g["fg"]),
-        ("view-bg", g["view"]), ("view-fg", g["fg"]),
-        ("headerbar-bg", g["headerbar"]), ("headerbar-fg", g["fg"]),
-        ("sidebar-bg", g["view"]), ("sidebar-fg", g["fg"]),
-        ("card-bg", g["card"]),
-        ("popover-bg", g["headerbar"]), ("popover-fg", g["fg"]),
-        ("dialog-bg", g["headerbar"]), ("dialog-fg", g["fg"]),
-    ]
-    write_gtk_css(f"/* {HEADER.format(name)} */\n", pairs)
-
-
-def write_gtk_css(head, pairs):
-    # GTK 3 and 4 gtk.css with the colors [(name, "#rrggbb")]
-    old = "\n".join(f"@define-color {k.replace('-', '_')}_color {v};" for k, v in pairs)
-    new = "\n".join(f"    --{k}-color: {v};" for k, v in pairs)
-    write(f"{CONF}/gtk-3.0/gtk.css", head + old + "\n")
-    write(f"{CONF}/gtk-4.0/gtk.css", head + ":root {\n" + new + "\n}\n\n"
-          "/* Lo mismo con nombres antiguos, para libadwaita < 1.6 */\n" + old + "\n")
-
-
-def gen_ghostty(name, t):
-    term = t["term"]
-    pal = "\n".join(f"palette = {i}={c}" for i, c in enumerate(term["colors"]))
-    write(f"{CONF}/ghostty/themes/current", f"""# {HEADER.format(name)}
-{pal}
-background = {term["background"]}
-foreground = {term["foreground"]}
-cursor-color = {term["cursor"]}
-cursor-text = {term["background"]}
-selection-background = {term["selection_background"]}
-selection-foreground = {term["selection_foreground"]}
+def write_ghostty(theme_name, theme):
+    term_colors = theme["term"]
+    palette_lines = "\n".join(f"palette = {index}={color}"
+                              for index, color in enumerate(term_colors["colors"]))
+    write(f"{CONF}/ghostty/themes/current", f"""# {GENERATED_HEADER.format(theme_name)}
+{palette_lines}
+background = {term_colors["background"]}
+foreground = {term_colors["foreground"]}
+cursor-color = {term_colors["cursor"]}
+cursor-text = {term_colors["background"]}
+selection-background = {term_colors["selection_background"]}
+selection-foreground = {term_colors["selection_foreground"]}
 """)
+    reload_terminals()
 
 
-def gen_qt(name, t):
-    g, ui, c = t["gtk"], t["ui"], t["term"]["colors"]
-    fg, dim = g["fg"], c[8]
-    # Fusion reliefs: in dark themes they come from the terminal palette; in
-    # light ones (where colors[15] is the dark text) they are computed from the buttons
-    if t.get("light"):
-        light, midlight = "#ffffff", mix(g["card"], "#ffffff", 0.5)
-        dark, mid, bright = mix(g["card"], fg, 0.45), mix(g["card"], fg, 0.3), "#ffffff"
-    else:
-        light, midlight, dark, mid, bright = c[15], c[7], ui["bg"], c[8], c[15]
-
-    # qt6ct: the 22 QPalette roles in their order
-    def roles(text):
-        return ", ".join([text, g["card"], light, midlight, dark, mid, text, bright, text,
-                          g["window"], g["headerbar"], "#000000", g["accentBg"], g["accentFg"],
-                          c[6], ui["accent"], g["card"], g["window"], g["headerbar"], fg, dim,
-                          ui["accent"]])
-    write(f"{CONF}/qt6ct/colors/current.conf",
-          f"; {HEADER.format(name)}\n[ColorScheme]\nactive_colors={roles(fg)}\n"
-          f"disabled_colors={roles(dim)}\ninactive_colors={roles(fg)}\n")
-
-    # KDE scheme (used by Dolphin and other KF6 apps)
-    def kde(*hexes):
-        return ",".join(str(int(x.lstrip("#")[i:i + 2], 16)) for x in hexes for i in (0, 2, 4))
-    fgs = (f"DecorationFocus={kde(ui['accent'])}\nDecorationHover={kde(ui['accent'])}\n"
-           f"ForegroundActive={kde(ui['accent'])}\nForegroundInactive={kde(dim)}\n"
-           f"ForegroundLink={kde(c[6])}\nForegroundNegative={kde(c[1])}\n"
-           f"ForegroundNeutral={kde(c[3])}\nForegroundPositive={kde(c[2])}\n"
-           f"ForegroundVisited={kde(ui['accent'])}\n")
-    def group(header, bg, alt, text=fg):
-        return (f"[{header}]\nBackgroundAlternate={kde(alt)}\nBackgroundNormal={kde(bg)}\n"
-                f"{fgs}ForegroundNormal={kde(text)}\n\n")
-    colors = (
-        group("Colors:Button", g["card"], g["headerbar"])
-        + group("Colors:Complementary", g["window"], g["card"])
-        + group("Colors:Header", g["headerbar"], g["window"])
-        + group("Colors:Header][Inactive", g["window"], g["headerbar"])
-        + group("Colors:Selection", g["accentBg"], g["accentBg"], g["accentFg"])
-        + group("Colors:Tooltip", g["headerbar"], g["window"])
-        + group("Colors:View", g["window"], g["card"])
-        + group("Colors:Window", g["headerbar"], g["card"])
-        + f"[WM]\nactiveBackground={kde(g['headerbar'])}\nactiveBlend={kde(ui['accent'])}\n"
-          f"activeForeground={kde(fg)}\ninactiveBackground={kde(g['window'])}\n"
-          f"inactiveBlend={kde(dim)}\ninactiveForeground={kde(dim)}\n"
-    )
-    write(f"{HOME}/.local/share/color-schemes/Theme.colors",
-          f"# {HEADER.format(name)}\n[General]\nColorScheme=Theme\nName={tr('Current theme')}\n\n{colors}")
-
-    # kdeglobals: the other sections are kept and only the color ones change
-    path = f"{CONF}/kdeglobals"
-    keep, skip = [], False
-    for line in (open(path).read().splitlines() if os.path.exists(path) else []):
-        if line.startswith("["):
-            skip = line.startswith(("[Colors:", "[ColorEffects:", "[WM]"))
-        if not skip:
-            keep.append(line)
-    write(path, "\n".join(keep).rstrip() + "\n\n" + colors)
+def reload_neovim(theme):
+    # Nothing to write: nvim/colors/tema.lua reads theme.json.
+    # Every open Neovim listens on $XDG_RUNTIME_DIR/nvim.<pid>.0
+    if NO_RELOAD:
+        return
+    # background first: otherwise, going from a light theme to a dark one it would stay
+    # on light and rose-pine, gruvbox, everforest... would load their light variant
+    colorscheme = theme.get("nvim", "catppuccin")
+    background = "light" if theme.get("light") else "dark"
+    # Both Neovims (mini.nvim and lazyvim) use the "tema" colorscheme, which defines
+    # MiniThemeReload() and re-reads theme.json on its own; if it's missing (another colorscheme
+    # loaded from outside), background + the "nvim" field are sent
+    reload_expr = (f"exists('*MiniThemeReload') ? MiniThemeReload() : "
+                   f"execute(['set background={background}', 'colorscheme {colorscheme}'])")
+    # All at once (previously one after another, and a hung one delayed the rest)
+    processes = [subprocess.Popen(["nvim", "--server", socket_path, "--remote-expr", reload_expr], **QUIET)
+                 for socket_path in glob.glob(f"{os.environ.get('XDG_RUNTIME_DIR', '/tmp')}/nvim.*.0")]
+    for process in processes:
+        try:
+            process.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            process.kill()  # dead socket of an nvim that didn't close cleanly
 
 
-def gen_fastfetch(name, t):
-    # wasdjy logo: the white W takes the theme's fg, the cyan accents its accent
-    src = f"{CONF}/fastfetch"
-    if os.path.exists(f"{src}/logo.txt"):
-        fg = rgb(t["ui"]["fg"])
-        acc = rgb(t["ui"]["accent"])
-        text = open(f"{src}/logo.txt").read()
-        text = text.replace("38;2;255;255;255m", "38;2;{};{};{}m".format(*fg)) \
-                   .replace("38;2;0;239;239m", "38;2;{};{};{}m".format(*acc))
-        write(f"{src}/themed/logo.txt", text)
-
-
-GENERATORS = [gen_hyprland, gen_hyprlock, gen_gtk, gen_qt, gen_fastfetch,
-              gen_ghostty, gen_btop, gen_fzf]
-
-
-# ── GTK, Qt and KDE: light or dark look and icons ─────────
-
-def set_key(path, key, value):
+def set_ini_value(path, key, value):
     # key=value in a simple .ini (GTK settings.ini), without touching the rest
     if not os.path.exists(path):
         return
@@ -282,140 +164,254 @@ def set_key(path, key, value):
     open(path, "w").write(text)
 
 
-def set_gtk(light, icons):
-    for d in ("gtk-3.0", "gtk-4.0"):
-        ini = f"{CONF}/{d}/settings.ini"
-        set_key(ini, "gtk-icon-theme-name", icons)
-        set_key(ini, "gtk-theme-name", "adw-gtk3" if light else "adw-gtk3-dark")
-        set_key(ini, "gtk-application-prefer-dark-theme", "0" if light else "1")
-    gs = ["gsettings", "set", "org.gnome.desktop.interface"]
-    run_quiet(gs + ["icon-theme", icons])
-    run_quiet(gs + ["gtk-theme", "adw-gtk3" if light else "adw-gtk3-dark"])
-    run_quiet(gs + ["color-scheme", "prefer-light" if light else "prefer-dark"])
+def write_gtk(theme_name, theme, icons):
+    gtk_colors, is_light = theme["gtk"], bool(theme.get("light"))
+
+    # Colors: gtk.css of GTK 3 and 4
+    named_colors = [
+        ("accent", gtk_colors["accent"]),
+        ("accent-bg", gtk_colors["accentBg"]), ("accent-fg", gtk_colors["accentFg"]),
+        ("window-bg", gtk_colors["window"]), ("window-fg", gtk_colors["fg"]),
+        ("view-bg", gtk_colors["view"]), ("view-fg", gtk_colors["fg"]),
+        ("headerbar-bg", gtk_colors["headerbar"]), ("headerbar-fg", gtk_colors["fg"]),
+        ("sidebar-bg", gtk_colors["view"]), ("sidebar-fg", gtk_colors["fg"]),
+        ("card-bg", gtk_colors["card"]),
+        ("popover-bg", gtk_colors["headerbar"]), ("popover-fg", gtk_colors["fg"]),
+        ("dialog-bg", gtk_colors["headerbar"]), ("dialog-fg", gtk_colors["fg"]),
+    ]
+    header_line = f"/* {GENERATED_HEADER.format(theme_name)} */\n"
+    define_lines = "\n".join(f"@define-color {color_name.replace('-', '_')}_color {color};"
+                             for color_name, color in named_colors)
+    variable_lines = "\n".join(f"    --{color_name}-color: {color};"
+                               for color_name, color in named_colors)
+    write(f"{CONF}/gtk-3.0/gtk.css", header_line + define_lines + "\n")
+    write(f"{CONF}/gtk-4.0/gtk.css", header_line + ":root {\n" + variable_lines + "\n}\n\n"
+          "/* Lo mismo con nombres antiguos, para libadwaita < 1.6 */\n" + define_lines + "\n")
+
+    # Light or dark and icons: settings.ini and gsettings (open apps switch instantly)
+    gtk_theme = "adw-gtk3" if is_light else "adw-gtk3-dark"
+    for gtk_dir in ("gtk-3.0", "gtk-4.0"):
+        settings_path = f"{CONF}/{gtk_dir}/settings.ini"
+        set_ini_value(settings_path, "gtk-icon-theme-name", icons)
+        set_ini_value(settings_path, "gtk-theme-name", gtk_theme)
+        set_ini_value(settings_path, "gtk-application-prefer-dark-theme", "0" if is_light else "1")
+    gsettings_set = ["gsettings", "set", "org.gnome.desktop.interface"]
+    run_quiet(gsettings_set + ["icon-theme", icons])
+    run_quiet(gsettings_set + ["gtk-theme", gtk_theme])
+    run_quiet(gsettings_set + ["color-scheme", "prefer-light" if is_light else "prefer-dark"])
 
 
-def set_qt(icons):
-    path = f"{CONF}/qt6ct/qt6ct.conf"
-    cp = configparser.ConfigParser(interpolation=None)
-    cp.optionxform = str  # qt6ct is case-sensitive
-    cp.read(path)
-    if not cp.has_section("Appearance"):
-        cp.add_section("Appearance")
-    a = cp["Appearance"]
+def write_qt_kde(theme_name, theme, icons):
+    gtk_colors, ui_colors, ansi_colors = theme["gtk"], theme["ui"], theme["term"]["colors"]
+    fg_color, dim_color = gtk_colors["fg"], ansi_colors[8]
+    # Fusion reliefs: in dark themes they come from the terminal palette; in
+    # light ones (where colors[15] is the dark text) they are computed from the buttons
+    if theme.get("light"):
+        light_shade, midlight_shade = "#ffffff", mix(gtk_colors["card"], "#ffffff", 0.5)
+        dark_shade, mid_shade = mix(gtk_colors["card"], fg_color, 0.45), mix(gtk_colors["card"], fg_color, 0.3)
+        bright_shade = "#ffffff"
+    else:
+        light_shade, midlight_shade = ansi_colors[15], ansi_colors[7]
+        dark_shade, mid_shade, bright_shade = ui_colors["bg"], ansi_colors[8], ansi_colors[15]
+
+    # qt6ct colors: the 22 QPalette roles in their order
+    def palette_roles(text_color):
+        return ", ".join([
+            text_color, gtk_colors["card"], light_shade, midlight_shade, dark_shade, mid_shade,
+            text_color, bright_shade, text_color, gtk_colors["window"], gtk_colors["headerbar"],
+            "#000000", gtk_colors["accentBg"], gtk_colors["accentFg"], ansi_colors[6],
+            ui_colors["accent"], gtk_colors["card"], gtk_colors["window"], gtk_colors["headerbar"],
+            fg_color, dim_color, ui_colors["accent"]])
+    write(f"{CONF}/qt6ct/colors/current.conf",
+          f"; {GENERATED_HEADER.format(theme_name)}\n[ColorScheme]\nactive_colors={palette_roles(fg_color)}\n"
+          f"disabled_colors={palette_roles(dim_color)}\ninactive_colors={palette_roles(fg_color)}\n")
+
+    # qt6ct.conf: palette, style and icons
+    qt6ct_path = f"{CONF}/qt6ct/qt6ct.conf"
+    qt6ct_conf = configparser.ConfigParser(interpolation=None)
+    qt6ct_conf.optionxform = str  # qt6ct is case-sensitive
+    qt6ct_conf.read(qt6ct_path)
+    if not qt6ct_conf.has_section("Appearance"):
+        qt6ct_conf.add_section("Appearance")
+    appearance = qt6ct_conf["Appearance"]
     # $HOME is expanded by qt6ct (like in the repo's qt6ct.conf): neither is
     # /home/$USER assumed nor is the user written in a file that goes in the repo
-    a["color_scheme_path"] = "$HOME/.config/qt6ct/colors/current.conf"
-    a["custom_palette"] = "true"
-    a["icon_theme"] = icons
-    a["style"] = "Fusion"
-    cp.remove_section("Fonts")
+    appearance["color_scheme_path"] = "$HOME/.config/qt6ct/colors/current.conf"
+    appearance["custom_palette"] = "true"
+    appearance["icon_theme"] = icons
+    appearance["style"] = "Fusion"
+    qt6ct_conf.remove_section("Fonts")
     # Replacing it in one go, qt6ct reloads the open Qt apps (see the header)
-    text = io.StringIO()
-    cp.write(text, space_around_delimiters=False)
-    write_atomic(path, text.getvalue())
+    buffer = io.StringIO()
+    qt6ct_conf.write(buffer, space_around_delimiters=False)
+    write_atomic(qt6ct_path, buffer.getvalue())
 
+    # KDE scheme (used by Dolphin and other KF6 apps)
+    def to_kde_rgb(*hex_colors):
+        return ",".join(str(int(hex_color.lstrip("#")[i:i + 2], 16))
+                        for hex_color in hex_colors for i in (0, 2, 4))
+    foreground_lines = (f"DecorationFocus={to_kde_rgb(ui_colors['accent'])}\nDecorationHover={to_kde_rgb(ui_colors['accent'])}\n"
+                        f"ForegroundActive={to_kde_rgb(ui_colors['accent'])}\nForegroundInactive={to_kde_rgb(dim_color)}\n"
+                        f"ForegroundLink={to_kde_rgb(ansi_colors[6])}\nForegroundNegative={to_kde_rgb(ansi_colors[1])}\n"
+                        f"ForegroundNeutral={to_kde_rgb(ansi_colors[3])}\nForegroundPositive={to_kde_rgb(ansi_colors[2])}\n"
+                        f"ForegroundVisited={to_kde_rgb(ui_colors['accent'])}\n")
+    def color_group(header, background, alternate, text_color=fg_color):
+        return (f"[{header}]\nBackgroundAlternate={to_kde_rgb(alternate)}\nBackgroundNormal={to_kde_rgb(background)}\n"
+                f"{foreground_lines}ForegroundNormal={to_kde_rgb(text_color)}\n\n")
+    kde_colors = (
+        color_group("Colors:Button", gtk_colors["card"], gtk_colors["headerbar"])
+        + color_group("Colors:Complementary", gtk_colors["window"], gtk_colors["card"])
+        + color_group("Colors:Header", gtk_colors["headerbar"], gtk_colors["window"])
+        + color_group("Colors:Header][Inactive", gtk_colors["window"], gtk_colors["headerbar"])
+        + color_group("Colors:Selection", gtk_colors["accentBg"], gtk_colors["accentBg"], gtk_colors["accentFg"])
+        + color_group("Colors:Tooltip", gtk_colors["headerbar"], gtk_colors["window"])
+        + color_group("Colors:View", gtk_colors["window"], gtk_colors["card"])
+        + color_group("Colors:Window", gtk_colors["headerbar"], gtk_colors["card"])
+        + f"[WM]\nactiveBackground={to_kde_rgb(gtk_colors['headerbar'])}\nactiveBlend={to_kde_rgb(ui_colors['accent'])}\n"
+          f"activeForeground={to_kde_rgb(fg_color)}\ninactiveBackground={to_kde_rgb(gtk_colors['window'])}\n"
+          f"inactiveBlend={to_kde_rgb(dim_color)}\ninactiveForeground={to_kde_rgb(dim_color)}\n"
+    )
+    write(f"{HOME}/.local/share/color-schemes/Theme.colors",
+          f"# {GENERATED_HEADER.format(theme_name)}\n[General]\nColorScheme=Theme\nName={tr('Current theme')}\n\n{kde_colors}")
 
-def set_kde(icons):
-    # kdeglobals [Icons] Theme= (wasdjy-theme keeps that section)
-    path = f"{CONF}/kdeglobals"
-    lines = open(path).read().splitlines() if os.path.exists(path) else []
-    out, sec, done = [], None, False
-    for line in lines:
+    # kdeglobals: the color sections are replaced and [Icons] Theme= is set; the rest is kept
+    kdeglobals_path = f"{CONF}/kdeglobals"
+    kept_lines, in_color_section = [], False
+    for line in (open(kdeglobals_path).read().splitlines() if os.path.exists(kdeglobals_path) else []):
         if line.startswith("["):
-            if sec == "[Icons]" and not done:
-                out.append(f"Theme={icons}")
-                done = True
-            sec = line.strip()
-        elif sec == "[Icons]" and line.startswith("Theme="):
-            line, done = f"Theme={icons}", True
-        out.append(line)
-    if not done:
-        if sec != "[Icons]":
-            out += ["", "[Icons]"]
-        out.append(f"Theme={icons}")
-    open(path, "w").write("\n".join(out).rstrip() + "\n")
+            in_color_section = line.startswith(("[Colors:", "[ColorEffects:", "[WM]"))
+        if not in_color_section:
+            kept_lines.append(line)
+    output_lines, section, icons_set = [], None, False
+    for line in ("\n".join(kept_lines).rstrip() + "\n\n" + kde_colors).splitlines():
+        if line.startswith("["):
+            if section == "[Icons]" and not icons_set:
+                output_lines.append(f"Theme={icons}")
+                icons_set = True
+            section = line.strip()
+        elif section == "[Icons]" and line.startswith("Theme="):
+            line, icons_set = f"Theme={icons}", True
+        output_lines.append(line)
+    if not icons_set:
+        if section != "[Icons]":
+            output_lines += ["", "[Icons]"]
+        output_lines.append(f"Theme={icons}")
+    write(kdeglobals_path, "\n".join(output_lines).rstrip() + "\n")
 
 
-def sync_look(t):
-    # The theme decides light or dark and the icons; the folder color follows the theme
-    light = bool(t.get("light"))
-    icons = icon_theme("Papirus-Light" if light else "Papirus-Dark")
-    set_gtk(light, icons)
-    set_qt(icons)
-    set_kde(icons)
+def selected_row_colors(theme):
+    # Background and text of the selected row in btop and fzf. In dark themes, colors[0] and
+    # colors[15]; in light ones those two don't work (ANSI black is dark and
+    # white is light, as in their original palettes): the terminal selection
+    term_colors, ansi_colors = theme["term"], theme["term"]["colors"]
+    if theme.get("light"):
+        return term_colors["selection_background"], theme["ui"]["fg"]
+    return ansi_colors[0], ansi_colors[15]
 
 
-def lock():
-    # One after another: two at once would write the same files
-    f = open(f"{os.environ.get('XDG_RUNTIME_DIR', '/tmp')}/wasdjy-theme.lock", "w")
-    fcntl.flock(f, fcntl.LOCK_EX)
-    return f
+def write_btop(theme_name, theme):
+    term_colors, ui_colors = theme["term"], theme["ui"]
+    ansi_colors = term_colors["colors"]
+    border_color = term_colors["selection_background"]
+    selected_bg, selected_fg = selected_row_colors(theme)
+    btop_colors = {
+        "main_bg": term_colors["background"], "main_fg": term_colors["foreground"],
+        "title": ansi_colors[4], "hi_fg": ui_colors["accent"],
+        "selected_bg": selected_bg, "selected_fg": selected_fg,
+        "inactive_fg": ansi_colors[8], "graph_text": ansi_colors[8], "meter_bg": selected_bg,
+        "proc_misc": ui_colors["accent"],
+        "cpu_box": border_color, "mem_box": border_color, "net_box": border_color, "proc_box": border_color,
+        "div_line": selected_bg,
+        "temp_start": ansi_colors[6], "temp_mid": ansi_colors[3], "temp_end": ansi_colors[1],
+        "cpu_start": ui_colors["muted"], "cpu_mid": ui_colors["accent"], "cpu_end": ansi_colors[4],
+        "free_start": border_color, "free_mid": ui_colors["muted"], "free_end": ui_colors["accent"],
+        "cached_start": border_color, "cached_mid": ansi_colors[6], "cached_end": ansi_colors[14],
+        "available_start": border_color, "available_mid": ui_colors["muted"], "available_end": ui_colors["accent"],
+        "used_start": ansi_colors[4], "used_mid": ansi_colors[5], "used_end": ansi_colors[1],
+        "download_start": border_color, "download_mid": ui_colors["muted"], "download_end": ui_colors["accent"],
+        "upload_start": border_color, "upload_mid": ansi_colors[6], "upload_end": ansi_colors[14],
+        "process_start": ui_colors["accent"], "process_mid": ansi_colors[4], "process_end": ansi_colors[5],
+    }
+    theme_lines = "\n".join(f'theme[{key}]="{color}"' for key, color in btop_colors.items())
+    write(f"{CONF}/btop/themes/current.theme", f"# {GENERATED_HEADER.format(theme_name)}\n{theme_lines}\n")
 
 
-# ── Notify the programs that are already open ─────────────
+def write_fzf(theme_name, theme):
+    term_colors, ui_colors = theme["term"], theme["ui"]
+    ansi_colors = term_colors["colors"]
+    selected_bg, selected_fg = selected_row_colors(theme)
+    options = (f"--color=bg:-1,bg+:{selected_bg},fg:{term_colors['foreground']},fg+:{selected_fg},"
+               f"hl:{ui_colors['accent']},hl+:{ansi_colors[4]},info:{ansi_colors[8]},prompt:{ui_colors['accent']},"
+               f"pointer:{ui_colors['accent']},marker:{ansi_colors[5]},spinner:{ui_colors['accent']},"
+               f"header:{ansi_colors[8]},border:{term_colors['selection_background']},gutter:-1 "
+               f"--pointer=▌ --marker=•")
+    write(f"{THEMES}/current-env.sh", f"# {GENERATED_HEADER.format(theme_name)}\nexport FZF_DEFAULT_OPTS=\"{options}\"\n")
 
-def reload_all():
+
+def write_fastfetch(theme_name, theme):
+    # wasdjy logo: the white W takes the theme's fg, the cyan accents its accent
+    fastfetch_dir = f"{CONF}/fastfetch"
+    if os.path.exists(f"{fastfetch_dir}/logo.txt"):
+        fg_rgb = rgb(theme["ui"]["fg"])
+        accent_rgb = rgb(theme["ui"]["accent"])
+        logo = open(f"{fastfetch_dir}/logo.txt").read()
+        logo = logo.replace("38;2;255;255;255m", "38;2;{};{};{}m".format(*fg_rgb)) \
+                   .replace("38;2;0;239;239m", "38;2;{};{};{}m".format(*accent_rgb))
+        write(f"{fastfetch_dir}/themed/logo.txt", logo)
+
+
+def reload_desktop():
+    # Quickshell and Hyprland, once everything is written
     qs_theme_reload()
     run_quiet(["hyprctl", "reload"])
 
 
-def reload_nvim(t):
-    # Every open Neovim listens on $XDG_RUNTIME_DIR/nvim.<pid>.0
-    if NO_RELOAD:
-        return
-    # background first: otherwise, going from a light theme to a dark one it would stay
-    # on light and rose-pine, gruvbox, everforest... would load their light variant
-    cs = t.get("nvim", "catppuccin")
-    bg = "light" if t.get("light") else "dark"
-    # Both Neovims (mini.nvim and lazyvim) use the "tema" colorscheme, which defines
-    # MiniThemeReload() and re-reads theme.json on its own; if it's missing (another colorscheme
-    # loaded from outside), background + the "nvim" field are sent
-    expr = (f"exists('*MiniThemeReload') ? MiniThemeReload() : "
-            f"execute(['set background={bg}', 'colorscheme {cs}'])")
-    # All at once (previously one after another, and a hung one delayed the rest)
-    procs = [subprocess.Popen(["nvim", "--server", sock, "--remote-expr", expr], **QUIET)
-             for sock in glob.glob(f"{os.environ.get('XDG_RUNTIME_DIR', '/tmp')}/nvim.*.0")]
-    for p in procs:
-        try:
-            p.wait(timeout=2)
-        except subprocess.TimeoutExpired:
-            p.kill()  # dead socket of an nvim that didn't close cleanly
+# ── Commands ───────────────────────────────────────────────
+
+def acquire_lock():
+    # One after another: two at once would write the same files
+    lock_file = open(f"{os.environ.get('XDG_RUNTIME_DIR', '/tmp')}/wasdjy-theme.lock", "w")
+    fcntl.flock(lock_file, fcntl.LOCK_EX)
+    return lock_file
 
 
-def apply(name):
-    t = load_theme(name)
-    tmp = CURRENT + ".tmp"
-    if os.path.lexists(tmp):
-        os.remove(tmp)
-    os.symlink(name, tmp)
-    os.replace(tmp, CURRENT)
-    for gen in GENERATORS:
-        gen(name, t)
-    reload_terminals()
-    reload_nvim(t)
-    sync_look(t)
-    reload_all()
-    notify(tr("Theme"), tr("Color theme"), t.get("name", name))
+def apply_theme(theme_name):
+    theme = load_theme(theme_name)
+    set_current_theme(theme_name)
+    icons = "Papirus-Light" if theme.get("light") else "Papirus-Dark"
+    write_hyprland(theme_name, theme)
+    write_hyprlock(theme_name, theme)
+    write_ghostty(theme_name, theme)
+    reload_neovim(theme)
+    write_gtk(theme_name, theme, icons)
+    write_qt_kde(theme_name, theme, icons)
+    write_btop(theme_name, theme)
+    write_fzf(theme_name, theme)
+    write_fastfetch(theme_name, theme)
+    reload_desktop()
+    notify(tr("Theme"), tr("Color theme"), theme.get("name", theme_name))
 
 
-def print_list():
+def print_theme_menu():
     # --list: the Quickshell theme menu (Super+T). Each row has its palette
     # (terminal background and text, accent and 6 ANSI colors), whether it is light and its
     # background image (the chosen one or the first in its backgrounds/ folder, "" if none); the
     # theme.json files that can't be read are skipped
-    cur = current_theme()
-    bgs = load_script("wasdjy-background")
-    chosen = bgs.load()
-    for d in list_themes():
+    current = current_theme()
+    background_script = load_script("wasdjy-background")
+    chosen_backgrounds = background_script.load()
+    for theme_dir in list_themes():
         try:
-            j = load_theme(d)
-            files = {n: p for n, p in bgs.backgrounds(d).items() if n != "pepes"}  # the theme's own folder only
-            image = files.get(chosen.get(d)) or next(iter(files.values()), "")
-            term, c = j["term"], j["term"]["colors"]
-            print(json.dumps({"dir": d, "name": j.get("name", d), "cur": d == cur,
-                              "light": bool(j.get("light")),
-                              "bg": term["background"], "fg": term["foreground"], "image": image,
-                              "colors": [j["ui"]["accent"]] + c[1:7]}))
+            theme = load_theme(theme_dir)
+            own_backgrounds = {image_name: image_path  # the theme's own folder only
+                               for image_name, image_path in background_script.backgrounds(theme_dir).items()
+                               if image_name != "pepes"}
+            image = own_backgrounds.get(chosen_backgrounds.get(theme_dir)) or next(iter(own_backgrounds.values()), "")
+            term_colors, ansi_colors = theme["term"], theme["term"]["colors"]
+            print(json.dumps({"dir": theme_dir, "name": theme.get("name", theme_dir), "cur": theme_dir == current,
+                              "light": bool(theme.get("light")),
+                              "bg": term_colors["background"], "fg": term_colors["foreground"], "image": image,
+                              "colors": [theme["ui"]["accent"]] + ansi_colors[1:7]}))
         except (OSError, ValueError, KeyError, IndexError):
             pass
 
@@ -423,18 +419,18 @@ def print_list():
 def main():
     args = sys.argv[1:]
     if not args:
-        cur = current_theme()
-        for d in list_themes():
-            print(("* " if d == cur else "  ") + d)
+        current = current_theme()
+        for theme_dir in list_themes():
+            print(("* " if theme_dir == current else "  ") + theme_dir)
         return
     if args[0] == "--list":
-        print_list()
+        print_theme_menu()
         return
-    name = current_theme() if args[0] == "--reapply" else args[0]
-    if name not in list_themes():
-        sys.exit(tr("There is no theme “%1”. Themes: %2", name, ", ".join(list_themes())))
-    _lock = lock()
-    apply(name)
+    theme_name = current_theme() if args[0] == "--reapply" else args[0]
+    if theme_name not in list_themes():
+        sys.exit(tr("There is no theme “%1”. Themes: %2", theme_name, ", ".join(list_themes())))
+    _lock = acquire_lock()
+    apply_theme(theme_name)
 
 
 if __name__ == "__main__":

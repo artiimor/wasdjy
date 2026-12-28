@@ -53,8 +53,7 @@ def calls(home):
 
 def run(home, script, *args, check=True, reload=False):
     env = {**os.environ, "HOME": str(home), "PATH": f"{home}/stubs:{os.environ['PATH']}",
-           "XDG_RUNTIME_DIR": str(home / "run"), "LC_ALL": "C",
-           "WASDJY_ICONS_DIR": str(home / "icons")}  # none: plain Papirus names
+           "XDG_RUNTIME_DIR": str(home / "run"), "LC_ALL": "C"}
     env.pop("THEMES_NO_RELOAD", None)
     if not reload:
         env["THEMES_NO_RELOAD"] = "1"

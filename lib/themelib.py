@@ -26,7 +26,7 @@ QUIET = dict(stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 # THEMES_NO_RELOAD=1: files are written but nothing outside is notified
 # (Quickshell, Hyprland, terminals, Neovim, gsettings, notifications). For the
 # tests: with a temporary HOME the user's files aren't touched, but gsettings would write
-# to their real dconf. Everything goes through run_quiet(), except wasdjy-theme's reload_nvim(),
+# to their real dconf. Everything goes through run_quiet(), except wasdjy-theme's reload_neovim(),
 # which checks it itself
 NO_RELOAD = bool(os.environ.get("THEMES_NO_RELOAD"))
 
@@ -97,14 +97,6 @@ def mix(a, b, k):
 
 
 # ── Archivos ─────────────────────────────────────────────────
-
-def read_state(path):
-    # Contents of a state file (~/.local/state/...), or None if it doesn't exist
-    try:
-        return open(path).read().strip()
-    except OSError:
-        return None
-
 
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
