@@ -83,5 +83,13 @@
       "special2": "#f5c2e7",
       "special3": "#89dceb"
     }
+  },
+  "visuals": {
+    "quickshell": {
+      "borderRadius": 0
+    },
+    "hyprland": {
+      "radius": 0
+    }
   }
 }

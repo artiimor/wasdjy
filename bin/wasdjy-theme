@@ -13,6 +13,8 @@
 #
 #   Quickshell   reads it directly from themes/current/theme.json   (instantly)
 #   Hyprland     hypr/config/theme.lua                               (instantly)
+#   Corners      "visuals" in theme.json: themes/current/quickshell_config.json and (instantly)
+#                THEME_ROUNDING in theme.lua
 #   hyprlock     hypr/hyprlock-colors.conf                           (next lock)
 #   Ghostty      ghostty/themes/current (config: theme = current)    (instantly)
 #   btop         btop/themes/current.theme                           (when opened)
@@ -75,6 +77,7 @@ def set_current_theme(theme_name):
 def write_hyprland(theme_name, theme):
     ui_colors, hypr_colors = theme["ui"], theme["hypr"]
     border = ", ".join(f'"{to_hypr_color(color)}"' for color in hypr_colors["border"])
+    rounding = int(theme.get("visuals", {}).get("hyprland", {}).get("radius", 0))
     write(f"{CONF}/hypr/config/theme.lua", f"""-- {GENERATED_HEADER.format(theme_name)}
 -- Used by decorations.lua, misc.lua and layouts.lua
 
@@ -85,6 +88,7 @@ THEME_ACCENT   = "{to_hypr_color(ui_colors["accent"])}"
 THEME_BG       = "{to_hypr_color(ui_colors["bg"])}"
 THEME_FG       = "{to_hypr_color(ui_colors["fg"])}"
 TITLE_BAR      = "{to_hypr_color(ui_colors["fg"])}"
+THEME_ROUNDING = {rounding}
 """)
 
 
@@ -360,6 +364,12 @@ def write_fastfetch(theme_name, theme):
         write(f"{fastfetch_dir}/themed/logo.txt", logo)
 
 
+def write_quickshell_config(theme):
+    # Read by the bar (services/ConfigFile.qml). Without "visuals", square corners
+    radius = theme.get("visuals", {}).get("quickshell", {}).get("borderRadius", 0)
+    write(f"{CURRENT}/quickshell_config.json", json.dumps({"borderRadius": radius}) + "\n")
+
+
 def reload_desktop():
     # Quickshell and Hyprland, once everything is written
     qs_theme_reload()
@@ -388,6 +398,8 @@ def apply_theme(theme_name):
     write_btop(theme_name, theme)
     write_fzf(theme_name, theme)
     write_fastfetch(theme_name, theme)
+
+    write_quickshell_config(theme)  # before the bar is told to reload
     reload_desktop()
     notify(tr("Theme"), tr("Color theme"), theme.get("name", theme_name))
 

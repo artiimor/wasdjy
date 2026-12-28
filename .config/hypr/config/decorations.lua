@@ -33,7 +33,7 @@ hl.config({
   },
   decoration = {
     dim_special = 0.3,
-    rounding = 4,
+    rounding = THEME_ROUNDING or 0,
     rounding_power = 2,
     active_opacity = 1,
     -- Opaque windows; the inactive one is dimmed instead

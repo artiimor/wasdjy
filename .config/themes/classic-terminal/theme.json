@@ -89,5 +89,13 @@
       "nontext": "#3326cc",
       "linenr": "#5f5f5f"
     }
+  },
+  "visuals": {
+    "quickshell": {
+      "borderRadius": 8
+    },
+    "hyprland": {
+      "radius": 8
+    }
   }
 }
