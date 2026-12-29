@@ -19,7 +19,7 @@
 #   2. Extra apps (Firefox, Brave, Spotify, Proton...)
 #   3. Files: ~/.local/share/wasdjy, pending migrations (bin/wasdjy-migrate), .config, .bashrc, webapps -> ~ (whatever gets replaced goes to ~/.local/state/wasdjy/backup/<date>) and bash as shell
 #   4. Color theme (wasdjy-theme), with its light or dark GTK/Qt look
-#   5. Removes GTK/Brave's own window buttons (the title bars are hyprbars, built here with hyprpm)
+#   5. Title bars (hyprbars, built here with hyprpm) and the window buttons of GTK apps and Brave
 #   6. System (sudo): wasdjy name (os-release), greetd + ReGreet, Plymouth "sobrio", keyd (ThinkPad), automatic
 #      time zone, more password attempts before lockout (faillock), power profile
 #      based on the power source (udev), services
@@ -241,32 +241,9 @@ step "5. Title bars (hyprbars)"
 if ask "Build the title bar plugin (hyprbars) with hyprpm?"; then
 	hyprbars_setup || warn "no title bars: run wasdjy-update from inside Hyprland (after upgrading it, log in again first)"
 fi
-# The close and maximize buttons come from hyprbars (macOS style):
-# the ones drawn by the apps themselves are removed so they don't show twice
-if ask "Remove the window buttons drawn by GTK and Brave (keeping only the hyprbars ones)?"; then
-	# GTK 4 / libadwaita reads it from here; GTK 3 from gtk-3.0/settings.ini (step 3)
-	gsettings set org.gnome.desktop.wm.preferences button-layout 'appmenu:' 2>/dev/null || true
-	# Brave: "Use system title bar and borders" (brave://settings/appearance).
-	# With Brave open the change is lost when it closes, so it's only touched when closed
-	prefs="$HOME/.config/BraveSoftware/Brave-Browser/Default/Preferences"
-	if pgrep -x brave >/dev/null; then
-		warn "Brave is open: close it and repeat this step, or enable it in brave://settings/appearance"
-	elif [[ -f "$prefs" ]]; then
-		python3 - "$prefs" <<-'EOF'
-			import json, sys
-			p = sys.argv[1]
-			import os
-			with open(p) as f:
-				d = json.load(f)
-			d.setdefault("browser", {})["custom_chrome_frame"] = False
-			with open(p + ".tmp", "w") as f:
-				json.dump(d, f, separators=(",", ":"))
-			os.replace(p + ".tmp", p)
-		EOF
-		info "Brave will use the system title bar"
-	else
-		info "Brave has no profile yet: open it once and repeat this step"
-	fi
+# Apps with a header of their own (GTK, Brave) draw the buttons themselves, without a hyprbars bar
+if ask "Show the window buttons of GTK apps and Brave, in their own header?"; then
+	window_buttons_setup
 fi
 
 # ---------------------------------------------------------------- 6. system

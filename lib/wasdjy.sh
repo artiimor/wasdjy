@@ -138,3 +138,31 @@ hyprbars_setup() {
 	hyprpm enable hyprbars || true
 	hyprbars_ready
 }
+
+# Maximize and close in the header of GTK apps and Brave. GTK 4 reads the layout from here,
+# GTK 3 from gtk-3.0/settings.ini
+#
+#   GTK: button layout = maximize, close
+#   IF Brave is open          -> only warn (it would overwrite the change on exit)
+#   ELSE IF it has a profile  -> own title bar + GTK theme
+window_buttons_setup() {
+	gsettings set org.gnome.desktop.wm.preferences button-layout 'appmenu:maximize,close' 2>/dev/null || true
+	# Brave: its own title bar with the GTK theme. With Brave open the change is lost when it closes
+	local prefs="$HOME/.config/BraveSoftware/Brave-Browser/Default/Preferences"
+	if pgrep -x brave >/dev/null; then
+		warn "Brave is open: in brave://settings/appearance turn off the system title bar and use the GTK theme"
+	elif [[ -f "$prefs" ]]; then
+		python3 - "$prefs" <<-'EOF'
+			import json, os, sys
+			p = sys.argv[1]
+			with open(p) as f:
+				d = json.load(f)
+			d.setdefault("browser", {})["custom_chrome_frame"] = True
+			d.setdefault("extensions", {}).setdefault("theme", {})["system_theme"] = 1
+			with open(p + ".tmp", "w") as f:
+				json.dump(d, f, separators=(",", ":"))
+			os.replace(p + ".tmp", p)
+		EOF
+		info "Brave will draw its own title bar with the GTK theme"
+	fi
+}

@@ -20,6 +20,7 @@
 #   btop         btop/themes/current.theme                           (when opened)
 #   fzf          themes/current-env.sh, sourced from ~/.bashrc       (new terminals)
 #   GTK          gtk-3.0/gtk.css and gtk-4.0/gtk.css                 (when the app opens)
+#   Browsers     LibreWolf and Firefox: userChrome.css and user.js    (when the browser opens)
 #   Qt / KDE     qt6ct/colors/current.conf, "Theme" KDE scheme and  (when the app opens)
 #                its colors in kdeglobals (Dolphin)
 #   fastfetch    fastfetch/themed/logo.txt, the logo with fg/accent      (new terminals)
@@ -46,12 +47,17 @@ import re
 import os
 import subprocess
 import sys
+from string import Template
 
 sys.dont_write_bytecode = True  # no __pycache__ in lib/
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), "lib"))
 from themelib import (CONF, CURRENT, HOME, NO_RELOAD, QUIET, THEMES, current_theme,
                       list_themes, load_script, load_theme, mix, notify, qs_theme_reload,
                       reload_terminals, rgb, run_quiet, tr, write, write_atomic)
+
+BROWSER_ROOTS = (f"{CONF}/librewolf/librewolf", f"{CONF}/mozilla/firefox",
+                 f"{HOME}/.librewolf", f"{HOME}/.mozilla/firefox")
+BROWSER_PREFS = {"toolkit.legacyUserProfileCustomizations.stylesheets": "true", "browser.tabs.inTitlebar": "1"}
 
 GENERATED_HEADER = "Generado por wasdjy-theme a partir de themes/{}/theme.json: no editar"
 
@@ -60,6 +66,57 @@ def to_hypr_color(hex_color):
     # "#rrggbb" or "#rrggbbaa" → "rgba(rrggbbaa)"
     digits = hex_color.lstrip("#")
     return f"rgba({digits if len(digits) == 8 else digits + 'ff'})"
+
+
+# ── Window buttons and headers of the apps that draw their own ─
+# CSS templates ($bg = window color, $view = file list color): same look as the hyprbars bar
+
+GTK3_HEADER_CSS = Template("""\
+headerbar, headerbar:backdrop { background: $bg; box-shadow: none; border-color: transparent; }
+headerbar button.titlebutton { background: none; border: none; box-shadow: none; color: $accent; }
+headerbar button.titlebutton:hover { background: alpha($fg, 0.1); }
+""")
+
+GTK4_HEADER_CSS = Template("""\
+:root { --headerbar-backdrop-color: $bg; --headerbar-shade-color: transparent; }
+headerbar { background: $bg; box-shadow: none; border: none; }
+windowcontrols > button > image { background: none; box-shadow: none; color: $accent; }
+windowcontrols > button:hover > image { background: alpha($fg, 0.1); }
+/* Nautilus: the header over the file list takes the list color */
+window.nautilus-window .content-pane headerbar { background: $view; }
+""")
+
+BROWSER_CSS = Template(r"""
+:root, #navigator-toolbox {
+  --toolbox-bgcolor: $bg !important;
+  --toolbox-bgcolor-inactive: $bg !important;
+  --toolbar-bgcolor: $bg !important;
+  --toolbox-textcolor: $fg !important;
+  --toolbar-color: $fg !important;
+}
+#navigator-toolbox, #TabsToolbar, #nav-bar, #PersonalToolbar {
+  background: $bg !important; color: $fg !important; border: none !important;
+}
+#TabsToolbar .titlebar-buttonbox-container {
+  display: flex !important; visibility: visible !important; order: 100 !important; align-items: center !important;
+}
+#TabsToolbar .titlebar-buttonbox { display: flex !important; align-items: center !important; gap: 8px !important; padding-inline: 8px !important; }
+#TabsToolbar .titlebar-button {
+  appearance: none !important; display: flex !important; align-items: center !important; justify-content: center !important;
+  width: 22px !important; height: 22px !important; min-width: 0 !important; margin: 0 !important; padding: 0 !important;
+  border-radius: 50% !important; background: transparent !important; color: $accent !important;
+}
+#TabsToolbar .titlebar-button:hover { background: color-mix(in srgb, $fg 12%, transparent) !important; }
+#TabsToolbar .titlebar-button > * { display: none !important; }
+#TabsToolbar .titlebar-button::after { font: 13px "GeistMono Nerd Font"; }
+#TabsToolbar :is(.titlebar-max, .titlebar-restore) { order: 1 !important; }
+#TabsToolbar :is(.titlebar-max, .titlebar-restore)::after { content: "\eab9"; }
+#TabsToolbar .titlebar-close { order: 2 !important; }
+#TabsToolbar .titlebar-close::after { content: "\eab8"; }
+#TabsToolbar .titlebar-min { display: none !important; }
+:root:not([sizemode="maximized"]) #TabsToolbar .titlebar-restore,
+:root[sizemode="maximized"] #TabsToolbar .titlebar-max { display: none !important; }
+""")
 
 
 # ── One function per program ───────────────────────────────
@@ -89,6 +146,10 @@ THEME_BG       = "{to_hypr_color(ui_colors["bg"])}"
 THEME_FG       = "{to_hypr_color(ui_colors["fg"])}"
 TITLE_BAR      = "{to_hypr_color(ui_colors["fg"])}"
 THEME_ROUNDING = {rounding}
+-- Background of each kind of app, for the title bars (hyprbars.lua)
+THEME_TERM_BG   = "{to_hypr_color(theme["term"]["background"])}"
+THEME_WINDOW_BG = "{to_hypr_color(theme["gtk"]["window"])}"
+THEME_HEADER_BG = "{to_hypr_color(theme["gtk"]["headerbar"])}"
 """)
 
 
@@ -168,6 +229,13 @@ def set_ini_value(path, key, value):
     open(path, "w").write(text)
 
 
+def header_colors(theme):
+    # The values the CSS templates above take
+    gtk_colors = theme["gtk"]
+    return {"bg": gtk_colors["window"], "fg": gtk_colors["fg"], "view": gtk_colors["view"],
+            "accent": theme["ui"]["accent"]}
+
+
 def write_gtk(theme_name, theme, icons):
     gtk_colors, is_light = theme["gtk"], bool(theme.get("light"))
 
@@ -177,7 +245,8 @@ def write_gtk(theme_name, theme, icons):
         ("accent-bg", gtk_colors["accentBg"]), ("accent-fg", gtk_colors["accentFg"]),
         ("window-bg", gtk_colors["window"]), ("window-fg", gtk_colors["fg"]),
         ("view-bg", gtk_colors["view"]), ("view-fg", gtk_colors["fg"]),
-        ("headerbar-bg", gtk_colors["headerbar"]), ("headerbar-fg", gtk_colors["fg"]),
+        # The header takes the window color: no visible title bar
+        ("headerbar-bg", gtk_colors["window"]), ("headerbar-fg", gtk_colors["fg"]),
         ("sidebar-bg", gtk_colors["view"]), ("sidebar-fg", gtk_colors["fg"]),
         ("card-bg", gtk_colors["card"]),
         ("popover-bg", gtk_colors["headerbar"]), ("popover-fg", gtk_colors["fg"]),
@@ -188,9 +257,14 @@ def write_gtk(theme_name, theme, icons):
                              for color_name, color in named_colors)
     variable_lines = "\n".join(f"    --{color_name}-color: {color};"
                                for color_name, color in named_colors)
-    write(f"{CONF}/gtk-3.0/gtk.css", header_line + define_lines + "\n")
+    # GTK apps, in short:
+    #   header = window color, no border or shadow  (Nautilus: color of its file list)
+    #   buttons = no background, accent color, soft highlight on hover
+    colors = header_colors(theme)
+    write(f"{CONF}/gtk-3.0/gtk.css", header_line + define_lines + "\n\n" + GTK3_HEADER_CSS.substitute(colors))
     write(f"{CONF}/gtk-4.0/gtk.css", header_line + ":root {\n" + variable_lines + "\n}\n\n"
-          "/* Lo mismo con nombres antiguos, para libadwaita < 1.6 */\n" + define_lines + "\n")
+          "/* Lo mismo con nombres antiguos, para libadwaita < 1.6 */\n" + define_lines + "\n\n"
+          + GTK4_HEADER_CSS.substitute(colors))
 
     # Light or dark and icons: settings.ini and gsettings (open apps switch instantly)
     gtk_theme = "adw-gtk3" if is_light else "adw-gtk3-dark"
@@ -203,6 +277,38 @@ def write_gtk(theme_name, theme, icons):
     run_quiet(gsettings_set + ["icon-theme", icons])
     run_quiet(gsettings_set + ["gtk-theme", gtk_theme])
     run_quiet(gsettings_set + ["color-scheme", "prefer-light" if is_light else "prefer-dark"])
+
+
+# Browsers, in short:
+#
+#   FOR each LibreWolf/Firefox profile:
+#       userChrome.css: (re)write our block = theme colors + [maximize] [close] in the tab strip
+#       user.js: add the two prefs that enable it, if missing
+
+
+def replace_block(path, block):
+    # Writes our block in a file the user may also edit, between two marks
+    start, end = "/* wasdjy-theme start */", "/* wasdjy-theme end */"
+    text = open(path).read() if os.path.exists(path) else ""
+    text = re.sub(rf"\n*{re.escape(start)}.*?{re.escape(end)}\n?", "\n", text, flags=re.S).rstrip()
+    write(path, f"{text}\n\n{start}\n{block.strip()}\n{end}\n".lstrip())
+
+
+def add_missing_prefs(user_js, prefs):
+    text = open(user_js).read() if os.path.exists(user_js) else ""
+    missing = "".join(f'user_pref("{name}", {value});\n' for name, value in prefs.items() if name not in text)
+    if missing:
+        write(user_js, text + missing)
+
+
+def write_browsers(theme):
+    # LibreWolf and Firefox draw their own window buttons, inside the tab strip.
+    # Only profiles that already exist
+    css = BROWSER_CSS.substitute(header_colors(theme))
+    for root in BROWSER_ROOTS:
+        for profile in glob.glob(f"{root}/*.default*"):
+            replace_block(f"{profile}/chrome/userChrome.css", css)
+            add_missing_prefs(f"{profile}/user.js", BROWSER_PREFS)
 
 
 def write_qt_kde(theme_name, theme, icons):
@@ -394,6 +500,7 @@ def apply_theme(theme_name):
     write_ghostty(theme_name, theme)
     reload_neovim(theme)
     write_gtk(theme_name, theme, icons)
+    write_browsers(theme)
     write_qt_kde(theme_name, theme, icons)
     write_btop(theme_name, theme)
     write_fzf(theme_name, theme)
