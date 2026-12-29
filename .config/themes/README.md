@@ -22,10 +22,13 @@ Every folder with a `theme.json` is a theme. `current` is a link to the active o
 | `hypr.border` | Gradient of the active window border (2 or more colors) | Hyprland |
 | `hypr.inactive` | Border of inactive windows, accepts transparency `#rrggbbaa` | Hyprland |
 | `hypr.group` | Border of window groups | Hyprland |
+| `hypr.titlebar` | Floating window title bar, optional (default `ui.bg`) | hyprbars |
 | `term` | Background, text, cursor, selection and the 16 ANSI colors (`colors[0..15]`) | Ghostty, btop, fzf, starship |
 | `gtk` | Windows, header bars, cards and accent | GTK3/GTK4 apps |
 | `nvim` | Colorscheme name: `catppuccin-mocha`, `catppuccin-latte`, `tokyonight`, `gruvbox`, `everforest`, `dracula` | Neovim |
 | `nvimColors.syn` | Syntax colors (string, fun, keyword, comment...) of the "tema" colorscheme; without them mini.hues is almost gray. Every theme has them, taken from its original palette | Neovim |
+| `nvimColors.base` | Optional: Neovim's own palette, used instead of `ui` (see below) | Neovim |
+| `nvimColors.groups` | Optional: `{"<highlight group>": "#rrggbb"}`, text color of specific groups | Neovim |
 | `nvimColors.ui` | Optional: overrides interface colors of "tema" (see below) | Neovim |
 | `light` | `true` for light themes (without it, dark): decides light or dark GTK (see below) | wasdjy-theme |
 
@@ -70,6 +73,13 @@ statusline, tabs, separators, search (`ui.accent`), diagnostics
 transparent. If a background color matches the terminal's (`term.background`),
 the next distinguishable one is used.
 
+`nvimColors.base` (optional) separates the editor from the bar. It takes the
+same keys as `ui` (`bg`, `fg`, `accent`, `muted`, `red`, `launcherBg`...), and
+when present Neovim ignores `ui` entirely: a key missing from `base` comes from
+mini.hues, not from `ui`. The easiest start is to copy the whole `ui` block into
+it. The background you see is still the terminal's (`term.background`), since
+Neovim's is transparent; the selection and cursor also come from `term`.
+
 `nvimColors.ui` (optional) overrides any of these keys: `panel` (menus,
 floats, statusline), `sel`, `cursorline`, `visual`, `nontext` and `special` (default
 `ui.muted`), `whitespace` (default `ui.accentDim`), `linenr` (line numbers), `border`, `dim`, `accent`, `accent2`, `muted`, `red`, `yellow`, `ok`,
@@ -81,7 +91,7 @@ black in light themes and white in dark ones, unless `nvimColors.ui.linenr` says
 
 2 px borders, 4 px corners, opaque windows with the default shadow; hyprbars in the theme color
 with JetBrains Mono, 28 px; Papirus-Dark icons (Papirus-Light with a light
-theme) with folders in the theme's color; Qt (qt6ct) with Fusion and the theme colors
+theme); Qt (qt6ct) with Fusion and the theme colors
 (`current.conf`). Workspaces are tiling by default;
 Super+Alt+D cycles one: tiling, floating, scrolling.
 
@@ -90,8 +100,3 @@ Papirus-Light icons; Qt, Hyprland, hyprbars and the bar already follow the theme
 
 Also: keyd (Alt/Super swapped, HHKB untouched), Super+Space
 = app launcher, `QT_QPA_PLATFORMTHEME=qt6ct`, window rules, etc.
-
-## Folder color
-
-The folders take the Papirus color closest to `ui.accent` (`lib/folders.py`). To force
-another one, add `"folders": "<color>"` to the theme.json (`blue`, `violet`, `grey`, `paleorange`...).

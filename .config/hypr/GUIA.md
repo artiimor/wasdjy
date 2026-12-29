@@ -73,6 +73,8 @@ Es solo una lista de `require`. **El orden importa**:
 
 ## 4. Huecos y ficheros de estado
 
+Los huecos entre ventanas (`none`, `small` o `large`) los guarda `wasdjy-gaps` en `~/.local/state/gaps` y `decorations.lua` los lee al recargar (`small` por defecto).
+
 Ventanas en tiling (no llevan barra de título):
 
 ![Ventanas en tiling](capturas/tiling.png)
@@ -181,6 +183,7 @@ API: `hl.window_rule({ match = {…}, <efecto> = … })`. Los criterios `class`,
 ## 9. Aspecto (`config/decorations.lua`, `misc.lua`, `animations.lua`)
 
 - **Borde:** 2 px, 4 px de redondeo (`rounding_power = 2`), degradado a 45° con `THEME_BORDER`, `resize_on_border` con 10 px extra de agarre.
+- **Flotantes:** borde de 1 px del mismo color con y sin foco (`windowrules.lua`); solo la enfocada tiene sombra.
 - **Huecos**: `none` 0/0, `small` 8/9 (por defecto), `large` 14/18.
 - **Siempre:** ventanas opacas (opacidad 1), la inactiva se distingue oscureciéndola un 10 % (`dim_inactive`), **sin blur** (cuesta GPU y batería).
 - **Animaciones:** ventanas con *popin 90 %*, workspace especial deslizando arriba/abajo, **workspaces sin animación**, giro de borde desactivado.
