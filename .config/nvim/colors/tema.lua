@@ -1,7 +1,7 @@
 -- "tema" colorscheme: mini.hues from the active theme (~/.config/themes/current/theme.json).
 -- Used by both Neovims: the small one (~/.config/nvim, `nvim`) and LazyVim
 -- (~/.config/nvim-lazyvim, `lazyvim`), which loads it from here with its colors/tema.lua.
--- Built from the theme's ui.bg / ui.fg, applies the nvimColors.syn syntax if present, paints the
+-- Built from the theme's ui.bg / ui.fg (or nvimColors.base, see below), applies the nvimColors.syn syntax if present, paints the
 -- UI (numbers, menus, floats, statusline, search, diagnostics...) with the theme's
 -- palette (ui, term) instead of mini.hues' greys, and leaves the background transparent
 -- for kitty. When the theme changes, wasdjy-theme calls MiniThemeReload() over the socket;
@@ -20,7 +20,9 @@ local function theme_key(t)
 end
 
 local t = read_theme()
-local ui = t.ui or {}
+-- nvimColors.base (optional): the editor's own palette, same keys as ui. If present, Neovim
+-- ignores ui completely, so changing the bar doesn't change the editor
+local ui = (t.nvimColors or {}).base or t.ui or {}
 vim.g.tema_key = theme_key(t)
 
 -- No colors_name before touching 'background', so this file isn't loaded again
@@ -73,7 +75,7 @@ end
 -- statusline), sel (selected row), cursorline, visual, nontext, whitespace,
 -- special, linenr (line numbers), border (ui.border at 25 % by default), dim, accent, accent2, muted, red, yellow, ok, info, hint.
 -- Whatever the theme lacks comes from the mini.hues palette (p).
-if t.ui then
+if next(ui) then
   local term = t.term or {}
   local o = (t.nvimColors or {}).ui or {}
   local p = require("mini.hues").make_palette(hues)
@@ -245,6 +247,11 @@ if t.ui then
   for g, spec in pairs(hl) do
     vim.api.nvim_set_hl(0, g, spec)
   end
+end
+
+-- nvimColors.groups (optional): text color of specific highlight groups, on top of the rest
+for g, col in pairs((t.nvimColors or {}).groups or {}) do
+  vim.api.nvim_set_hl(0, g, { fg = col })
 end
 
 vim.g.colors_name = "tema"

@@ -4,26 +4,26 @@
   "ui": {
     "bg": "#deddd9",
     "surface": "#e3e3e3",
-    "fg": "#000000",
+    "fg": "#111111",
     "muted": "#6b6b6b",
-    "accent": "#8b5014",
-    "accent2": "#b200b2",
+    "accent": "#2b2b2b",
+    "accent2": "#111111",
     "accentDim": "#c8c8c8",
     "ok": "#00a600",
     "red": "#990000",
     "yellow": "#999900",
-    "pink": "#b200b2",
+    "pink": "#111111",
     "cyan": "#00a6b2",
     "peach": "#c46a00",
     "butter": "#999900",
     "mint": "#00a600",
     "border": "#7f7f7f",
     "launcherBg": "#deddd9",
-    "launcherSel": "#d6d6e8"
+    "launcherSel": "#c6c5c1"
   },
   "hypr": {
     "border": [
-      "#8b5014"
+      "#1a1a1a"
     ],
     "inactive": "#c8c8c888",
     "group": "#00a6b2",
@@ -55,8 +55,8 @@
     ]
   },
   "gtk": {
-    "accent": "#8b5014",
-    "accentBg": "#8b5014",
+    "accent": "#2b2b2b",
+    "accentBg": "#2b2b2b",
     "accentFg": "#ffffff",
     "window": "#deddd9",
     "fg": "#000000",
@@ -66,6 +66,33 @@
   },
   "nvim": "vim",
   "nvimColors": {
+    "groups": {
+      "@keyword.modifier": "#0b9e0b",
+      "@lsp.mod.defaultLibrary": "#000000",
+      "@character.printf": "#b800b8",
+      "@lsp.type.macro": "#c0220f",
+      "@lsp.typemod.class.defaultLibrary": "#0b9e0b"
+    },
+    "base": {
+      "bg": "#deddd9",
+      "surface": "#e3e3e3",
+      "fg": "#000000",
+      "muted": "#6b6b6b",
+      "accent": "#7a2e2e",
+      "accent2": "#b200b2",
+      "accentDim": "#c8c8c8",
+      "ok": "#00a600",
+      "red": "#990000",
+      "yellow": "#999900",
+      "pink": "#b200b2",
+      "cyan": "#00a6b2",
+      "peach": "#c46a00",
+      "butter": "#999900",
+      "mint": "#00a600",
+      "border": "#7f7f7f",
+      "launcherBg": "#deddd9",
+      "launcherSel": "#d6d6e8"
+    },
     "syn": {
       "string": "#c0220f",
       "number": "#c0220f",
@@ -80,7 +107,7 @@
       "type": "#0b9e0b",
       "regex": "#c0220f",
       "punct": "#000000",
-      "comment": "#6e6e6e",
+      "comment": "#3326cc",
       "special1": "#b800b8",
       "special2": "#b800b8",
       "special3": "#b800b8"

@@ -98,7 +98,7 @@ clue.setup({
 
 -- Treesitter --------------------------------------------------------------------
 -- Installed once (needs the tree-sitter CLI, which you already have).
-local parsers = { "c", "cpp", "lua", "ruby", "bash", "json", "markdown", "markdown_inline", "vim", "vimdoc", "query", "python", "toml", "yaml" }
+local parsers = { "c", "cpp", "lua", "ruby", "bash", "json", "markdown", "markdown_inline", "vim", "vimdoc", "query", "python", "toml", "yaml", "printf" }
 require("nvim-treesitter").install(parsers)
 vim.api.nvim_create_autocmd("FileType", {
   callback = function(ev)
