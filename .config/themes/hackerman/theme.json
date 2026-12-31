@@ -1,0 +1,96 @@
+{
+  "name": "Hackerman",
+  "ui": {
+    "bg": "#080910",
+    "surface": "#0B0C16",
+    "fg": "#ddf7ff",
+    "muted": "#6a6e95",
+    "accent": "#82FB9C",
+    "accent2": "#7cf8f7",
+    "accentDim": "#2d3450",
+    "ok": "#4fe88f",
+    "red": "#50f872",
+    "yellow": "#50f7d4",
+    "pink": "#86a7df",
+    "cyan": "#7cf8f7",
+    "peach": "#50f7a3",
+    "butter": "#a4ffec",
+    "mint": "#9cf7c2",
+    "border": "#82FB9C",
+    "launcherBg": "#151828",
+    "launcherSel": "#1f253a"
+  },
+  "hypr": {
+    "border": [
+      "#26a269ee",
+      "#2ec27eee"
+    ],
+    "inactive": "#2d345088",
+    "group": "#7cf8f7"
+  },
+  "term": {
+    "background": "#0B0C16",
+    "foreground": "#ddf7ff",
+    "cursor": "#ddf7ff",
+    "selection_background": "#1f253a",
+    "selection_foreground": "#ddf7ff",
+    "colors": [
+      "#1f253a",
+      "#50f872",
+      "#4fe88f",
+      "#50f7d4",
+      "#829dd4",
+      "#86a7df",
+      "#7cf8f7",
+      "#85E1FB",
+      "#6a6e95",
+      "#85ff9d",
+      "#9cf7c2",
+      "#a4ffec",
+      "#c4d2ed",
+      "#cddbf4",
+      "#d1fffe",
+      "#ddf7ff"
+    ]
+  },
+  "gtk": {
+    "accent": "#82FB9C",
+    "accentBg": "#1f253a",
+    "accentFg": "#ddf7ff",
+    "window": "#0B0C16",
+    "fg": "#ddf7ff",
+    "view": "#080910",
+    "headerbar": "#080910",
+    "card": "#151828"
+  },
+  "nvim": "tokyonight",
+  "nvimColors": {
+    "syn": {
+      "string": "#4fe88f",
+      "number": "#50f7a3",
+      "constant": "#50f7a3",
+      "identifier": "#c4d2ed",
+      "parameter": "#a4ffec",
+      "fun": "#829dd4",
+      "statement": "#86a7df",
+      "keyword": "#86a7df",
+      "operator": "#7cf8f7",
+      "preproc": "#7cf8f7",
+      "type": "#50f7d4",
+      "regex": "#d1fffe",
+      "punct": "#b5c5db",
+      "comment": "#6a6e95",
+      "special1": "#50f872",
+      "special2": "#85ff9d",
+      "special3": "#9cf7c2"
+    }
+  },
+  "visuals": {
+    "quickshell": {
+      "borderRadius": 0
+    },
+    "hyprland": {
+      "radius": 0
+    }
+  }
+}
