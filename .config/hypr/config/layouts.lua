@@ -74,65 +74,33 @@ hl.config({
   },
 })
 
--- Placement, "main + side": a window that just became floating takes the first free slot
---   +-----------+-----+
---   |           |  2  |
---   |     1     +-----+
---   |           |  3  |
---   +-----------+-----+
--- true if the centre of some window is inside the slot
-local function isTaken(slot, windows)
-  for _, window in ipairs(windows) do
-    local x, y = window.at.x + window.size.x / 2, window.at.y + window.size.y / 2
-    if x >= slot.x and x < slot.x + slot.w and y >= slot.y and y < slot.y + slot.h then
-      return true
-    end
-  end
-  return false
-end
-
--- First free slot; if there is none, take turns, shifted so the window below stays visible
-local function pickSlot(window, monitor)
-  local reserved, gap = monitor.reserved, hl.get_config("general.gaps_out").top
-  local x, y = monitor.x + reserved.left + gap, monitor.y + reserved.top + gap
-  local w = math.floor(monitor.width / monitor.scale) - reserved.left - reserved.right - 2 * gap
-  local h = math.floor(monitor.height / monitor.scale) - reserved.top - reserved.bottom - 2 * gap
-  local mainW, sideH = (w - gap) * 2 // 3, (h - gap) // 2
-  local sideX, sideW = x + mainW + gap, w - mainW - gap
-  local slots = {
-    { x = x, y = y, w = mainW, h = h },
-    { x = sideX, y = y, w = sideW, h = sideH },
-    { x = sideX, y = y + sideH + gap, w = sideW, h = h - sideH - gap },
-  }
-
-  local others = {}
-  for _, other in ipairs(window.workspace and hl.get_workspace_windows(window.workspace) or {}) do
-    if other.address ~= window.address and other.floating and not other.hidden then
-      others[#others + 1] = other
-    end
-  end
-
-  for _, slot in ipairs(slots) do
-    if not isTaken(slot, others) then
-      return slot
-    end
-  end
-  local slot = slots[#others % #slots + 1]
-  return { x = slot.x + 30, y = slot.y + 30, w = slot.w - 30, h = slot.h - 30 }
-end
-
+-- Placement: a window that just became floating gets 60% x 70% of the free area, centred, and
+-- shifted one step down and right for each floating window already there (back to the centre after 5)
 local function fitOnScreen(window)
   local monitor = window and window.floating and window.monitor
   if not monitor then
     return
   end
-  local slot = pickSlot(window, monitor)
+
+  local others = 0
+  for _, other in ipairs(window.workspace and hl.get_workspace_windows(window.workspace) or {}) do
+    if other.address ~= window.address and other.floating and not other.hidden then
+      others = others + 1
+    end
+  end
+
+  local reserved, shift = monitor.reserved, others % 5 * 30
+  local areaW = math.floor(monitor.width / monitor.scale) - reserved.left - reserved.right
+  local areaH = math.floor(monitor.height / monitor.scale) - reserved.top - reserved.bottom
+  local w, h = math.floor(areaW * 0.6), math.floor(areaH * 0.7)
+  local x = monitor.x + reserved.left + (areaW - w) // 2 + shift
+  local y = monitor.y + reserved.top + (areaH - h) // 2 + shift
   -- the title bar is drawn above the window
   local bar = util.hasTitlebar(window.class) and util.TITLEBAR or 0
 
   -- resize first: it keeps the centre and changes window.at
-  hl.dispatch(hl.dsp.window.resize({ x = slot.w, y = slot.h - bar, window = window }))
-  hl.dispatch(hl.dsp.window.move({ x = slot.x, y = slot.y + bar, window = window }))
+  hl.dispatch(hl.dsp.window.resize({ x = w, y = h - bar, window = window }))
+  hl.dispatch(hl.dsp.window.move({ x = x, y = y + bar, window = window }))
 end
 
 -- The "desktop" tag marks windows we made float, so ones floating by a window rule (Dolphin...) aren't tiled back
