@@ -1,7 +1,20 @@
--- Workspace rules wiki https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
 hl.workspace_rule({ workspace = "name:gaming", monitor = PRIMARY_MONITOR, default = true })
-for i = 1, 10 do
-    hl.workspace_rule({ workspace = tostring(i), monitor = MONITOR1, default = true })
+
+local function fixWorkspaces()
+    hl.timer(function()
+        local focused = hl.get_active_monitor()
+        for _, monitor in ipairs(hl.get_monitors()) do
+            local ws, base = monitor.active_workspace, monitor.id * 10
+            if ws and ws.windows == 0 and (ws.id <= base or ws.id > base + 10) then
+                hl.dispatch(hl.dsp.focus({ monitor = monitor.name }))
+                hl.dispatch(hl.dsp.focus({ workspace = base + 1, on_current_monitor = true }))
+            end
+        end
+        if focused then
+            hl.dispatch(hl.dsp.focus({ monitor = focused.name }))
+        end
+    end, { timeout = 500, type = "oneshot" })
 end
 
--- hl.workspace_rule({ workspace = "1", monitor = MONITOR1, default = true, persistent = true, layout = "scrolling" })
+hl.on("hyprland.start", fixWorkspaces)
+hl.on("monitor.added", fixWorkspaces)

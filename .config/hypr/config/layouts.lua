@@ -1,5 +1,5 @@
 -- Per-workspace layout: tiling, floating (desktop mode) or scrolling. Super+Alt+D cycles it.
--- Numbered workspaces use the default layout (tiling if unset); named ones (e.g. gaming) are always
+-- Numbered workspaces use the default layout (floating if unset); named ones (e.g. gaming) are always
 -- tiling. Only workspaces that differ from their base are stored ("layoutExceptions").
 local util = require("config.util")
 
@@ -37,7 +37,7 @@ end
 
 local defaultLayout = readLines(DEFAULT_LAYOUT_FILE)[1]
 if not NEXT_LAYOUT[defaultLayout] then
-  defaultLayout = "tiling"
+  defaultLayout = "floating"
 end
 
 local layoutExceptions = {} -- workspace name -> layout, only where it differs from the base
