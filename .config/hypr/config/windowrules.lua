@@ -1,11 +1,13 @@
 -- Window rules wiki https://wiki.hypr.land/Configuring/Basics/Window-Rules/
+-- needed for the dock
+hl.window_rule({ match = { class = ".*" }, render_unfocused = true }) -- may affect performance but wasdjy bar need it in the dock
 
 -- Floating windows remember their size
 hl.window_rule({ match = { float = true }, persistent_size = true })
 
--- Shadows in floating mode
+-- Floating windows: shadow (only the focused one, see decorations.lua) and 1px border
 hl.window_rule({ match = { float = false }, no_shadow = true })
-hl.window_rule({ match = { float = true }, border_size = 0 })
+hl.window_rule({ match = { float = true }, border_size = 1, border_color = THEME_BORDER[1] .. " " .. THEME_BORDER[1] })
 -- Picture-in-Picture
 hl.window_rule({
     match             = { title = "^([Pp]icture[-\\s]?[Ii]n[-\\s]?[Pp]icture)(.*)$" },
