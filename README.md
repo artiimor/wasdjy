@@ -3,7 +3,21 @@
 A minimal **Hyprland** desktop for **CachyOS / Arch Linux**: Hyprland configured in Lua, and one
 **Quickshell** shell ([wasdjy-bar](https://github.com/artiimor/wasdjy-bar)) for everything else.
 
-Designed by me and implemented with help from [Claude Code](https://claude.com/claude-code).
+How much of it is AI? Read [How I used AI](#how-i-used-ai).
+
+## How I used AI
+
+wasdjy started as a test project, to try building something with AI
+([Claude Code](https://claude.com/claude-code)). Halfway through I had to admit I didn't understand a thing of what
+was in it.
+
+So I redid everything visual by hand with Quickshell, in [wasdjy-bar](https://github.com/artiimor/wasdjy-bar), then
+refactored the whole project and learned the rest, to know what the hell it does.
+
+What I did not redo by hand:
+
+- **Scripts**: rewriting them just to say I had seemed ridiculous to me.
+- **This README and the docs**: written by the AI.
 
 ## Install
 
