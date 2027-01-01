@@ -204,6 +204,7 @@ if ask "Copy them?"; then
 	"$REPO/bin/wasdjy-bar-sync" || warn "could not get wasdjy-bar (no network?): the bar will be missing"
 	[[ -z "$mon" ]] || gen_monitors "$mon"
 	copy_tree "$REPO/.local/share/applications" "$HOME/.local/share/applications"
+	copy_tree "$REPO/.local/share/keysounds" "$HOME/.local/share/keysounds"
 	# -c: like copy_tree, but a backup is only kept if the content changes (not the date)
 	rsync -ac --backup --backup-dir="$BACKUP" "$REPO"/{.bashrc,.bash_profile,.profile} "$HOME/"
 	fix_home

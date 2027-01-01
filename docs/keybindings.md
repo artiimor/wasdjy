@@ -24,6 +24,8 @@ left **Alt** key ([below](#keyboard-remapping-keyd)).
 | Super+Ctrl+Shift+B | Next background |
 | Super+Shift+P | Screenshot of a region, saved in `Pictures/Screenshots` and copied |
 | Super+Ctrl+L | Lock screen |
+| Super+Alt+S | [Keyboard sounds](../CREDITS.md#keyboard-sounds) on / off |
+| Super+Alt+N | Next keyboard switch sound |
 
 The default apps are set in `~/.config/hypr/config/variables.lua`. What has no shortcut is in
 [Bar and shell](bar.md#commands-without-a-menu).
