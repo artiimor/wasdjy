@@ -3,7 +3,7 @@
 wasdjy has 11 color themes, 3 of them light. One action recolors the bar, window borders, title bars, terminal,
 Neovim, GTK and Qt apps and the wallpaper.
 
-![The same desktop in four color themes](../screenshots/themes-collage.png)
+![The desktop with the Dracula theme](../screenshots/themes-collage.png)
 
 ## Use
 

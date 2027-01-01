@@ -37,14 +37,14 @@ Config: `~/.config/ghostty/config.ghostty`.
   | `la` | `ll -a` |
   | `tree` | `eza --tree --level=2` |
 
-![Starship prompt with eza, bat and fzf](../screenshots/terminal-shell.png)
+![eza, bat and tree with the theme's colors](../screenshots/terminal-shell.png)
 
 ## btop
 
 System monitor: **Ctrl+Shift+Esc** or `btop`. It uses the theme's colors and the terminal's background. Reopen it
 after changing theme.
 
-![btop with the theme's colors](../screenshots/terminal-btop.png)
+![btop CPU and memory boxes with the theme's colors](../screenshots/terminal-btop.png)
 
 ## fastfetch
 
