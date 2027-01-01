@@ -9,6 +9,7 @@ on:
       - pkg/**
       - lib/packages.sh
       - system/usr/share/plymouth/**
+      - .config/themes/*/theme.json
       - .github/workflows/packages.yml
   pull_request:
   schedule:

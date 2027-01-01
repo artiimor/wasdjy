@@ -1,121 +1,121 @@
-# Themes, fonts and backgrounds
+# Themes and backgrounds
 
-wasdjy has 11 color themes (3 of them light). One command recolors the bar, window borders, terminal, Neovim, GTK/Qt apps and the wallpaper at once. The monospace font and the wallpaper are separate settings that work with any theme.
+wasdjy has 11 color themes, 3 of them light. One action recolors the bar, window borders, title bars, terminal,
+Neovim, GTK and Qt apps and the wallpaper.
 
-![The same desktop in four different color themes](../screenshots/themes-collage.png)
+![The same desktop in four color themes](../screenshots/themes-collage.png)
 
-## Contents
-
-- [Open it](#open-it)
-- [The themes](#the-themes)
-- [What a theme changes](#what-a-theme-changes)
-- [Create your own theme](#create-your-own-theme)
-- [Font](#font)
-- [Backgrounds](#backgrounds)
-- [Customize](#customize)
-- [Related](#related)
-- [If something doesn't work](#if-something-doesnt-work)
-
-## Open it
+## Use
 
 | What | How |
 |---|---|
-| Theme picker | **Super+T**, then click a card |
-| Theme | `wasdjy-theme <folder>` (without argument: the list, * = active) |
-| Background | `wasdjy-background`; **Super+Ctrl+Shift+B** moves to the next one |
-
-After editing the active theme's `theme.json`: `wasdjy-theme --reapply`.
+| Theme picker | **Super+T**, then click a card (or **H / L** and **Enter**; **Esc** closes) |
+| Apply a theme | `wasdjy-theme <folder>` |
+| List themes | `wasdjy-theme` (`*` marks the active one) |
+| Apply edits to the active theme | `wasdjy-theme --reapply` |
+| Next background | **Super+Ctrl+Shift+B** |
 
 ## The themes
 
-| Folder | Name | Type | Neovim colorscheme |
-|---|---|---|---|
-| `catppuccin-latte` | Catppuccin Latte | **light** | catppuccin-latte |
-| `catppuccin-mocha` | Catppuccin Mocha | dark | catppuccin-mocha |
-| `dracula` | Dracula | dark | dracula |
-| `gruvbox` | Gruvbox | dark | gruvbox |
-| `hell-black` | Hell Black (from Omarchy's Matte Black, amber on black) | dark | basalt |
-| `obsidian` | Obsidian (greyscale) | dark | basalt |
-| `snow` | Snow (greyscale) | **light** | default |
-| `srcery` | Srcery (blue and green on near black) | dark | gruvbox |
-| `classic-terminal` | Classic Terminal (macOS Terminal "Basic" + classic Vim syntax) | **light** | vim |
-| `tokyo-night` | Tokyo Night | dark | tokyonight |
-
-## What a theme changes
-
-`~/.config/themes/current` is a symlink to the active theme. What `wasdjy-theme` writes and when each app picks it up:
-
-| App | File | Applies |
+| Folder | Name | Type |
 |---|---|---|
-| Quickshell | reads `themes/current/theme.json` | immediately |
-| Hyprland | `hypr/config/theme.lua` | immediately |
-| Ghostty | `ghostty/themes/current` | immediately |
-| Neovim | shared `tema` colorscheme (also used by `lazyvim`): mini.hues from `ui.bg`/`ui.fg`, syntax from `nvimColors.syn`, and the whole UI (line numbers, cursorline, selection, menus, floats, statusline, search, diagnostics, diff) from the theme's `ui`/`term` palette, optionally overridden by `nvimColors.ui`; sent to running instances over their socket | immediately |
-| Background | asked from `wasdjy-background` | immediately |
-| btop | `btop/themes/current.theme` | next launch |
-| GTK | `gtk-3.0/gtk.css`, `gtk-4.0/gtk.css` | next launch of the app |
-| Qt / KDE | `qt6ct/colors/current.conf`, `kdeglobals` | next launch of the app |
-| fzf | `themes/current-env.sh` (sourced by `~/.bashrc`) | new terminals |
-| fastfetch | `fastfetch/themed/logo.txt` | new terminals |
-| hyprlock | `hypr/hyprlock-colors.conf` | next lock (fallback only) |
+| `catppuccin-latte` | Catppuccin Latte | Light |
+| `catppuccin-mocha` | Catppuccin Mocha | Dark |
+| `classic-terminal` | Classic Terminal (macOS Terminal "Basic" with classic Vim syntax) | Light |
+| `dracula` | Dracula | Dark |
+| `gruvbox` | Gruvbox | Dark |
+| `hackerman` | Hackerman (from Omarchy) | Dark |
+| `hell-black` | Hell Black (from Omarchy's Matte Black) | Dark |
+| `obsidian` | Obsidian (greyscale) | Dark |
+| `snow` | Snow (greyscale) | Light |
+| `srcery` | Srcery (default) | Dark |
+| `tokyo-night` | Tokyo Night | Dark |
 
-Generated files start with `Generado por wasdjy-theme`: don't edit them, edit the theme's `theme.json` and run `wasdjy-theme --reapply`.
-The login screen (ReGreet, macOS-style dark gray) and Plymouth ("sobrio") are outside the theme system.
+## What changes, and when
 
-## Create your own theme
+| App | When it updates |
+|---|---|
+| Bar, wallpaper, Hyprland, title bars | At once |
+| Ghostty and open Neovim windows | At once |
+| GTK and Qt apps | Some switch at once; reopen the others |
+| btop, LibreWolf, Firefox | Next launch |
+| fzf, fastfetch | New terminals |
+| `hyprlock` (fallback lock screen) | Next lock |
+| Terminal inside the bar (files panel) | Next time you open it |
 
-1. Copy a shipped theme: `cp -r ~/.config/themes/srcery ~/.config/themes/my-theme`
-2. In `my-theme/theme.json`, change `name` (what the picker shows) and the colors. Add `"light": true` for a light theme (it decides light or dark GTK, icons and Qt).
-3. Open Super+T and pick it (the list is read when `qs` starts: restart it if the new theme is missing).
-4. After later edits to the active theme: `wasdjy-theme --reapply`.
+Generated files start with `Generado por wasdjy-theme`. Do not edit them: edit the theme's `theme.json`.
+LibreWolf and Firefox are only themed if a profile already exists.
 
-`theme.json` sections:
+The terminal inside the bar uses a color scheme built from `term` when the `wasdjy-qmltermwidget`
+[package](development.md#packages) is built. So only the shipped themes have one, and changes to their terminal
+colors arrive with a package update.
 
-| Section | What for | Programs |
-|---|---|---|
-| `ui` | Bar, panels, lock screen | Quickshell, hyprlock |
-| `hypr` | `border` (gradient of 2+ colors), `inactive` (accepts `#rrggbbaa`), `group` | Hyprland |
-| `term` | Background, text, cursor, selection and the 16 ANSI colors (`colors[0..15]`) | Ghostty, btop, fzf, starship |
-| `gtk` | Windows, header bars, cards and accent | GTK3/GTK4 apps |
-| `nvim` | Neovim colorscheme name | Neovim |
-| `nvimColors.syn` | Syntax colors; without them the Neovim theme is almost gray | Neovim |
-| `nvimColors.ui` | Optional overrides of Neovim interface colors | Neovim |
-| `light` | `true` for light themes | wasdjy-theme |
-
-Colors are `#rrggbb`; only `hypr.*` accepts `#rrggbbaa`. Each section is explained in full in [`.config/themes/README.md`](../.config/themes/README.md).
+The login screen (ReGreet) and the boot splash (Plymouth "sobrio") do not follow the theme.
 
 ## Backgrounds
 
-Every theme can ship its own wallpapers in `~/.config/themes/<theme>/backgrounds/` (`jpg`, `jpeg`, `png`, `webp`, `bmp`, `gif`). The default "Pepes" meadow wallpaper (`pepes`) is always appended at the end of the list. It has a night version for dark themes and a day version for light themes (`"light": true`). Every theme ships a Pepes wallpaper in its own colors, which is its default.
+Each theme has its wallpapers in `~/.config/themes/<theme>/backgrounds/` (`jpg`, `jpeg`, `png`, `webp`, `bmp`,
+`gif`). The default meadow wallpaper (`pepes`) is always last in the list: a night version for dark themes and a
+day version for light ones.
 
 ```sh
 wasdjy-background              # list: name, path, 1 if active
-wasdjy-background foo.jpg      # set a background by file name ("pepes" for the default)
+wasdjy-background foo.jpg      # set one by file name ("pepes" for the default)
 wasdjy-background --next       # next one
 wasdjy-background --path       # path of the active one
 ```
 
-**Add wallpapers**: copy the images into `~/.config/themes/<theme>/backgrounds/` (create the folder if it doesn't exist).
+To add wallpapers, copy images into the theme's `backgrounds/` folder. The choice is remembered per theme. With
+nothing chosen, the first one is used.
 
-The choice is remembered per theme in `~/.local/state/theme-backgrounds`. With nothing chosen (or if the chosen file is gone), the first one in the list is used.
+## Create your own theme
 
-## Customize
+1. Copy a theme: `cp -r ~/.config/themes/srcery ~/.config/themes/my-theme`
+2. In `my-theme/theme.json`, change `name` and the colors. Add `"light": true` for a light theme.
+3. Pick it with **Super+T**. The picker reads the list when `qs` starts: restart it if the theme is missing.
 
-- Your own theme folders in `~/.config/themes/` survive updates; edits to a shipped theme don't. See [Customizing](customizing.md).
-- Gaps and backgrounds are saved under `~/.local/state/` and survive updates.
-- Gaps in `hypr/config/user.lua` override the command.
+Your own theme folders survive updates. Edits to a shipped theme do not.
 
-## Related
+## theme.json
 
-- [Layouts](modes.md): tiling, scrolling and desktop mode; the light/dark choice follows the theme.
-- [Bar and launcher](bar.md)
-- [Terminal](terminal.md): Ghostty, Neovim and btop pick up the theme.
-- [Keybindings](keybindings.md)
-- [Customizing](customizing.md)
+Colors are `#rrggbb`. Only `hypr.*` also accepts `#rrggbbaa`.
 
-## If something doesn't work
+| Key | What it colors |
+|---|---|
+| `name` | Name shown in the picker |
+| `light` | `true` for a light theme: light GTK and Qt, light icons |
+| `ui` | Bar, panels, lock screen. `launcherBg` and `launcherSel` are the panel background and selected row; `border` is the thin border |
+| `hypr.border` | Gradient of the focused window border |
+| `hypr.inactive` | Border of other windows |
+| `hypr.group` | Border of window groups |
+| `term` | Terminal background, text, cursor, selection and the 16 ANSI colors (`colors`). Also used by btop, fzf and the prompt |
+| `gtk` | Windows, header bars, cards and accent of GTK and Qt apps, and title bars |
+| `visuals` | Corner radius: `hyprland.radius` and `quickshell.borderRadius` (square without it) |
+| `nvim` | Fallback Neovim colorscheme name |
+| `nvimColors` | Neovim colors, [below](#neovim-colors) |
 
-- `There is no theme "x"`: use the folder name from `wasdjy-theme` with no argument.
-- Your theme isn't in the picker: it needs a `theme.json` in its folder.
-- Your edits to `theme.json` aren't visible: run `wasdjy-theme --reapply`.
-- GTK, Qt or btop still show the old colors: they update on their next launch.
+### Neovim colors
+
+Neovim uses its own colorscheme, `tema`, built from the theme ([Neovim](neovim.md#colors)).
+
+| Key | Effect |
+|---|---|
+| `nvimColors.syn` | Syntax colors: `string`, `number`, `constant`, `identifier`, `parameter`, `fun`, `statement`, `keyword`, `operator`, `preproc`, `type`, `regex`, `punct`, `comment`, `special1`-`special3`. Without them the editor is almost grey |
+| `nvimColors.base` | Optional palette for the editor, with the same keys as `ui`. When present, `ui` is ignored, so copy the whole `ui` block and adjust it |
+| `nvimColors.ui` | Optional overrides: `panel`, `sel`, `cursorline`, `visual`, `nontext`, `special`, `whitespace`, `linenr`, `border`, `dim`, `accent`, `accent2`, `muted`, `red`, `yellow`, `ok`, `info`, `hint` |
+| `nvimColors.groups` | Optional text color per highlight group: `{"<group>": "#rrggbb"}` |
+
+The editor background stays transparent, so you see `term.background`. To try a theme without applying it:
+
+```sh
+TEMA_THEME_JSON=~/.config/themes/snow/theme.json nvim
+```
+
+## Troubleshooting
+
+| Problem | What to do |
+|---|---|
+| `There is no theme "x"` | Use the folder name shown by `wasdjy-theme`. |
+| Your theme is not in the picker | The folder needs a `theme.json`. Restart `qs`. |
+| Edits are not visible | `wasdjy-theme --reapply` |
+| An app keeps the old colors | Reopen it. |

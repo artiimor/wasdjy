@@ -1,38 +1,24 @@
 # Maintenance
 
-Keeping wasdjy up to date, restoring a broken config and finding out what is wrong. Four commands cover it:
-`wasdjy-update`, `wasdjy-refresh`, `wasdjy-doctor` and `wasdjy-migrate`.
-
-- [Updating](#updating)
-- [Migrations](#migrations)
-- [Restoring an app's config: `wasdjy-refresh`](#restoring-an-apps-config-wasdjy-refresh)
-- [Re-applying without copying](#re-applying-without-copying)
-- [Checking the install: `wasdjy-doctor`](#checking-the-install-wasdjy-doctor)
-- [Troubleshooting](#troubleshooting)
-- [Uninstalling](#uninstalling)
+| Command | What it does |
+|---|---|
+| `wasdjy-update` | Updates wasdjy and the system |
+| `wasdjy-doctor` | Checks the install and offers to fix it |
+| `wasdjy-refresh <app>` | Restores an app's config from the repo |
+| `wasdjy-migrate` | Runs pending migrations (the update does it for you) |
 
 ## Updating
 
-**Open it**: run `wasdjy-update` in a terminal, or "Update wasdjy" in the launcher.
+Run `wasdjy-update`, or **Update wasdjy** in the launcher. Add `--yes` (`-y`) to skip the questions.
 
-```sh
-wasdjy-update          # asks before pacman -Syu
-wasdjy-update --yes    # without asking (-y also works)
-```
+1. `git pull --ff-only` in `~/.local/share/wasdjy`, then lists the new commits. If local commits or changes there
+   make it fail, nothing is updated.
+2. Offers `sudo pacman -Syu`. On CachyOS, snap-pac takes a snapshot around it (on plain Arch, install `snap-pac`).
+3. Rebuilds the title bar plugin if Hyprland changed.
+4. If the repo changed or a migration is pending, runs `install.sh --update`: [migrations](#migrations), copy of the
+   files (keeping [yours](customizing.md)) and theme. Otherwise it only updates the bar.
 
-It does three things, in order:
-
-1. `git pull --ff-only` in `~/.local/share/wasdjy` and lists the new commits. Local commits or changes in the repo
-   make the pull fail, and then nothing is updated.
-2. Offers `sudo pacman -Syu`. CachyOS's snap-pac already takes a snapper snapshot around every pacman transaction
-   (on plain Arch, install snap-pac if you want that). Then `hyprpm` rebuilds the title bar plugin if Hyprland
-   changed.
-3. If the repo changed (or a migration that failed last time is still pending), runs `install.sh --update`: only
-   steps 3 and 4 of the [installer](install.md), without asking. That runs the pending [migrations](#migrations),
-   copies the files (keeping [yours](customizing.md)) and re-applies your theme, which reloads Hyprland
-   and Quickshell.
-
-To re-run the full installer instead (answer "no" to the steps you don't need):
+To run the full installer again (answer "no" to what you do not need):
 
 ```sh
 cd ~/.local/share/wasdjy && git pull && ./install.sh
@@ -40,97 +26,66 @@ cd ~/.local/share/wasdjy && git pull && ./install.sh
 
 ## Migrations
 
-Migrations are one-off scripts in [`migrations/`](../migrations/) that bring an existing install up to date:
-renamed files, a new package, a setting that copying the files doesn't re-apply. Each runs once per machine, in
-name order (the names start with the date). `wasdjy-update` runs them for you; you can also run them by hand:
+Migrations are one-off scripts that bring an existing install up to date: renamed files, new packages, settings that
+copying files does not apply. Each runs once per machine, in name order.
 
 ```sh
-wasdjy-migrate              # run the ones not applied yet
-wasdjy-migrate --pending    # exit 0 if one is pending, 1 if none (runs nothing)
-wasdjy-migrate --mark-all   # mark all as applied without running them (what a fresh install does)
+wasdjy-migrate              # run the pending ones
+wasdjy-migrate --pending    # exit 0 if one is pending, 1 if none
+wasdjy-migrate --mark-all   # mark all as applied without running them
 ```
 
-The applied ones are listed in `~/.local/state/wasdjy/migrations`. One that fails stops the run, is not marked,
-and is retried the next time. The convention for writing one is in
-[`migrations/README.md`](../migrations/README.md).
+Applied ones are listed in `~/.local/state/wasdjy/migrations`. A failing one stops the run and is retried next time.
+To write one, see [Development](development.md#migrations).
 
-## Restoring an app's config: `wasdjy-refresh`
+## Restore an app's config
 
 ```sh
-wasdjy-refresh                 # list the apps (the files and folders in the repo's .config)
-wasdjy-refresh quickshell      # restore ~/.config/quickshell from the repo
-wasdjy-refresh --all hypr      # same, also resetting the machine and user files
+wasdjy-refresh                 # list the apps
+wasdjy-refresh nvim            # restore ~/.config/nvim
+wasdjy-refresh --all hypr      # also reset your machine and user files
 ```
 
-It copies `~/.config/<app>` from the repo like the installer does. `monitors.lua`, `variables.lua`, `inputs.lua`,
-`themes/current` and the `user.*` files are kept, unless you pass `--all`. Whatever it overwrites goes to
-`~/.local/state/wasdjy/backup/<date>`. Then it re-applies your theme.
+Without `--all`, [your files](customizing.md#what-an-update-keeps) are kept. Whatever is overwritten goes to the
+backup. Then the theme is applied again. The bar is not in the list: use `wasdjy-bar-sync`.
 
-## Re-applying without copying
-
-If the files are fine but the result looks wrong, re-apply without touching `~/.config`:
+## Apply again without copying
 
 ```sh
 wasdjy-theme --reapply     # colors, light or dark GTK, Qt and icons
 hyprctl reload             # Hyprland config
 ```
 
-`hyprbars` must match the Hyprland version: after upgrading Hyprland with `pacman` alone, run
-`hyprpm update`.
+## Check the install
 
-## Checking the install: `wasdjy-doctor`
+Run `wasdjy-doctor`, or **Check wasdjy** in the launcher.
 
-**Open it**: `wasdjy-doctor` in a terminal, or "Check wasdjy" in the launcher.
+![wasdjy-doctor listing its checks](../screenshots/doctor-terminal.png)
 
-![wasdjy-doctor listing its checks with green ticks, warnings and failures](../screenshots/doctor-terminal.png)
+| Check | What it looks at | Can fix |
+|---|---|---|
+| Packages | The wasdjy repo and the package lists (without optional apps) | Yes |
+| Services | NetworkManager, bluetooth, power-profiles-daemon; greetd, keyd and the time zone dispatcher if installed | Enables them |
+| Configuration | Broken links, active theme, apps that differ from the repo | No, prints a hint |
+| Migrations | Pending ones | Yes |
+| Desktop | Hyprland config errors, title bar plugin, Quickshell running | Only starts Quickshell |
 
-It checks:
-
-- **Packages**: the wasdjy repo in `/etc/pacman.conf` and the installer's package lists
-  ([`lib/packages.sh`](../lib/packages.sh), without the optional apps).
-- **Services**: NetworkManager, bluetooth and power-profiles-daemon, plus greetd, keyd and NetworkManager-dispatcher
-  if you installed them. Not enabled fails; enabled but not running is a warning.
-- **Configuration**: broken symlinks, a valid `themes/current`, and apps in `~/.config` that differ from the repo
-  (your machine and user files don't count).
-- **Migrations**: pending ones.
-- **Desktop**: inside Hyprland, `hyprctl configerrors` and `hyprbars` loaded; Quickshell running.
-
-Each line is ✓ (fine), ✗ (fails) or ! (warning), with a hint to fix it, e.g. `wasdjy-refresh <app>` for an app that
-differs from the repo.
-
-Then it lists what it knows how to fix and asks before doing it (`wasdjy-doctor --yes` doesn't ask):
-
-- the wasdjy repo (and, without it, the AUR packages, built like the installer does);
-- missing packages (`sudo pacman -S --needed`);
-- services not enabled (`sudo systemctl enable --now`);
-- pending migrations (`wasdjy-migrate`);
-- inside Hyprland, a stopped Quickshell.
-
-Apps that differ from the repo aren't touched (that would overwrite your changes), nor broken symlinks, the theme,
-`hyprbars` or config errors: you only get the hint. After fixing it checks again, and exits with 1 if something
-still fails (warnings don't count), 0 otherwise.
+It asks before fixing (`--yes` does not), checks again and exits with 1 if something still fails. Warnings do not
+count.
 
 ## Troubleshooting
 
-Start with [`wasdjy-doctor`](#checking-the-install-wasdjy-doctor). If it doesn't point at the problem:
+Start with `wasdjy-doctor`. Each feature page has its own table.
 
-| Problem | Fix |
+| Problem | What to do |
 |---|---|
-| No titlebars / `hyprbars` version mismatch after updating Hyprland | `hyprpm update && hyprpm reload` (log out and in if Hyprland itself was upgraded). Without it, everything else works. |
-| An app's config is broken after editing it | `wasdjy-refresh <app>` restores it from the repo (your old copy goes to the backup). |
-| Super shortcuts do nothing, or Alt and Super are swapped on a non-ThinkPad keyboard | `hypr/config/keyd.lua` rebinds keyd at startup, only when `/etc/keyd/thinkpad.conf` exists. If you don't want the swap, remove that file and run `keyd bind reset`; if you run keyd with your own configs that include `thinkpad.conf`, remove `require("config.keyd")` from `hyprland.lua`. If you're not in the `keyd` group, log out and back in after the installer adds you. |
-| Bar, launcher or wallpaper missing | Start Quickshell by hand to see errors: `qs`. |
-| Colors look wrong or half-applied | `wasdjy-theme --reapply`, then reopen GTK/Qt apps and btop. |
-| Qt apps ignore the theme | They need `QT_QPA_PLATFORMTHEME=qt6ct` (set in `uwsm/env`, read by `environment.lua`); log in through the uwsm session. |
-| Lock screen closed and the screen is red | `misc.allow_session_lock_restore` is enabled: run `qs ipc call lock lock` from a TTY, or `hyprlock`. |
-| Wi-Fi / Bluetooth panels are empty | Check the NetworkManager and bluetooth services are enabled (`wasdjy-doctor`, installer step 6). |
-| Brave still draws its own window buttons | Close Brave and re-run the installer (it only edits Brave's preferences while Brave is closed), or enable "Use system title bar and borders" in `brave://settings/appearance`. |
+| No title bars after updating Hyprland | `hyprpm update && hyprpm reload`; log out and in if Hyprland was upgraded. |
+| An app's config broke after editing | `wasdjy-refresh <app>` |
+| No bar, launcher or wallpaper | Run `qs` in a terminal to read the errors. |
+| Colors half applied | `wasdjy-theme --reapply`, then reopen apps. |
+| Qt apps ignore the theme | They need `QT_QPA_PLATFORMTHEME=qt6ct`: log in through the uwsm session. |
+| Red screen after the lock screen died | From a TTY, run `hyprlock`, or restart `qs` and run `qs ipc call lock lock`. |
+| Brave draws its own window buttons | Close Brave and run the installer again, or enable "Use system title bar and borders" in `brave://settings/appearance`. |
+| Alt and Super are swapped where they should not be | See [keyd](keybindings.md#keyboard-remapping-keyd). |
 
-## Uninstalling
-
-There's no uninstall script: see [Uninstalling / reverting](install.md#uninstalling--reverting) for the steps.
-
-## Related
-
-[Installation in detail](install.md) · [Customizing](customizing.md) (what an update keeps) ·
-[Keybindings](keybindings.md) · [Development](development.md)
+To remove wasdjy, see [Uninstall](install.md#uninstall).

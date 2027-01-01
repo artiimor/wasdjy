@@ -1,75 +1,65 @@
 # Customizing
 
-`~/.config` is a **copy** of the repo's `.config`, not a symlink. Every [`wasdjy-update`](maintenance.md#updating)
-copies it again, so where you make a change decides whether it survives.
+`~/.config` is a **copy** of the repo's `.config`, not a symlink. Every
+[`wasdjy-update`](maintenance.md#updating) that brings changes copies it again, so where you make a change decides
+whether it survives.
 
-## What an update keeps and what it overwrites
+## What an update keeps
 
-`wasdjy-update` runs `install.sh --update`, which copies `.config/` → `~/.config/` with `rsync --backup`
-(`copy_tree` in [`lib/wasdjy.sh`](../lib/wasdjy.sh)):
+| Files in `~/.config` | On update |
+|---|---|
+| `hypr/config/monitors.lua` (screens) | Kept |
+| `hypr/config/variables.lua` (default apps) | Kept |
+| `hypr/config/inputs.lua` (keyboard, mouse, gestures) | Kept |
+| `themes/current` (active theme) | Kept |
+| `hypr/config/user.lua`, `ghostty/user.ghostty`, `nvim/lua/user.lua` | Kept |
+| Files you add, such as your own theme or wallpapers | Kept |
+| Every other file the repo ships | Overwritten, with a backup |
 
-- **Kept**: the files in `KEEP`, as long as they already exist. They are only copied on the first install:
+The backup is in `~/.local/state/wasdjy/backup/<YYYYmmdd-HHMMSS>/`, with the same relative path.
 
-  | File (in `~/.config`) | What it's for |
-  |---|---|
-  | `hypr/config/monitors.lua` | Resolution, position and scale (the installer writes one rule per detected output plus a catch-all `preferred`, `auto`, scale `auto`) |
-  | `hypr/config/variables.lua` | Default terminal, file manager, editor, calculator; monitor name (`MONITOR1`); workspaces per monitor |
-  | `hypr/config/inputs.lua` | Keyboard layout, mouse acceleration, touchpad gestures |
-  | `themes/current` | The active theme (a symlink; change it with Super+T or `wasdjy-theme`) |
-  | `hypr/config/user.lua` | Your Hyprland changes ([below](#your-own-files-user)) |
-  | `ghostty/user.ghostty` | Your Ghostty changes |
-  | `nvim/lua/user.lua` | Your Neovim changes |
+`~/.config/quickshell` is different: it comes from [wasdjy-bar](bar.md#working-on-the-bar) and is overwritten
+without a backup.
 
-- **Kept**: files and folders you add that the repo doesn't ship (rsync never deletes anything), e.g. your own
-  theme in `~/.config/themes/<name>/` or wallpapers in a theme's `backgrounds/` folder.
-- **Overwritten**: local edits to any other file the repo ships (Quickshell, the themes, `uwsm/env`,
-  `hyprsunset.conf`, the rest of `hypr/config/*.lua`…). The previous copy goes to
-  `~/.local/state/wasdjy/backup/<YYYYmmdd-HHMMSS>/` with the same relative path
-  (e.g. `.../backup/20261119-120000/.config/hypr/hyprland.lua`), so you can get it back from there.
+`wasdjy-doctor` lists the apps that differ from the repo. `wasdjy-refresh <app>` restores one
+([Maintenance](maintenance.md#restore-an-apps-config)).
 
-`wasdjy-doctor` warns about every app in `~/.config` that differs from the repo (it never overwrites them itself), and
-`wasdjy-refresh <app>` puts the repo's version back ([Maintenance](maintenance.md#restoring-an-apps-config-wasdjy-refresh)).
+## Your own files
 
-## Your own files: `user.*`
+They are loaded **last**, so they win over the defaults.
 
-They are loaded **last**, so they win over the defaults. The installer creates them with commented examples on the
-first run and never overwrites them afterwards.
-
-**`~/.config/hypr/config/user.lua`**: Hyprland, loaded at the end of `hyprland.lua`. Add binds or change any option
-from the other modules (copy the pattern from [`binds.lua`](../.config/hypr/config/binds.lua) or the
-[keybindings](keybindings.md) list):
+**Hyprland**, `~/.config/hypr/config/user.lua`:
 
 ```lua
 hl.bind("SUPER + E", hl.dsp.exec_cmd("firefox"), { description = "Firefox" })
 hl.config({ general = { gaps_out = 8 } })
 ```
 
-**`~/.config/ghostty/user.ghostty`**: Ghostty, loaded after `config.ghostty`. The colors come from the theme; font and size are
-Ghostty's defaults. What you set here wins, e.g.:
+**Ghostty**, `~/.config/ghostty/user.ghostty`:
 
 ```ini
 font-size = 15
 ```
 
-**`~/.config/nvim/lua/user.lua`**: Neovim (`nvim`), loaded at the end of `init.lua`:
+**minivim**, `~/.config/nvim/lua/user.lua`:
 
 ```lua
 vim.o.wrap = true
 ```
 
-## Colors and themes
+## Colors
 
-Don't edit the generated color files (they start with `Generado por wasdjy-theme`) or a shipped theme's
-`theme.json`: both are overwritten. Make your own theme in a new folder instead, which updates leave alone
-([Creating a theme](themes.md#create-your-own-theme)).
+Do not edit generated files or a shipped `theme.json`: both are overwritten.
+[Create your own theme](themes.md#create-your-own-theme) instead.
 
-## Other files
+## Languages
 
-These are shipped by the repo, so edits to them are replaced on the next update (they stay in the backup):
+wasdjy is in English and ships no translations. Dates follow your locale (`LC_TIME`).
 
-| File | What |
-|---|---|
-| `~/.config/uwsm/env` and `~/.config/hypr/config/environment.lua` | Environment variables (`environment.lua` reads them from `uwsm/env` and `uwsm/env.d/gpu`). NVIDIA variables are generated by a full `install.sh` run (not `--update`) into `uwsm/env.d/gpu`; on a hybrid laptop add them there yourself only if you really want them |
-| `~/.config/hypr/hyprsunset.conf` | Night light schedule and temperature |
+- **Keyboard layout**: `kb_layout` in `~/.config/hypr/config/inputs.lua`.
+- **Session language**: write `export LANG=es_ES.UTF-8` in `~/.config/uwsm/env.d/locale`, then log out and in.
+- **Add a translation**: create `lib/i18n/<language>.json` in the repo (for example `fr.json`), a flat JSON object
+  from English text to translation, keeping `%1`, `%2`. It covers `wasdjy-theme`, `wasdjy-background` and the
+  login clock format. The bash scripts are English only.
 
-Hyprland options from these modules can be overridden in `user.lua` instead.
+The language is the first one set of `LC_ALL`, `LC_MESSAGES` and `LANG`.

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Migrations: scripts in migrations/ that run only once per machine, to bring an
 # existing install up to date (renamed files, a new package, a setting that copying
-# the files doesn't re-apply...). Convention in migrations/README.md.
+# the files doesn't re-apply...). Convention in docs/development.md.
 #
 #   wasdjy-migrate              runs, in order, the migrations not applied yet
 #   wasdjy-migrate --mark-all   marks them all as applied without running them (fresh install)

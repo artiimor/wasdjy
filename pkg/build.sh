@@ -78,7 +78,7 @@ if [[ -n "${GPGKEY:-}" && ${#built[@]} -gt 0 ]]; then
 	cd "$OUT/db"
 	gh release view "$TAG" >/dev/null 2>&1 ||
 		gh release create "$TAG" --latest=false --title "wasdjy pacman repo" \
-			--notes "pacman repo of wasdjy, built by .github/workflows/packages.yml. See pkg/README.md."
+			--notes "pacman repo of wasdjy, built by .github/workflows/packages.yml. See docs/development.md."
 	# The current db (only a new release has none: a failed download must not reset it)
 	if grep -qxF "$DB.db.tar.gz" <<<"$assets"; then
 		gh release download "$TAG" --clobber -p "$DB.db.tar.gz" -p "$DB.files.tar.gz"

@@ -5,10 +5,6 @@ Everything here comes from [`binds.lua`](../.config/hypr/config/binds.lua) and
 [`inputs.lua`](../.config/hypr/config/inputs.lua). Add your own in `~/.config/hypr/config/user.lua`
 ([Customizing](customizing.md)).
 
-Sections:
-[Apps and panels](#apps-and-panels) · [Windows](#windows) · [Workspaces and monitors](#workspaces-and-monitors) ·
-[Hardware keys, gestures and mouse](#hardware-keys-gestures-and-mouse) · [Keyboard remapping (keyd)](#keyboard-remapping-keyd)
-
 "Super" is whatever key Hyprland receives as Super. With the bundled keyd config it's the physical
 left **Alt** key ([below](#keyboard-remapping-keyd)).
 
@@ -16,10 +12,12 @@ left **Alt** key ([below](#keyboard-remapping-keyd)).
 
 | Keys | Action |
 |---|---|
-| Super+Space | [App launcher](bar.md#app-launcher) |
-| Super+T | Theme picker |
+| Super+Space | [App launcher](bar.md#launcher) |
+| Super+T | [Theme picker](themes.md) |
+| Super+Escape | Power menu |
+| Super+F | File manager in the bar (yazi) |
+| Super+Shift+F | File manager (Dolphin) |
 | Super+Enter | Terminal (Ghostty) |
-| Super+F | File manager (yazi in Ghostty) |
 | Super+Ctrl+T | Text editor (GNOME Text Editor) |
 | Super+Shift+C / XF86Calculator | Calculator (GNOME Calculator) |
 | Ctrl+Shift+Esc | System monitor (btop in a terminal) |
@@ -27,8 +25,8 @@ left **Alt** key ([below](#keyboard-remapping-keyd)).
 | Super+Shift+P | Screenshot of a region, saved in `Pictures/Screenshots` and copied |
 | Super+Ctrl+L | Lock screen |
 
-The default apps are set in `~/.config/hypr/config/variables.lua`. What has no shortcut is listed in
-[bar.md](bar.md#without-a-menu-from-a-terminal).
+The default apps are set in `~/.config/hypr/config/variables.lua`. What has no shortcut is in
+[Bar and shell](bar.md#commands-without-a-menu).
 
 ## Windows
 
@@ -42,7 +40,7 @@ The default apps are set in `~/.config/hypr/config/variables.lua`. What has no s
 | Super+D | Toggle floating / tiling |
 | Super+Shift+M | Maximize (toggle) |
 | Super+Ctrl+J | Toggle split direction |
-| Super+Alt+D | Cycle this workspace's layout: tiling → [floating](modes.md#desktop-mode-titlebars) → scrolling |
+| Super+Alt+D | Cycle this workspace's layout: [floating](layouts.md) → scrolling → tiling |
 | Alt+Tab | Next window (brings it to the front) |
 | Super+Left drag | Move window |
 | Super+Right drag | Resize window |
@@ -78,11 +76,10 @@ on another monitor is brought to the current one. Number keys are bound by keyco
 | 3-finger swipe up | Fullscreen |
 | 3-finger swipe left | Toggle floating |
 
-In desktop mode, clicking a window raises it and double-clicking the
-titlebar toggles maximize ([details](modes.md#desktop-mode-titlebars)).
+In floating workspaces, clicking a window raises it and double-clicking the
+title bar toggles maximize ([Layouts](layouts.md)).
 
-The screen dims after 2.5 minutes idle, locks after 5, turns off after 5.5 and suspends after 15
-(`hypr/hypridle.conf`).
+Idle times are in [Hyprland](hyprland.md#idle-and-night-light).
 
 ## Keyboard remapping (keyd)
 
@@ -105,3 +102,6 @@ The installer detects a ThinkPad (`/sys/class/dmi/id/product_version` / `product
 there; on other machines it defaults to no (and `--yes` skips it). Without `/etc/keyd/thinkpad.conf`, `keyd.lua` does
 nothing, so other keyboards keep their normal layout. To opt in on another laptop with an AT keyboard, answer yes in
 the installer (or copy `system/etc/keyd/thinkpad.conf` to `/etc/keyd/` and enable keyd).
+
+If you run keyd with your own configuration and do not want the swap, remove `/etc/keyd/thinkpad.conf` and run
+`keyd bind reset`, or remove `require("config.keyd")` from `hyprland.lua` (an update restores that line).

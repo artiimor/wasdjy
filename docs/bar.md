@@ -1,94 +1,85 @@
-# Bar, launcher and shell
+# Bar and shell
 
-One Quickshell process (`qs`) draws the whole interface. The bar, launcher, panels and notifications come from
-[wasdjy-bar](https://github.com/artiimor/wasdjy-bar), a separate repo; this one adds the lock screen,
-polkit dialog and battery warnings.
-
-- [The bar](#the-bar)
-- [App launcher](#app-launcher)
-- [Panels](#panels)
-- [Lock screen, polkit](#lock-screen-polkit)
-- [Without a menu: from a terminal](#without-a-menu-from-a-terminal)
-- [Web apps](#web-apps)
-- [Working on the bar](#working-on-the-bar)
-- [If something doesn't work](#if-something-doesnt-work)
-- [Related](#related)
+One [Quickshell](https://quickshell.org) process (`qs`) draws the bar, dock, launcher, panels, notifications,
+wallpaper and lock screen. It all comes from [wasdjy-bar](https://github.com/artiimor/wasdjy-bar), a separate repo.
 
 ## The bar
 
-Two floating pills at the top:
+| Where | What |
+|---|---|
+| Top left | Workspaces of that monitor. Click one to go there. |
+| Center | A pill with the clock. It turns into whatever you open: launcher, themes, power menu, files, music or a new notification. |
+| Top right | System tray (behind an arrow), battery (laptops), brightness, audio, Bluetooth, Wi-Fi and notifications. |
+| Bottom | Dock with the apps of the current workspace. It appears when the pointer touches the edge. |
 
-- **Left**: the workspaces of that monitor. Click one to go there.
-- **Center**: battery (laptops), brightness, audio, clock, Bluetooth, Wi-Fi and notifications. The last icon switches
-  the pill between this view and the music player (previous, play / pause, next, with a `cava` visualizer).
+The button next to the clock switches between the clock and the music player (previous, play/pause, next and a
+visualizer).
 
-Clicking outside an open panel closes it.
+## Launcher
 
-## App launcher
-
-**Super+Space**, or click the clock. Type part of a name, move with **Up / Down**, **Enter** or a click to open,
-**Esc** to close. Terminal apps open in Ghostty.
+Press **Super+Space** or click the clock. Type part of a name, move with **Up / Down**, open with **Enter** or a
+click, close with **Esc**. Terminal apps open in Ghostty.
 
 ## Panels
 
 | Panel | Open it | What it does |
 |---|---|---|
-| Themes | **Super+T** | a card per theme; click to apply ([themes.md](themes.md)) |
-| Audio | audio icon | volume slider |
-| Brightness | brightness icon | brightness slider |
-| Wi-Fi | network icon | on / off, scan, connect (asks for the password) |
-| Bluetooth | Bluetooth icon | on / off, discover, connect or disconnect |
-| Notifications | bell icon | list (click one to dismiss it) and a switch for the pop-ups (a new notification shows in the center pill for 5 s) |
+| Themes | **Super+T** | Pick a [color theme](themes.md). |
+| Power menu | **Super+Escape** | Lock, suspend, restart, turn off, close session. |
+| Files | **Super+F** | [yazi](https://yazi-rs.github.io) inside the center pill. It closes when you quit yazi. |
+| Audio | Audio icon | Volume of the default output. The arrow lists all outputs, to pick one or set its volume. |
+| Brightness | Brightness icon | Brightness, night light on/off and temperature. |
+| Wi-Fi | Network icon | On/off, scan, connect, disconnect, forget. |
+| Bluetooth | Bluetooth icon | On/off, scan, pair, connect, disconnect, forget. |
+| Notifications | Bell icon | History (click to dismiss) and a switch for pop-ups. |
 
-The launcher and themes panels also open from a terminal: `qs ipc call panel toggle launcher` (or `themes`).
+Panels also open from a terminal: `qs ipc call panel toggle <name>`, with `launcher`, `themes`, `powermenu`,
+`yazi`, `audio`, `bright`, `wifi`, `bluetooth` or `notification`.
 
-## Lock screen, polkit
+When the volume or brightness changes, the matching panel shows for a moment.
 
-When the volume or the brightness changes, the bar shows its panel for a moment (not on mute,
-and for brightness only with an `amdgpu_bl1` backlight). The volume keys run `wpctl` (5% steps,
-100% max); the brightness keys run `brightnessctl -c backlight` (5% steps), which does nothing without a backlight in
-`/sys/class/backlight`.
+The file panel is a terminal inside the bar. It uses the colors of the active theme
+([details](themes.md#what-changes-and-when)).
 
-**Super+Ctrl+L** locks (`loginctl lock-session`). `hypridle` also dims the screen at 2.5 min, locks at 5 min, turns the
-screen off at 5.5 min and suspends at 15 min. The lock screen is a Wayland session lock checked with PAM. If Quickshell
-isn't running, `hyprlock` is the fallback.
+## Lock screen
 
-When something needs privileges (`pkexec`, mounting disks…), `hyprpolkitagent` shows a dialog asking for the password.
+**Super+Ctrl+L** locks the session. The lock screen shows the theme's wallpaper, the time, the date and a password
+field. If Quickshell is not running, `hyprlock` is used instead. The idle times are in
+[Hyprland](hyprland.md#idle-and-night-light).
 
-## Without a menu: from a terminal
+Programs that need privileges (`pkexec`, mounting disks) get a password dialog from `hyprpolkitagent`.
+
+## Commands without a menu
 
 | What | Command |
 |---|---|
-| Update, check, restore an app's config | `wasdjy-update`, `wasdjy-doctor`, `wasdjy-refresh <app>` ([maintenance.md](maintenance.md)) |
-| Background | `wasdjy-background` ([themes.md](themes.md)) |
+| Change background | `wasdjy-background` ([Themes](themes.md#backgrounds)) |
 | Clipboard history | `cliphist list \| fzf \| cliphist decode \| wl-copy` |
 | Night light off / warmer now | `hyprctl hyprsunset identity` / `hyprctl hyprsunset temperature 4000` |
-| Suspend, restart, shut down, log out | `systemctl suspend`, `systemctl reboot`, `systemctl poweroff`, `uwsm stop` |
+| Update and check | `wasdjy-update`, `wasdjy-doctor` ([Maintenance](maintenance.md)) |
 
-The night light follows the schedule in `~/.config/hypr/hyprsunset.conf`. *Update wasdjy* and *Check wasdjy* are also
-entries in the app launcher.
+*Update wasdjy* and *Check wasdjy* are also in the launcher.
 
 ## Web apps
 
-Proton Mail, Calendar and Drive, WhatsApp and YouTube ship as Brave app windows (`.desktop` files in
-`~/.local/share/applications`).
+Proton Mail, Proton Calendar, Proton Drive, WhatsApp and YouTube ship as Brave app windows
+(`~/.local/share/applications`).
 
 ## Working on the bar
 
-`install.sh` and `wasdjy-update` run `bin/wasdjy-bar-sync`, which clones or pulls the bar into
-`~/.local/share/wasdjy-bar` and merges its files into `~/.config/quickshell` (the bar is the only shell).
-Edit it in the clone, run `wasdjy-bar-sync --no-pull` (Quickshell reloads on save), and commit there.
+`install.sh` and `wasdjy-update` run `wasdjy-bar-sync`. It clones or pulls the bar into `~/.local/share/wasdjy-bar`
+and copies it to `~/.config/quickshell`.
 
-## If something doesn't work
+To change it, edit the clone, run `wasdjy-bar-sync --no-pull` (Quickshell reloads on save) and commit there. Edits
+made directly in `~/.config/quickshell` are lost on the next update.
 
-- **No bar, launcher or wallpaper**: run `qs` in a terminal to see the errors, or `wasdjy-doctor`.
-- **The bar and the wallpaper are missing**: the sync failed; run `wasdjy-bar-sync`.
-- **Wi-Fi or Bluetooth panel is empty**: check that NetworkManager (`nmcli`) or BlueZ (`bluetoothctl`) is up.
-- **The brightness icon or slider does nothing**: the bar only reads the `amdgpu_bl1` backlight; the brightness keys work
-  with any panel.
-- **No night light**: `hyprsunset` isn't running; it starts from `hypr/config/autostart.lua`.
+Some texts of the bar (panel titles, lock screen) are in Spanish.
 
-## Related
+## Troubleshooting
 
-[modes.md](modes.md) · [themes.md](themes.md) · [keybindings.md](keybindings.md) · [maintenance.md](maintenance.md) ·
-[languages.md](languages.md) · [customizing.md](customizing.md) · [install.md](install.md)
+| Problem | What to do |
+|---|---|
+| No bar, launcher or wallpaper | Run `qs` in a terminal to read the errors, or `wasdjy-doctor`. If the bar was never downloaded, run `wasdjy-bar-sync`. |
+| Wi-Fi or Bluetooth panel is empty | Check that NetworkManager (`nmcli`) and BlueZ (`bluetoothctl`) are running. |
+| The brightness slider shows nothing | The bar only reads the `amdgpu_bl1` backlight. The brightness keys work with any panel. |
+| No night light | Check that `hyprsunset` is running. |

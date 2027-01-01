@@ -1,168 +1,208 @@
-# Installation in detail
+# Installation
 
-This page covers the requirements, what [`install.sh`](../install.sh) does step by step, a manual install and how
-to revert it. The short version is in the [README](../README.md#install).
+Install on top of an existing CachyOS or Arch Linux system with [`install.sh`](../install.sh), or erase a disk with
+the [ISO](#install-from-the-iso).
 
 ## Requirements
 
-- **CachyOS or Arch Linux** (the installer needs `pacman`; it refuses to run without it). On plain Arch, the optional apps
-  CachyOS ships prebuilt (`brave-bin`, `proton-pass`, `claude-code`) come from the AUR (with `makepkg` if there's no
-  `paru`/`yay`), so the first install takes longer. Plymouth also needs the `plymouth` hook and `splash` on the kernel
-  command line (the installer warns if they're missing).
-- **Hyprland 0.57 or newer** (the config is Lua, which older versions don't support).
-- A normal user with `sudo`. Don't run the installer as root (it refuses).
-- Internet access for the packages. The installer adds the **wasdjy pacman repo** to `/etc/pacman.conf` (signed with
-  [`pkg/wasdjy.gpg`](../pkg/wasdjy.gpg), served from this repo's GitHub releases) and installs the `wasdjy-desktop`
-  metapackage, which pulls in the whole desktop plus our own package (`wasdjy-plymouth`) and prebuilt AUR ones (`bzmenu`, `whitesur-icon-theme`…). Nothing is downloaded or built by hand.
+| Need | Detail |
+|---|---|
+| CachyOS or Arch Linux | The installer needs `pacman` |
+| Hyprland 0.57 or newer | The config is Lua |
+| A normal user with `sudo` | The installer refuses to run as root |
+| Internet | For the packages and the bar |
 
-When it finishes, reboot and pick the **Hyprland (uwsm-managed)** session. The repo stays in `~/.local/share/wasdjy`
-(like Omarchy): its `bin/` holds the `wasdjy-*` commands and is added to the `PATH` by `~/.config/uwsm/env` (Hyprland
-session) and `~/.profile` (TTY/ssh). Cloned somewhere else, the installer links `~/.local/share/wasdjy` to your clone.
+On plain Arch, the optional apps that CachyOS ships prebuilt (`brave-bin`, `proton-pass`, `claude-code`) come from
+the AUR, so the first install takes longer.
 
-After installing, log in: the desktop follows your system [language](languages.md),
-the shortcuts are in [keybindings.md](keybindings.md) and [`wasdjy-update`](maintenance.md#updating) keeps it up to date.
+## Install
+
+As your user:
 
 ```sh
-~/.local/share/wasdjy/install.sh            # asks before each step (Enter = yes)
-~/.local/share/wasdjy/install.sh --yes      # does everything without asking (-y also works)
-~/.local/share/wasdjy/install.sh --update   # only steps 3 and 4, without asking (what wasdjy-update runs)
+git clone https://github.com/artiimor/wasdjy.git ~/.local/share/wasdjy && ~/.local/share/wasdjy/install.sh
 ```
 
-## What `install.sh` does
-
-| Step | What happens |
+| Option | What |
 |---|---|
-| **0. CachyOS desktop presets** | CachyOS editions install a package with their own desktop config (`cachyos-hyprland-settings`, `cachyos-kde-settings`, `cachyos-niri-settings`…, all providing `cachyos-desktop-settings`). It lives in `/etc/skel`, so it was copied into your home when your user was created (Hyprland, waybar, mako, wofi, GTK, Qt/Kvantum…); KDE and GNOME also add an `sddm.conf.d` and a system dconf database. If one is installed, it offers to move to the backup the leftovers in `~` that are still identical to the `/etc/skel` copy and that this repo doesn't ship (the ones it ships are replaced in step 3), warns about the ones you edited (they stay), and uninstalls the package along with its dependencies that nothing else uses (the edition's shell, e.g. Noctalia). The packages this desktop needs are marked as explicitly installed first, so they stay. |
-| **1. Desktop packages** | Adds the [wasdjy repo](#the-wasdjy-repo) to `/etc/pacman.conf` and runs `pacman -Syu --needed wasdjy-desktop`, the metapackage that pulls in the desktop, terminal, font and login/boot groups plus the wasdjy ones ([packages](#packages)). If that fails (e.g. the repo is unreachable), it falls back to `pacman -Syu` and the lists one by one: packages missing from your repos (e.g. CachyOS-only ones on plain Arch) are reported and tried from the AUR (`paru`/`yay` if present, otherwise `makepkg`); if a batch conflicts, it retries one by one. Our own `wasdjy-*` packages only exist in the repo, so that fallback has no title bars or Plymouth theme. |
-| **1b. GPU** | Detects the graphics cards from PCI (`/sys/bus/pci/devices`). Intel: offers `intel-media-driver` (VA-API). NVIDIA: if `nvidia-utils` is already installed (CachyOS does it with `chwd`) nothing is installed; on CachyOS without drivers it offers `chwd -a`; on plain Arch it decides by the card's generation (PCI device ID): Turing/RTX 20/GTX 16 or newer (ID `0x1e00` and up) gets `nvidia-open-dkms nvidia-utils egl-wayland libva-nvidia-driver` plus the headers of each installed kernel that are in your repos (asked, yes with `--yes`); older cards (Pascal, Volta, Maxwell…) aren't supported by the open module and `nvidia-utils` would blacklist nouveau, leaving no graphics, so they stay on nouveau with a warning (their proprietary branch, `nvidia-580xx-dkms`, is only in the AUR). If NVIDIA is the primary GPU (the only one, or the boot GPU) and `nvidia-utils` is installed, it writes `LIBVA_DRIVER_NAME`, `__GLX_VENDOR_LIBRARY_NAME` and `NVD_BACKEND` to `~/.config/uwsm/env.d/gpu`; on hybrid laptops (Intel/AMD iGPU + NVIDIA) it doesn't, since forcing them breaks the session. The file is regenerated on every full run. |
-| **2. Extra apps** (optional) | The `APPS` list in [`lib/packages.sh`](../lib/packages.sh) (Firefox, Brave, Spotify, Proton Pass, Proton VPN, Claude Code, GitHub CLI), installed the same way as step 1. |
-| **3. Configuration files** | Links `~/.local/share/wasdjy` to the repo if it was cloned elsewhere, runs the pending [migrations](maintenance.md#migrations) (`wasdjy-migrate`; on a fresh install they're only marked as applied), copies `.config/` → `~/.config/`, `.local/share/applications/` (web apps) → `~/.local/share/applications/`, and `.bashrc`, `.bash_profile`, `.profile` → `~`. [Details below](#step-3-in-detail). |
-| **3b. Shell** | If your login shell isn't bash (CachyOS defaults to fish), offers `chsh -s /bin/bash`. |
-| **4. Theme** | Runs `wasdjy-theme <theme>` (your current theme if you already had one, otherwise **srcery**) (it also sets light or dark GTK, Qt and icons to match it). |
-| **5. Window buttons** | Builds the title bar plugin (`hyprbars`, from [hyprland-plugins](https://github.com/hyprwm/hyprland-plugins)) with `hyprpm`, which needs a running Hyprland: installing from the ISO or a TTY, run `wasdjy-update` after the first login. Offers to show the window buttons in the header of GTK apps and Brave (GTK `button-layout`, and Brave's own title bar with the GTK theme, only if Brave is closed). |
-| **6. System (sudo)** | Each part is asked separately: **wasdjy name** (writes `/etc/os-release` from the base system's with `NAME="wasdjy"` and `PRETTY_NAME="wasdjy (based on CachyOS)"`, or Arch Linux, keeping `ID`, `ID_LIKE`, `LOGO` and the base URLs that tools rely on (`HOME_URL` points to wasdjy); the generator `/usr/lib/wasdjy/os-release` and the pacman hook `/etc/pacman.d/hooks/wasdjy-os-release.hook` redo it after upgrades that rewrite it); **greetd + ReGreet** (installs `system/etc/greetd/*` (the desktop's GTK theme, WhiteSur icons and Adwaita cursor) and the greeter background, sets the greeting to your hostname and the clock's locale and date format to the system's date locale (`LC_TIME`, or else `LANG`, from `localectl`), disables whatever display manager is active and enables greetd, and uninstalls `noctalia-greeter` if the CachyOS Hyprland edition left it); **Limine** (puts the logo as wallpaper and "wasdjy" branding in a marked block at the top of `limine.conf`, copying `wasdjy.png` to the ESP; entries are untouched); **Plymouth "sobrio"** (installs `wasdjy-plymouth`, sets it as default and regenerates the initramfs with `limine-mkinitcpio` or `mkinitcpio -P`); **keyd** (installs `system/etc/keyd/thinkpad.conf`: Alt/Super swap and CapsLock as Control; enables keyd and adds you to the `keyd` group. The default answer depends on the hardware: yes if a ThinkPad is detected via DMI, no otherwise, and `--yes` follows that default; see [keyd](keybindings.md#keyboard-remapping-keyd)); **automatic time zone** (installs the NetworkManager dispatcher script `system/etc/NetworkManager/dispatcher.d/90-timezone` and enables `NetworkManager-dispatcher`: on each connection it sends your public IP to ipinfo.io and sets the time zone it returns; it does nothing while a VPN is active); **password attempts** (installs `system/etc/security/faillock.conf` with `deny = 10`: 10 failed passwords lock the account for 10 minutes, instead of 3; it affects sudo and the lock screen); **power profile** (laptops only: installs `system/etc/udev/rules.d/90-power-profile.rules` and reloads udev; unplugging switches power-profiles-daemon to `power-saver` and plugging in to `balanced`. It only acts on plug/unplug events, so at boot the last profile stays, and if the daemon isn't running the rule just fails silently); **less RAM** (installs `system/etc/tmpfiles.d/wasdjy-memory.conf` and applies it now: transparent huge pages only for programs that request them, `madvise` instead of the kernel's `always`, which bloats every Qt/Electron program by tens of MB; and `system/etc/modprobe.d/wasdjy-ttm.conf`, which caps the TTM GPU page pool at 128 MB instead of half the RAM, regenerating the initramfs because it only applies when the module loads; it does nothing on GPUs without TTM); **services** (enables NetworkManager, bluetooth and power-profiles-daemon). Files it replaces under `/etc` are backed up to `~/.local/state/wasdjy/backup/<timestamp>/system/etc/...`. |
+| (none) | Asks before each step (`Enter` = yes) |
+| `--yes`, `-y` | Does everything without asking |
+| `--update` | Only steps 3 and 4, without asking (used by `wasdjy-update`) |
 
-The script is safe to re-run: `pacman` uses `--needed`, overwritten files are backed up, and the machine and user
-files are kept ([Customizing](customizing.md)). It asks for `sudo` once at the start and keeps it alive (not with
-`--update`). A failed package or AUR build is only a warning. Its prompts follow your
-[language](languages.md) (`[Y/n]`: `y`/`s` or Enter means yes).
+When it finishes, reboot and pick the **Hyprland (uwsm-managed)** session. Then see the
+[keybindings](keybindings.md); [`wasdjy-update`](maintenance.md#updating) keeps everything up to date.
 
-### Step 3 in detail
+The repo stays in `~/.local/share/wasdjy`; if you cloned it elsewhere, the installer links it there. Its `bin/`
+folder is added to the `PATH`.
 
-- **Backups**: every file it would overwrite is first saved to `~/.local/state/wasdjy/backup/<YYYYmmdd-HHMMSS>/`,
-  keeping the same relative path. Copying is done with `rsync -a --backup`, so nothing in your `~/.config` is deleted,
-  only overwritten. What is kept and how to customize safely: [Customizing](customizing.md).
-- **Monitors**: on a first install (no `monitors.lua` yet) it writes one with a rule per connected output, read
-  from `hyprctl monitors` if Hyprland is running or from `/sys/class/drm` otherwise. Scale is a guess from the
-  resolution (internal panel ≥ 2560 wide → 1.6, ≥ 3200 → 2; external 4K → 1.5; `auto` if it wouldn't divide evenly),
-  plus a catch-all rule (`preferred`, `auto`, scale `auto`) for anything plugged in later. If nothing is detected
-  the repo's catch-all-only file stays, which works on any machine.
-- **Cursor**: Adwaita (GTK and `uwsm/env`, read by `hypr/config/environment.lua`). It also writes
-  `~/.icons/default/index.theme` (for X11 apps) and sets the GNOME cursor setting.
-- Makes `bin/wasdjy-*` and the Quickshell scripts executable, and runs `xdg-user-dirs-update`.
+The script is safe to run again: installed packages are skipped, overwritten files are backed up and
+[your files](customizing.md#what-an-update-keeps) are kept.
 
-### Packages
+## What the installer does
 
-The lists live in [`lib/packages.sh`](../lib/packages.sh), shared by `install.sh`, `wasdjy-doctor` (which offers to install the missing ones)
-and the `wasdjy-desktop` metapackage: `DESKTOP` (Hyprland, Quickshell and what the binds and the bar use), `TERMINAL`
-(Ghostty, shell tools, Neovim), `FONTS` (Nerd Fonts, Inter, Noto), `SYSTEM` (greetd, ReGreet,
-Plymouth, keyd), `WASDJY` (served by the wasdjy repo: our own packages and prebuilt AUR ones such as `bzmenu` and
-`whitesur-icon-theme`) and the optional `APPS` of step 2 (optional dependencies of the metapackage).
+| Step | What |
+|---|---|
+| 0. CachyOS presets | Removes the desktop preset of your CachyOS edition, if any |
+| 1. Packages | Adds the [wasdjy repo](development.md#packages) and installs `wasdjy-desktop` |
+| 1b. Graphics | Installs missing GPU drivers |
+| 2. Extra apps | Optional: Firefox, Brave, Spotify, Proton Pass, Proton VPN, Claude Code, GitHub CLI |
+| 3. Files | Copies the configuration and the bar |
+| 3b. Shell | Offers bash as your shell (CachyOS defaults to fish) |
+| 4. Theme | Applies your current theme, or `srcery` |
+| 5. Title bars | Builds the [title bar plugin](layouts.md#title-bars) and moves window buttons into GTK and Brave headers |
+| 6. System | Optional system settings, asked one by one |
 
-### The wasdjy repo
+### Step 0: CachyOS presets
 
-A signed pacman repo built by this repo's CI (sources in [`pkg/`](../pkg)) and served from its GitHub releases.
-`install.sh` (and `wasdjy-doctor` or a migration on existing installs) trusts the key [`pkg/wasdjy.gpg`](../pkg/wasdjy.gpg)
-(`pacman-key --add` and `--lsign-key`) and appends to `/etc/pacman.conf`:
+CachyOS editions install a package with their own desktop config (`cachyos-hyprland-settings`, `-kde-`, `-niri-`…),
+copied into your home when your user was created. The installer offers to:
+
+- move to the backup the leftovers in `~` that you never edited and that wasdjy does not ship;
+- warn about the ones you edited (they stay);
+- uninstall the package and the dependencies nothing else uses.
+
+### Step 1: packages
+
+The lists are in [`lib/packages.sh`](../lib/packages.sh), also used by `wasdjy-doctor`. The repo is trusted with
+[`pkg/wasdjy.gpg`](../pkg/wasdjy.gpg) and added at the end of `/etc/pacman.conf`:
 
 ```ini
 [wasdjy]
 Server = https://github.com/artiimor/wasdjy/releases/download/repo
 ```
 
-| Package | What it is |
+If the repo fails, packages are installed one by one with pacman and the AUR. The `wasdjy-*` packages only exist in
+the repo, so the Plymouth theme and the bar's terminal colors are missing then.
+
+### Step 1b: graphics
+
+| Card | What happens |
 |---|---|
-| `wasdjy-desktop` | Metapackage: everything in the lists above (`APPS` as optional) |
-| `wasdjy-plymouth` | The Plymouth theme `sobrio` (doesn't set it as default: step 6 does) |
+| Intel | Offers `intel-media-driver` (video acceleration) |
+| NVIDIA with drivers installed | Nothing to install |
+| NVIDIA on CachyOS | Offers `chwd -a` |
+| NVIDIA RTX 20 / GTX 16 or newer on Arch | Offers `nvidia-open-dkms` and the kernel headers |
+| Older NVIDIA on Arch | Stays on nouveau, with a warning |
+
+If NVIDIA is the primary GPU and its driver is installed, its variables are written to
+`~/.config/uwsm/env.d/gpu`. Not on hybrid laptops.
+
+### Step 3: files
+
+| Source | Destination |
+|---|---|
+| `.config/` | `~/.config/` |
+| [wasdjy-bar](bar.md#working-on-the-bar) | `~/.config/quickshell/` |
+| `.local/share/applications/` | `~/.local/share/applications/` |
+| `.bashrc`, `.bash_profile`, `.profile` | `~` |
+
+- Before copying, pending [migrations](maintenance.md#migrations) run.
+- Overwritten files go to `~/.local/state/wasdjy/backup/<date>/`. Nothing is deleted.
+- On a first install, `monitors.lua` is written with one rule per connected screen and a guessed scale, plus a
+  general rule for screens plugged in later.
+- The cursor is set to Adwaita.
+
+### Step 6: system
+
+Each part is asked separately. Files replaced under `/etc` are backed up.
+
+| Part | What it does |
+|---|---|
+| wasdjy name | `/etc/os-release` says "wasdjy (based on CachyOS)", or Arch Linux. A pacman hook keeps it |
+| Login screen | greetd + ReGreet, replacing your display manager |
+| Plymouth | Boot theme `sobrio`. It needs the `plymouth` hook and `splash` on the kernel command line |
+| Limine | Logo and name on the boot menu; entries are untouched (only if Limine is installed) |
+| keyd | Swaps Alt and Super, Caps Lock becomes Control. Default yes only on a ThinkPad ([details](keybindings.md#keyboard-remapping-keyd)) |
+| Time zone | Set from your public IP (sent to ipinfo.io) on each network connection; not over VPN |
+| Password attempts | Locks after 10 failures instead of 3 |
+| Power profile | Laptops: `power-saver` on battery, `balanced` when plugged in, on plug and unplug |
+| Less RAM | Huge pages only on request and a 128 MB GPU page pool; rebuilds the initramfs |
+| Services | Enables NetworkManager, bluetooth and power-profiles-daemon |
+
+## Install from the ISO
+
+Download it from the [`iso` release](https://github.com/artiimor/wasdjy/releases/tag/iso), write it to a USB stick
+and boot it. **The chosen disk is erased.** If the screen hangs, use the "safe graphics" boot entry.
+
+The installer, `wasdjy-install`, starts by itself. It asks with menus (arrows, type to search, **Esc** to go back):
+
+1. Keyboard layout (first, because passwords are typed with it).
+2. Network: a cable connects by itself, otherwise pick a Wi-Fi network.
+3. Disk to install to.
+4. User, password, computer name and optional disk encryption (LUKS).
+5. Language and time zone (guessed from your public IP with ipinfo.io).
+6. A summary to confirm.
+
+Then it runs unattended in two steps, showing progress and output on screen:
+
+1. **Base system**, with [archinstall](https://github.com/archlinux/archinstall).
+2. **Desktop**: clones this repo inside the new system and runs `install.sh --yes` as your user.
+
+| What you get | Detail |
+|---|---|
+| Disk | GPT (MBR on BIOS), 2 GiB FAT32 `/boot`, the rest btrfs with zstd: `@`, `@home`, `@log`, `@pkg` |
+| Snapshots | snapper for `/` and `/home`, with timeline and cleanup timers |
+| Boot | Limine and Plymouth |
+| System | `linux` kernel, zram swap, NetworkManager, PipeWire, Bluetooth |
+| Users | Your user with sudo; root is locked |
+
+If the desktop step fails, the system still boots: retry from the installer or run `install.sh` after logging in. Its
+log is `/var/log/wasdjy-install.log` on the new system.
+
+A failure, **Esc** or the end bring a menu (retry, start over, logs, shell, reboot, power off). **Alt+F2** is a spare
+console (user `root`, no password). To build the ISO yourself, see [Development](development.md#install-iso).
 
 ## Manual install
 
-If you'd rather copy only some pieces:
+To copy only some pieces:
 
 ```sh
 git clone https://github.com/artiimor/wasdjy.git ~/.local/share/wasdjy
 cd ~/.local/share/wasdjy
 cp -r .config/* ~/.config/
 cp .bashrc .bash_profile .profile ~/
-export PATH="$HOME/.local/share/wasdjy/bin:$PATH"   # already in uwsm/env and .profile for later sessions
-wasdjy-theme srcery  # or any other theme: generates the color files, GTK, Qt and icons
+export PATH="$HOME/.local/share/wasdjy/bin:$PATH"   # later sessions get it from uwsm/env and .profile
+wasdjy-theme srcery                                 # generates the color files
+wasdjy-bar-sync                                     # downloads the bar
+grep -rlI '@HOME@' ~/.config | xargs -r sed -i "s|@HOME@|$HOME|g"
 ```
 
-Then replace the `@HOME@` placeholder yourself:
-`grep -rlI '@HOME@' ~/.config ~/.local/share/applications | xargs -r sed -i "s|@HOME@|$HOME|g"`.
+This installs no packages.
 
-## Uninstalling / reverting
+## Uninstall
 
-There's no uninstall script. To go back:
+There is no uninstall script.
 
-1. **Restore your old files** from the backup made by the run you want to undo:
-
-   ```sh
-   ls ~/.local/state/wasdjy/backup/                                  # one folder per run
-   cp -a ~/.local/state/wasdjy/backup/<timestamp>/. ~/               # put the overwritten files back
-   ```
-
-   This restores only files that existed before and were overwritten; files the installer *added* stay where they are
-   (remove them by hand if you want, e.g. `~/.config/quickshell`, `~/.config/themes`, `~/.config/hypr/config`).
-2. **Undo the user-level extras** if you want:
-   `rm -r ~/.icons/default`,
-   `gsettings reset org.gnome.desktop.wm.preferences button-layout`, `chsh -s /usr/bin/fish` (CachyOS default shell).
-3. **Undo the system parts** (sudo):
-   - wasdjy name: `sudo rm /etc/pacman.d/hooks/wasdjy-os-release.hook /usr/lib/wasdjy/os-release` and restore `/etc/os-release` from the backup.
-   - Login screen: `sudo systemctl disable greetd` and re-enable your previous display manager (e.g. `sudo systemctl enable sddm`).
-   - Plymouth: `sudo plymouth-set-default-theme <another theme>` and regenerate the initramfs (`sudo limine-mkinitcpio` or `sudo mkinitcpio -P`).
-   - Packages and repo: `sudo pacman -R wasdjy-desktop wasdjy-plymouth` (the rest of the
-     desktop becomes orphans: `pacman -Qdtq`), then remove the `[wasdjy]` block from `/etc/pacman.conf`.
-   - Title bars: `hyprpm remove hyprland-plugins`.
-   - keyd: `sudo rm /etc/keyd/thinkpad.conf && sudo systemctl restart keyd` (or `sudo systemctl disable --now keyd`).
-   - Automatic time zone: `sudo rm /etc/NetworkManager/dispatcher.d/90-timezone`.
-   - Password attempts: restore `/etc/security/faillock.conf` from the backup (or set `deny = 3` again).
-   - Power profile: `sudo rm /etc/udev/rules.d/90-power-profile.rules && sudo udevadm control --reload`.
-   - Less RAM: `sudo rm /etc/tmpfiles.d/wasdjy-memory.conf /etc/modprobe.d/wasdjy-ttm.conf`, regenerate the initramfs and reboot.
-4. Remove the state files in `~/.local/state/` listed in [Runtime state](development.md#runtime-state).
-
-## Install ISO
-
-[`iso/build.sh`](../iso/build.sh) builds it from Arch's `releng` profile (archiso) plus
-[`iso/airootfs`](../iso/airootfs): the installer `wasdjy-install`, which starts by itself on tty1, and a
-**safe graphics** boot entry (`nomodeset`) for cards whose kernel driver hangs the console. The
-[ISO workflow](../.github/workflows/iso.yml) runs it by hand (Actions → ISO → Run workflow) and publishes the result to
-the `iso` release.
+**1. Restore your old files** from the backup of the run you want to undo:
 
 ```sh
-iso/build.sh        # needs docker running (privileged archlinux container); as root on Arch with archiso, runs directly
-                    # -> iso/out/wasdjy-<date>-x86_64.iso
+ls ~/.local/state/wasdjy/backup/                          # one folder per run
+cp -a ~/.local/state/wasdjy/backup/<timestamp>/. ~/       # put the overwritten files back
 ```
 
-`wasdjy-install` asks with menus ([gum](https://github.com/charmbracelet/gum); arrows, type to search, Esc to go back, twice in a search list):
-keyboard layout (first, since the passwords are typed with it), network (cable by itself; a Wi-Fi list otherwise), the
-disk (the whole disk is erased), user name and password, computer name, optional LUKS encryption (same password or
-another one), language and time zone (guessed from your public IP with ipinfo.io), and a summary to confirm. Then it
-writes an [archinstall](https://github.com/archlinux/archinstall) config and runs it unattended, in two steps shown live
-on screen: the step, its phase, the time, the space written, the seconds since the last output (with a warning after
-5 minutes of silence) and the tail of the output:
+Files the installer *added* stay; remove them by hand (for example `~/.config/quickshell`, `~/.config/themes`).
 
-- **Disk**: GPT (MBR on BIOS) with a 2 GiB FAT32 `/boot` and the rest btrfs with zstd compression and the subvolumes
-  `@` (`/`), `@home`, `@log` (`/var/log`) and `@pkg` (`/var/cache/pacman/pkg`); snapper with `root` and `home` configs
-  and its timeline/cleanup timers.
-- **Boot**: Limine (also installed at the removable path `EFI/BOOT`, for firmware that forgets boot entries), Plymouth.
-- **System**: `linux` kernel, zram swap, NetworkManager, pipewire, bluetooth, the user in `wheel` with sudo, root
-  without a password (locked).
-- **Desktop** (second step, after archinstall): inside the new system and as the new user, it clones this repo to `~/.local/share/wasdjy` and runs
-  `install.sh --yes` in its own D-Bus session, so its `gsettings` stick (sudo without a password only while it runs). The live system's `/sys` is the real hardware, so the
-  GPU (step 1b) and monitor detection see the machine being installed. Its log is `/var/log/wasdjy-install.log` on the
-  new system; if it fails the system still boots, and it can be retried from the installer or with `install.sh` after
-logging in.
+**2. Undo user settings:**
 
-It never leaves you at a bare shell: Esc, a failure or the end bring a menu (retry, start over, see the logs, open a
-shell, reboot, power off). Alt+F2 is a spare console (`root`, no password) to look around while it installs.
+```sh
+rm -r ~/.icons/default
+gsettings reset org.gnome.desktop.wm.preferences button-layout
+chsh -s /usr/bin/fish                                     # the CachyOS default shell
+hyprpm remove hyprland-plugins                            # title bars
+```
+
+**3. Undo the system parts** you installed (with sudo):
+
+| Part | How |
+|---|---|
+| wasdjy name | `sudo rm /etc/pacman.d/hooks/wasdjy-os-release.hook /usr/lib/wasdjy/os-release`, then restore `/etc/os-release` from the backup |
+| Login screen | `sudo systemctl disable greetd`, then enable your old one (for example `sudo systemctl enable sddm`) |
+| Plymouth | `sudo plymouth-set-default-theme <theme>`, then rebuild the initramfs (`sudo limine-mkinitcpio` or `sudo mkinitcpio -P`) |
+| keyd | `sudo rm /etc/keyd/thinkpad.conf && sudo systemctl restart keyd` |
+| Time zone | `sudo rm /etc/NetworkManager/dispatcher.d/90-timezone` |
+| Password attempts | Restore `/etc/security/faillock.conf` from the backup |
+| Power profile | `sudo rm /etc/udev/rules.d/90-power-profile.rules && sudo udevadm control --reload` |
+| Less RAM | `sudo rm /etc/tmpfiles.d/wasdjy-memory.conf /etc/modprobe.d/wasdjy-ttm.conf`, rebuild the initramfs, reboot |
+| Packages and repo | `sudo pacman -R wasdjy-desktop wasdjy-plymouth wasdjy-qmltermwidget` (what they pulled in shows up in `pacman -Qdtq`), then remove the `[wasdjy]` block from `/etc/pacman.conf` |
+
+**4. Remove the state files** listed in [Runtime state](development.md#runtime-state).
