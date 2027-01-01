@@ -14,10 +14,8 @@ local util = require("config.util")
 local MAXIMIZE = [[hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })']]
 local BAR_FONT = "GeistMono Nerd Font"
 
--- Apps with a header of their own (colored by wasdjy-theme): no hyprbars bar
--- firefox and derivated, gtk...Sí, y queda bastante más limpio. wasdjy-theme ya genera config/theme.lua, que Hyprland carga antes que las barras, así que basta con que escriba ahí los tres colores:Sí, y queda bastante más limpio. wasdjy-theme ya genera config/theme.lua, que Hyprland carga antes que las barras, así que basta con que escriba ahí los tres colores:
-local OWN_HEADER =
-"^(librewolf|firefox|brave-browser|org\\.gnome\\.Nautilus|org\\.gnome\\.TextEditor|org\\.gnome\\.Calculator)$"
+-- Apps with a header of their own (list in util.lua): no hyprbars bar
+local OWN_HEADER = "^(" .. table.concat(util.OWN_HEADER_CLASSES, "|"):gsub("%.", "\\.") .. ")$"
 
 if hl.plugin.hyprbars then
   hl.config({
@@ -46,8 +44,7 @@ if hl.plugin.hyprbars then
     { icon = "\u{eab8}", action = "hyprctl dispatch 'hl.dsp.window.close()'" },
     { icon = "\u{eab9}", action = MAXIMIZE },
   }) do
-    hl.plugin.hyprbars.add_button({ bg_color = "rgba(00000000)", fg_color = THEME_ACCENT, size = 22, icon = button.icon, action =
-    button.action })
+    hl.plugin.hyprbars.add_button({ bg_color = "rgba(00000000)", fg_color = THEME_ACCENT, size = 22, icon = button.icon, action = button.action })
   end
 
   -- Class rules, and the same again by tag: hyprbars creates the bar after the rules
