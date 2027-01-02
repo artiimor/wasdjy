@@ -23,7 +23,7 @@
 #   Browsers     LibreWolf and Firefox: userChrome.css and user.js    (when the browser opens)
 #   Qt / KDE     qt6ct/colors/current.conf, "Theme" KDE scheme and  (when the app opens)
 #                its colors in kdeglobals (Dolphin)
-#   fastfetch    fastfetch/themed/logo.txt, the logo with fg/accent      (new terminals)
+#   fastfetch    fastfetch/themed/logo.txt, the logo with fg/slot 200    (new terminals)
 #   Neovim       nvim and lazyvim: "tema" colorscheme (nvim/colors/tema.lua, mini.hues
 #                with ui.bg/ui.fg and nvimColors.syn); open ones, through their socket
 #   GTK, Qt, KDE settings.ini, qt6ct.conf, kdeglobals and gsettings: light or dark and icons
@@ -184,6 +184,7 @@ def write_ghostty(theme_name, theme):
 {palette_lines}
 background = {term_colors["background"]}
 foreground = {term_colors["foreground"]}
+palette = 200={theme["ui"]["accent"]}
 cursor-color = {term_colors["cursor"]}
 cursor-text = {term_colors["background"]}
 selection-background = {term_colors["selection_background"]}
@@ -459,14 +460,12 @@ def write_fzf(theme_name, theme):
 
 
 def write_fastfetch(theme_name, theme):
-    # wasdjy logo: the white W takes the theme's fg, the cyan accents its accent
+    # wasdjy logo: the white W takes the terminal's text color, the cyan accents slot 200
+    # (the accent, see write_ghostty), so what is already on screen follows the theme
     fastfetch_dir = f"{CONF}/fastfetch"
     if os.path.exists(f"{fastfetch_dir}/logo.txt"):
-        fg_rgb = rgb(theme["ui"]["fg"])
-        accent_rgb = rgb(theme["ui"]["accent"])
         logo = open(f"{fastfetch_dir}/logo.txt").read()
-        logo = logo.replace("38;2;255;255;255m", "38;2;{};{};{}m".format(*fg_rgb)) \
-                   .replace("38;2;0;239;239m", "38;2;{};{};{}m".format(*accent_rgb))
+        logo = logo.replace("38;2;255;255;255m", "39m").replace("38;2;0;239;239m", "38;5;200m")
         write(f"{fastfetch_dir}/themed/logo.txt", logo)
 
 
