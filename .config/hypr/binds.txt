@@ -52,6 +52,7 @@ themes         | SUPER + T                 | Themes                           | 
 powermenu      | SUPER + Escape            | Power menu                       |                  | exec("qs ipc call panel toggle powermenu")
 wallpaper      | SUPER + CTRL + SHIFT + B  | Next wallpaper                   |                  | exec("~/.local/share/wasdjy/bin/wasdjy-background --next")
 yazi           | SUPER + F                 | Yazi in bar                      |                  | exec("qs ipc call panel toggle yazi")
+binds          | SUPER + B                 | Keybindings                      |                  | exec("qs ipc call panel toggle binds")
 
 # Audio, media and brightness
 volume_up      | XF86AudioRaiseVolume      |                                  | locked,repeating | exec("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+")
