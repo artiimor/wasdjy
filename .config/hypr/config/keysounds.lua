@@ -1,6 +1,6 @@
 -- Keyboard sounds played by Hyprland itself: nothing else has to read the keyboard.
 -- SUPER + ALT + S: sounds on / off. SUPER + ALT + N: next switch.
--- To disable for good: remove require("config.keysounds") from user.lua.
+-- To disable for good: remove require("config.keysounds") from hyprland.lua.
 --
 -- Credits:
 --   Sounds: kbsim by Thomas Lai, MIT (https://github.com/tplai/kbsim)

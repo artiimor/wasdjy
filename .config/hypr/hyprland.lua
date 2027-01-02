@@ -15,4 +15,5 @@ require("config.windowrules")
 require("config.workspaces")
 require("config.layouts") -- layout per workspace (tiling / floating / scrolling)
 require("config.hyprbars") -- title bar on floating windows
+require("config.keysounds") -- keyboard sounds
 require("config.user") -- the user's own changes, loaded last (install.sh doesn't overwrite it)
