@@ -1,0 +1,87 @@
+# Hyprland keybindings. Single source: config/util.lua (M.loadBinds) loads them.
+# After editing this file: hyprctl reload
+#
+# id | keys | description | options | action (Lua, always the last column)
+#
+#  - empty description: the shortcut works, but is not listed in the help
+#  - options: repeating, locked (comma separated)
+#  - {n} in the keys: one shortcut per number key; the action gets the number
+#  - the functions (focusDir, zoom...) are in config/binds.lua
+
+# Windows
+close          | SUPER + W                 | Close window                     |                  | hl.dsp.window.close()
+float          | SUPER + D                 | Floating / tiling                |                  | hl.dsp.window.float({ action = "toggle" })
+maximize       | SUPER + SHIFT + M         | Maximize                         |                  | hl.dsp.window.fullscreen({ mode = 1 })
+split          | SUPER + CTRL + J          | Toggle split                     |                  | hl.dsp.layout("togglesplit")
+focus_left     | SUPER + H                 | Focus left                       |                  | focusDir("left")
+focus_right    | SUPER + L                 | Focus right                      |                  | focusDir("right")
+focus_up       | SUPER + K                 | Focus up                         |                  | focusDir("up")
+focus_down     | SUPER + J                 | Focus down                       |                  | focusDir("down")
+next_window    | ALT + Tab                 | Next window                      |                  | nextWindow
+move_up        | SUPER + SHIFT + K         | Move window up                   |                  | hl.dsp.window.move({ direction = "u" })
+move_right     | SUPER + SHIFT + L         | Move window right                |                  | moveSide("r")
+move_left      | SUPER + SHIFT + H         | Move window left                 |                  | moveSide("l")
+move_down      | SUPER + SHIFT + J         | Move window down                 |                  | hl.dsp.window.move({ direction = "d" })
+send_ws        | SUPER + SHIFT + {n}       | Move window to workspace         |                  | moveToWorkspace
+send_ws_stay   | SUPER + SHIFT + ALT + {n} | Move window to workspace (stay)  |                  | moveToWorkspaceStay
+narrower       | SUPER + ALT + H           | Narrower window                  | repeating        | resize(-50, 0)
+taller         | SUPER + ALT + J           | Taller window                    | repeating        | resize(0, 50)
+shorter        | SUPER + ALT + K           | Shorter window                   | repeating        | resize(0, -50)
+wider          | SUPER + ALT + L           | Wider window                     | repeating        | resize(50, 0)
+drag           | SUPER + mouse:272         | Move window with the mouse       |                  | hl.dsp.window.drag()
+mouse_resize   | SUPER + mouse:273         | Resize with the mouse            |                  | hl.dsp.window.resize()
+zoom_out       | SUPER + Minus             | Zoom out                         | repeating        | zoom(-0.3)
+zoom_in        | SUPER + Plus              | Zoom in                          | repeating        | zoom(0.3)
+zoom_out_kp    | SUPER + code:82           |                                  | repeating        | zoom(-0.3)
+zoom_in_kp     | SUPER + code:86           |                                  | repeating        | zoom(0.3)
+
+# Apps
+terminal       | SUPER + Return            | Terminal                         |                  | launch(TERMINAL)
+files          | SUPER + SHIFT + F         | Files                            |                  | launch(FILE_MANAGER)
+editor         | SUPER + CTRL + T          | Editor                           |                  | launch(EDITOR)
+calculator     | SUPER + SHIFT + C         | Calculator                       |                  | launch(CALCULATOR)
+calculator_key | XF86Calculator            |                                  |                  | launch(CALCULATOR)
+monitor        | CONTROL + SHIFT + Escape  | System monitor (btop)            |                  | launch(TERMINAL .. " -e btop")
+copy           | SUPER + C                 | Copy                             |                  | hl.dsp.send_shortcut({ mods = "CTRL", key = "Insert" })
+paste          | SUPER + V                 | Paste                            |                  | hl.dsp.send_shortcut({ mods = "SHIFT", key = "Insert" })
+cut            | SUPER + X                 | Cut                              |                  | hl.dsp.send_shortcut({ mods = "CTRL", key = "X" })
+
+# Bar
+launcher       | SUPER + Space             | App launcher                     |                  | exec("qs ipc call panel toggle launcher")
+themes         | SUPER + T                 | Themes                           |                  | exec("qs ipc call panel toggle themes")
+powermenu      | SUPER + Escape            | Power menu                       |                  | exec("qs ipc call panel toggle powermenu")
+wallpaper      | SUPER + CTRL + SHIFT + B  | Next wallpaper                   |                  | exec("~/.local/share/wasdjy/bin/wasdjy-background --next")
+yazi           | SUPER + F                 | Yazi in bar                      |                  | exec("qs ipc call panel toggle yazi")
+
+# Audio, media and brightness
+volume_up      | XF86AudioRaiseVolume      |                                  | locked,repeating | exec("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+")
+volume_down    | XF86AudioLowerVolume      |                                  | locked,repeating | exec("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-")
+mute           | XF86AudioMute             |                                  | locked           | exec("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle")
+mic_mute       | XF86AudioMicMute          |                                  | locked           | exec("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle")
+play           | XF86AudioPlay             |                                  | locked           | exec("playerctl play-pause")
+pause          | XF86AudioPause            |                                  | locked           | exec("playerctl play-pause")
+next_track     | XF86AudioNext             |                                  | locked           | exec("playerctl next")
+prev_track     | XF86AudioPrev             |                                  | locked           | exec("playerctl previous")
+brightness_up  | XF86MonBrightnessUp       |                                  | locked,repeating | exec("brightnessctl -c backlight set 5%+")
+brightness_down| XF86MonBrightnessDown     |                                  | locked,repeating | exec("brightnessctl -c backlight set 5%-")
+
+# Utilities
+screenshot     | SUPER + SHIFT + P         | Screenshot of an area            |                  | exec("~/.local/share/wasdjy/bin/wasdjy-screenshot")
+lock           | SUPER + CTRL + L          | Lock                             |                  | exec("loginctl lock-session")
+
+# Workspaces and monitors
+goto_ws        | SUPER + {n}               | Go to workspace                  |                  | goToWorkspace
+goto_ws_ext    | SUPER + ALT + {n}         | Go to workspace 11-20            |                  | goToExternalWorkspace
+scroll_prev    | SUPER + mouse_down        |                                  |                  | hl.dsp.focus({ workspace = "m-1" })
+scroll_next    | SUPER + mouse_up          | Switch workspace                 |                  | hl.dsp.focus({ workspace = "m+1" })
+scroll_prev_c  | SUPER + CONTROL + mouse_up   |                               |                  | hl.dsp.focus({ workspace = "m-1" })
+scroll_next_c  | SUPER + CONTROL + mouse_down |                               |                  | hl.dsp.focus({ workspace = "m+1" })
+next_monitor   | SUPER + Tab               | Switch monitor                   |                  | hl.dsp.focus({ monitor = "+1" })
+to_monitor     | SUPER + SHIFT + Tab       | Move window to the other monitor |                  | moveToOtherMonitor
+scratch_send   | SUPER + SHIFT + S         | Send to scratchpad               |                  | hl.dsp.window.move({ workspace = "special" })
+scratch        | SUPER + S                 | Scratchpad                       |                  | hl.dsp.workspace.toggle_special()
+
+# Layouts and keyboard sounds (functions from layouts.lua and keysounds.lua)
+cycle_layout   | SUPER + ALT + D           | Cycle workspace layout           |                  | call("CycleWorkspaceLayout")
+keysounds      | SUPER + ALT + S           | Keyboard sounds on / off         |                  | call("KeysoundsToggle")
+next_switch    | SUPER + ALT + N           | Next keyboard switch sound       |                  | call("KeysoundsNextSwitch")

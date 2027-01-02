@@ -11,6 +11,7 @@ whether it survives.
 | `hypr/config/monitors.lua` (screens) | Kept |
 | `hypr/config/variables.lua` (default apps) | Kept |
 | `hypr/config/inputs.lua` (keyboard, mouse, gestures) | Kept |
+| `hypr/binds.txt` (keybindings) | Kept |
 | `themes/current` (active theme) | Kept |
 | `hypr/config/user.lua`, `ghostty/user.ghostty`, `nvim/lua/user.lua` | Kept |
 | Files you add, such as your own theme or wallpapers | Kept |

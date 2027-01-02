@@ -1,5 +1,5 @@
 -- Keyboard sounds played by Hyprland itself: nothing else has to read the keyboard.
--- SUPER + ALT + S: sounds on / off. SUPER + ALT + N: next switch.
+-- Shortcuts (sounds on / off, next switch) in binds.txt.
 -- To disable for good: remove require("config.keysounds") from hyprland.lua.
 --
 -- Credits:
@@ -83,5 +83,9 @@ local function change_switch_command()
 end
 
 bind_all_keys()
-hl.bind("SUPER + ALT + S", toggle_sounds, { description = "Keyboard sounds on / off" })
-hl.bind("SUPER + ALT + N", hl.dsp.exec_cmd(change_switch_command()), { description = "Next keyboard switch sound" })
+
+-- Their keys are in binds.txt
+KeysoundsToggle = toggle_sounds
+function KeysoundsNextSwitch()
+	hl.exec_cmd(change_switch_command())
+end

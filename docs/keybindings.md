@@ -1,7 +1,7 @@
 # Keybindings
 
-Everything here comes from [`binds.lua`](../.config/hypr/config/binds.lua) and
-[`layouts.lua`](../.config/hypr/config/layouts.lua); gestures from
+Every shortcut is listed in [`binds.txt`](../.config/hypr/binds.txt) (their actions are in
+[`binds.lua`](../.config/hypr/config/binds.lua)); gestures come from
 [`inputs.lua`](../.config/hypr/config/inputs.lua). Add your own in `~/.config/hypr/config/user.lua`
 ([Customizing](customizing.md)).
 

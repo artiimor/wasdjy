@@ -14,7 +14,7 @@ Files are in `~/.config/hypr/`. An update overwrites all of them except `monitor
 | Screens: resolution, scale, position | `config/monitors.lua` |
 | Default terminal, file manager, editor, calculator | `config/variables.lua` |
 | Keyboard layout, mouse, touchpad gestures | `config/inputs.lua` |
-| Keybindings ([list](keybindings.md)) | `config/binds.lua` |
+| Keybindings ([list](keybindings.md)) | `binds.txt` |
 | [Layouts](layouts.md) | `config/layouts.lua` |
 | Title bars | `config/hyprbars.lua` |
 | Borders, gaps, shadow | `config/decorations.lua` |

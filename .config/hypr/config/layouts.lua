@@ -209,7 +209,7 @@ hl.on("window.move_to_workspace", function(window, targetWorkspace)
   end
 end)
 
-hl.bind("SUPER + ALT + D", function()
+function CycleWorkspaceLayout()
   local workspace = hl.get_active_workspace()
   if not workspace then
     return
@@ -218,7 +218,7 @@ hl.bind("SUPER + ALT + D", function()
   layoutExceptions[workspace.name] = layout ~= baseLayoutOf(workspace.name) and layout or nil
   saveLayouts()
   applyLayoutToWorkspace(workspace)
-end, { description = "Cycle workspace layout" })
+end
 
 function DesktopSetDefaultLayout(layout)
   if NEXT_LAYOUT[layout] then

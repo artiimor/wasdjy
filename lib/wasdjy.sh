@@ -18,7 +18,7 @@ ask() {
 # Config files edited by hand (relative to ~/.config): if they already exist they aren't
 # overwritten on re-runs (install.sh, wasdjy-refresh without --all)
 KEEP=(hypr/config/monitors.lua hypr/config/variables.lua hypr/config/inputs.lua themes/current
-	hypr/config/user.lua ghostty/user.ghostty nvim/lua/user.lua)
+	hypr/config/user.lua hypr/binds.txt ghostty/user.ghostty nvim/lua/user.lua)
 
 # copy_tree SRC DST [ENTRY]: copies SRC -> DST (only SRC/ENTRY, a file or folder, if given),
 # without the KEEP files that already exist in DST; whatever is overwritten is saved in

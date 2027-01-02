@@ -36,10 +36,10 @@ Neovim, GTK and Qt apps and the wallpaper.
 | App | When it updates |
 |---|---|
 | Bar, wallpaper, Hyprland, title bars | At once |
-| Ghostty and open Neovim windows | At once |
+| Ghostty (including fastfetch output already on screen) and open Neovim windows | At once |
 | GTK and Qt apps | Some switch at once; reopen the others |
 | btop, LibreWolf, Firefox | Next launch |
-| fzf, fastfetch | New terminals |
+| fzf | New terminals |
 | `hyprlock` (fallback lock screen) | Next lock |
 | Terminal inside the bar (files panel) | Next time you open it |
 
